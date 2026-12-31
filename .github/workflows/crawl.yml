@@ -3,8 +3,10 @@
 # Flow: unit tests -> crawl (allowlist only, robots fail-closed,
 # <=1 req/s/host, per-source page caps) -> validate gates -> search smoke ->
 # commit data/catalog/manifests/_state on success only.
-# Host health (_state/hosts.json) is persisted even when the crawl fails,
-# in a separate commit, so cooldowns/pauses survive (DESIGN §5.5).
+# Host health (_state/hosts.json) is persisted even when the crawl or
+# validation fails, in a separate commit, so cooldowns/pauses survive
+# (DESIGN §5.5). Partial/shrunk crawls are stopped by the crawler's
+# retention + shrink gate before any index data is written.
 # If a scheduled run produces no data changes in the first week of a month,
 # a heartbeat commit touches updated_at fields (60-day inactivity guard).
 # No secrets: the default GITHUB_TOKEN with contents:write is enough.
@@ -121,8 +123,12 @@ jobs:
             git push
           fi
 
-      - name: Persist host health (always, crawl-failure path)
-        if: always() && steps.crawl.outcome != 'success'
+      - name: Persist host health (always: crawl, validation, or other failure)
+        # Runs even when crawl succeeded but validation/commit failed;
+        # after a successful index commit the tree is clean for
+        # _state/hosts.json and this is a no-op. cmd_crawl persists
+        # health in-process on gate failures too (DESIGN §5.5).
+        if: always()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"

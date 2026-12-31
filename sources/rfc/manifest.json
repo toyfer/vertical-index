@@ -1,50 +1,66 @@
 {
-  "built_at": "2026-12-31T13:06:54Z",
+  "built_at": "2026-12-31T14:07:54Z",
   "removals_applied": 0,
   "robots_policy": "RFC9309",
   "schema_version": 1,
   "snippet_max_chars": 240,
   "source_id": "rfc",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T13:06:54Z",
+  "updated_at": "2026-12-31T14:07:54Z",
   "versions": [
     {
-      "built_at": "2026-12-31T13:06:54Z",
+      "built_at": "2026-12-31T14:07:54Z",
       "counts": {
         "failed": 0,
         "fetched": 50,
-        "skipped": 874
+        "skipped": 873
       },
       "crawl": {
-        "fetched_from": "2026-12-31T13:05:53Z",
-        "fetched_to": "2026-12-31T13:06:54Z",
-        "requests": 54
+        "fetched_from": "2026-12-31T14:06:02Z",
+        "fetched_to": "2026-12-31T14:07:54Z",
+        "limit_pages": null,
+        "partial": false,
+        "requests": 97
       },
       "diff": {
-        "added": 233,
-        "changed": 0,
+        "added": 0,
+        "changed": 93,
         "removed": 0,
-        "unchanged": 805
+        "unchanged": 945
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 187052,
+          "bytes": 187693,
           "path": "sources/rfc/versions/current/docs.jsonl.gz",
           "records": 1038,
-          "sha256": "7031f4e9a5b540c48061c20c1af55ffa6adc4a2dba6af594c1aee412ba263da2"
+          "sha256": "4d6996d215356745e5fe86cfe01aa8932ea9ba137fd51c86388fbf85afdb4080"
         }
       ],
       "index_schema": 1,
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
       "skipped": [
         {
           "count": 218,
           "reason": "allowlist_out"
         },
         {
-          "count": 66,
+          "count": 65,
           "reason": "disallowed_path"
         },
         {
@@ -516,10 +532,6 @@
         {
           "reason": "disallowed_path",
           "url": "https://www.rfc-editor.org/bcp/bcp166"
-        },
-        {
-          "reason": "disallowed_path",
-          "url": "https://www.rfc-editor.org/"
         },
         {
           "reason": "disallowed_path",
@@ -1135,13 +1147,13 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "91bf198b87c08339725e6b70665dbbc77c3cbb09",
+      "snapshot_commit": "b273515d80345b20793e5650cf995be55af4948b",
       "stats": {
         "docs": 50,
-        "gzip_bytes": 187052,
+        "gzip_bytes": 187693,
         "noheadings_fallback": 5,
         "sections": 1038,
-        "uncompressed_bytes": 1142624
+        "uncompressed_bytes": 1141668
       },
       "version": "current"
     }

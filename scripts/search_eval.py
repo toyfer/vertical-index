@@ -16,12 +16,47 @@ import crawler
 
 QUERIES = [
     # (query, expected url substring, source or None)
+    # Expanded P0 set (37 queries): original 6 plus quoted/multiword,
+    # CJK and cross-source queries. Several multiword queries missed
+    # entirely under the old phrase-only search (recall@5 18/37 before
+    # the P0 search-contract fix; the old 6-query set reported 5/6).
     ("asyncio", "asyncio", "python"),
     ("JavaScript", "JavaScript", "mdn"),
     ("HTTP", "HTTP", None),
     ("Workers", "workers", "cloudflare"),
     ("デジタル", "digital.go.jp", "digital-agency"),
     ("RFC 9110", "rfc9110", "rfc"),
+    ('"Python asyncio"', "asyncio", "python"),
+    ("Python asyncio", "python", "python"),
+    ("weak references", "stdlib2", "python"),
+    ("binary data record layouts", "struct", "python"),
+    ("output formatting", "stdlib2", "python"),
+    ("threading module", "threading", "python"),
+    ("regular expressions", "library/re", "python"),
+    ("HTML elements", "HTML", "mdn"),
+    ("WebSocket", "WebSocket", "mdn"),
+    ("AbortSignal", "AbortSignal", "mdn"),
+    ("CORS preflight", "CORS", "mdn"),
+    ("Content Security Policy", "CSP", "mdn"),
+    ("HTTP caching", "Caching", "mdn"),
+    ("CSS cascade", "CSS", "mdn"),
+    ("accessibility", "Accessibility", "mdn"),
+    ("Wrangler Workers", "workers", "cloudflare"),
+    ("D1 database", "d1", "cloudflare"),
+    ("R2 storage", "r2", "cloudflare"),
+    ("browser rendering", "browser", "cloudflare"),
+    ("デジタル庁", "digital.go.jp", "digital-agency"),
+    ("マイナンバー", "mynumber", "digital-agency"),
+    ("保険証", "insurance-card", "digital-agency"),
+    ("通知", "digital.go.jp", "digital-agency"),
+    ("RFC 9110 HTTP semantics", "rfc9110", "rfc"),
+    ("TLS 1.3", "rfc8446", "rfc"),
+    ("QUIC RFC 9000", "rfc9000", "rfc"),
+    ("JSON RFC", "rfc8259", "rfc"),
+    ("WebSocket RFC", "rfc6455", "rfc"),
+    ("URI generic syntax", "rfc3986", "rfc"),
+    ("base64 encoding", "rfc4648", "rfc"),
+    ("ABNF augmented Backus-Naur", "rfc5234", "rfc"),
 ]
 
 

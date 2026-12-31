@@ -17,11 +17,13 @@
         "paused": false
       },
       "robots": {
+        "expires_at": "2027-01-01T13:08:11Z",
         "fetched_at": "2026-12-31T13:08:11Z",
         "http_status": 200,
         "policy": "allowed",
         "sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",
-        "ttl_hours": 168
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
       }
     },
     "developers.cloudflare.com": {
@@ -39,11 +41,13 @@
         "paused": false
       },
       "robots": {
+        "expires_at": "2027-01-01T13:09:25Z",
         "fetched_at": "2026-12-31T13:09:25Z",
         "http_status": 200,
         "policy": "allowed",
         "sha256": "1d01a7ba34d49f51765541bf3391598f747c4c00be48bc79ddc088281ee01197",
-        "ttl_hours": 168
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
       }
     },
     "digital.go.jp": {
@@ -63,11 +67,13 @@
         "paused": false
       },
       "robots": {
+        "expires_at": "2027-01-01T13:10:27Z",
         "fetched_at": "2026-12-31T13:10:27Z",
         "http_status": 200,
         "policy": "allowed",
         "sha256": "0d96c0cf33a871ccdf89d660b86d99fa72a616bdcb44ed6844e4c67b9221536e",
-        "ttl_hours": 168
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
       }
     },
     "docs.python.org": {
@@ -80,18 +86,43 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T13:06:56Z",
+        "last_checked_at": "2026-12-31T14:04:40Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T13:06:56Z",
+        "last_success_at": "2026-12-31T14:04:40Z",
         "pause_reason": null,
         "paused": false
       },
       "robots": {
-        "fetched_at": "2026-12-31T13:06:56Z",
+        "expires_at": "2027-01-01T14:04:19Z",
+        "fetched_at": "2026-12-31T14:04:19Z",
         "http_status": 200,
         "policy": "allowed",
+        "rules": {
+          "groups": [
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": null,
+              "rules": [
+                {
+                  "allow": false,
+                  "pattern": "/dev"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/release"
+                }
+              ]
+            }
+          ],
+          "sitemaps": [
+            "https://docs.python.org/sitemap.xml"
+          ]
+        },
         "sha256": "ddf15edaeea82d5097df61da8e6f59ccdf66de0c20820f1367d0d076f5a9fd63",
-        "ttl_hours": 168
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
       }
     },
     "rfc-editor.org": {
@@ -103,21 +134,50 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T13:05:52Z",
+        "last_checked_at": "2026-12-31T14:06:01Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T13:05:52Z",
+        "last_success_at": "2026-12-31T14:06:01Z",
         "pause_reason": null,
         "paused": false
       },
       "robots": {
-        "fetched_at": "2026-12-31T13:05:52Z",
+        "expires_at": "2027-01-01T14:06:01Z",
+        "fetched_at": "2026-12-31T14:06:01Z",
         "http_status": 200,
         "policy": "allowed",
+        "rules": {
+          "groups": [
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": null,
+              "rules": [
+                {
+                  "allow": false,
+                  "pattern": "/rfc/authors/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/rfc/rerendered/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/rfc/v3test/"
+                }
+              ]
+            }
+          ],
+          "sitemaps": [
+            "https://www.rfc-editor.org/sitemap.xml"
+          ]
+        },
         "sha256": "df052cf390448ea2916ce4d3b5f6e42880cd246ea2bf1d5efce5596b1b2e3827",
-        "ttl_hours": 168
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
       }
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-31T13:13:36Z"
+  "updated_at": "2026-12-31T14:08:03Z"
 }

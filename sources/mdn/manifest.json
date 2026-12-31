@@ -867,7 +867,7 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "91bf198b87c08339725e6b70665dbbc77c3cbb09",
+      "snapshot_commit": "b273515d80345b20793e5650cf995be55af4948b",
       "stats": {
         "docs": 70,
         "gzip_bytes": 166772,

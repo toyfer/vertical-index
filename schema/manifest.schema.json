@@ -10,7 +10,7 @@
     "snippet_max_chars": {"type": "integer", "const": 240},
     "ua": {"type": "string"},
     "robots_policy": {"type": "string"},
-    "versions": {"type": "array", "items": {"type": "object", "required": ["version", "snapshot_commit", "built_at", "index_schema", "stats", "files", "crawl", "diff", "counts", "skipped", "failed", "skipped_items", "failed_items"]}},
+    "versions": {"type": "array", "items": {"type": "object", "required": ["version", "snapshot_commit", "built_at", "index_schema", "stats", "files", "crawl", "diff", "counts", "skipped", "failed", "skipped_items", "failed_items"], "properties": {"retention": {"type": "object", "description": "P0 retention accounting: retained_transient_*/retained_not_attempted_* vs removed_policy_*/removed_gone_* page/section counts, partial flag, and clean-transform counts (pii/chrome/meta)"}, "build_transform": {"type": "object"}}}},
     "removals_applied": {"type": "integer", "minimum": 0}
   }
 }

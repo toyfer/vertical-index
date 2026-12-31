@@ -2,9 +2,18 @@
 """Heading-based section extraction (DESIGN §3.5/§3.6), stdlib html.parser.
 
 Deterministic rules (fixed by tests):
-- script/style/nav/footer/aside/noscript/svg/template/form/iframe subtrees
-  are dropped; <pre> content goes to a separate code buffer (never used as
-  the snippet source when prose exists).
+- script/style/nav/footer/aside/header/noscript/svg/template/form/iframe
+  subtrees are dropped, as are elements with role navigation /
+  complementary / banner / contentinfo / search, a `hidden` attribute,
+  `aria-hidden="true"`, or sidebar/related/footer class markers
+  (Sphinx chrome); <pre> content goes to a separate code buffer (never
+  used as the snippet source when prose exists).
+- Sphinx chrome headings (Navigation / Next topic / Previous topic /
+  This page) outside a recognised container are also discarded with
+  their following prose, so the meta-description snippet lands on the
+  first real content section.
+- Email addresses and obfuscated `name [at] host [dot] tld` contact
+  patterns are redacted from title/headings/snippets before storage.
 - Sections: lead (before first heading) then one per h1-h6.  The lead is
   emitted only if it has prose; parent sections with no prose are kept with
   an empty snippet.  A page with no headings at all falls back to a single
@@ -25,11 +34,40 @@ MAX_HEADING = 120
 MAX_HEADING_PATH = 8
 
 SKIP_TAGS = {"script", "style", "nav", "noscript", "svg", "template",
-             "footer", "aside", "iframe", "form"}
+             "footer", "aside", "header", "iframe", "form"}
+SKIP_ROLES = {"navigation", "complementary", "banner", "contentinfo",
+              "search"}
 SKIP_CLASS_MARKERS = ("sidebar", "sphinxsidebar", "navigation", "navbar",
-                      "breadcrumb")
+                      "breadcrumb", "footer")
+# Sphinx relbar/sidebar chrome headings; their prose (and links) are
+# discarded even when a theme places them outside a skipped container.
+CHROME_HEADINGS = {"navigation", "next topic", "previous topic",
+                   "this page"}
 VOID_TAGS = {"meta", "link", "br", "hr", "img", "input", "col", "area",
              "base", "wbr"}
+
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+EMAIL_OBFUSCATED_RE = re.compile(
+    r"[A-Za-z0-9._%+\-]+\s*(?:\[at\]|\(at\)|\s-\s*at\s*-\s*|\s+at\s+)"
+    r"[A-Za-z0-9.\-]+\s*(?:\[dot\]|\(dot\)|\s-\s*dot\s*-\s*|\s+dot\s+)"
+    r"[A-Za-z]{2,}", re.I)
+REDACTED = "[redacted]"
+
+
+def redact_pii(text):
+    """Replace email addresses (plain, mailto:, or obfuscated
+    'name [at] host [dot] tld') with '[redacted]'. Idempotent."""
+    if not text:
+        return text or ""
+    text = EMAIL_RE.sub(REDACTED, text)
+    text = EMAIL_OBFUSCATED_RE.sub(REDACTED, text)
+    return text
+
+
+def contains_pii(text):
+    if not text:
+        return False
+    return bool(EMAIL_RE.search(text) or EMAIL_OBFUSCATED_RE.search(text))
 _PARA_TAGS = {"p"}
 _BLOCK_TAGS = {"p", "li", "div", "section", "article", "blockquote", "tr",
                "td", "th", "dd", "dt", "figcaption", "caption"}
@@ -70,9 +108,10 @@ def make_snippet(text, limit=MAX_SNIPPET):
 
 class Section:
     __slots__ = ("level", "heading", "heading_path", "anchor", "chunks",
-                 "paragraphs", "code_chunks", "is_lead")
+                 "paragraphs", "code_chunks", "is_lead", "discarded")
 
-    def __init__(self, level, heading, heading_path, anchor, is_lead=False):
+    def __init__(self, level, heading, heading_path, anchor, is_lead=False,
+                 discarded=False):
         self.level = level
         self.heading = heading
         self.heading_path = heading_path
@@ -81,6 +120,7 @@ class Section:
         self.paragraphs = []
         self.code_chunks = []
         self.is_lead = is_lead
+        self.discarded = discarded
 
     def prose(self):
         return collapse_ws(" ".join(self.chunks))
@@ -129,11 +169,18 @@ class _Extractor(HTMLParser):
             return
         level, anchors, parts = self._heading
         self._heading = None
-        text = trunc(" ".join(parts), MAX_HEADING)
-        text = collapse_ws(text.replace("¶", ""))
+        text = collapse_ws(" ".join(parts).replace("¶", ""))
         if text.endswith(" #"):
             text = text[:-2].rstrip()
+        text = trunc(redact_pii(text), MAX_HEADING)
+        text = collapse_ws(text)
         if not text:
+            return
+        if text.lower() in CHROME_HEADINGS:
+            # Discard this heading and the prose/links that follow it
+            # (until the next real heading); do not push it on the
+            # heading stack, so following paths are unaffected.
+            self._cur = Section(level, text, [], None, discarded=True)
             return
         self._saw_heading = True
         while self._stack and self._stack[-1][0] >= level:
@@ -150,8 +197,23 @@ class _Extractor(HTMLParser):
     def _is_skip_elem(self, tag, ad):
         if tag in SKIP_TAGS:
             return True
-        combined = ((ad.get("class") or "") + " " + (ad.get("id") or "")).lower()
-        return any(m in combined for m in SKIP_CLASS_MARKERS)
+        role = (ad.get("role") or "").strip().lower()
+        if role in SKIP_ROLES:
+            return True
+        if "hidden" in ad:
+            return True
+        if (ad.get("aria-hidden") or "").strip().lower() == "true":
+            return True
+        class_attr = (ad.get("class") or "").lower()
+        combined = class_attr + " " + (ad.get("id") or "").lower()
+        if any(m in combined for m in SKIP_CLASS_MARKERS):
+            return True
+        # Sphinx relbar: <div class="related" role="navigation">.
+        # Exact class token only, so e.g. "related-products" content
+        # blocks on other themes are not skipped by this rule.
+        if "related" in class_attr.split():
+            return True
+        return False
 
     # -- parser events ------------------------------------------------------
     def handle_starttag(self, tag, attrs):
@@ -163,7 +225,11 @@ class _Extractor(HTMLParser):
             self._html_seen = True
             self.lang_attr = (ad.get("lang") or "").strip()
         if self._skip_stack:
-            if tag not in VOID_TAGS and self._is_skip_elem(tag, ad):
+            # Track *every* nested non-void element: tracking only
+            # skip elements let the first inner </div> prematurely
+            # end a skipped <div class="sphinxsidebar">, leaking its
+            # Previous/Next-topic headings into the extracted text.
+            if tag not in VOID_TAGS:
                 self._skip_stack.append(tag)
             return
         if self._is_skip_elem(tag, ad):
@@ -188,7 +254,7 @@ class _Extractor(HTMLParser):
                     self.canonical_href = ad.get("href") or ""
         elif tag == "a":
             href = ad.get("href") or ""
-            if href:
+            if href and not (self._cur is not None and self._cur.discarded):
                 self.links.append(href)
             # anchor candidate while inside a heading
             if self._heading is not None:
@@ -261,7 +327,7 @@ class _Extractor(HTMLParser):
     def _flush_para(self):
         if self._para_parts is None:
             return
-        text = "".join(self._para_parts)
+        text = redact_pii("".join(self._para_parts))
         self._para_parts = None
         sec = self._ensure_lead()
         sec.paragraphs.append(text)
@@ -309,6 +375,15 @@ def parse_robots_directives(directives):
     return out
 
 
+def expand_robots_directives(directives):
+    """Expand combined directives: `none` means noindex + noarchive
+    (Google/Meta robots spec). Unknown tokens are kept harmlessly."""
+    out = set(directives or set())
+    if "none" in out:
+        out.update({"noindex", "noarchive"})
+    return out
+
+
 def extract(html_text, page_url):
     """Parse HTML -> dict(title, meta_description, meta_robots(list),
     canonical_href, lang, links, sections[list[Section]], noheadings_fallback).
@@ -321,10 +396,18 @@ def extract(html_text, page_url):
     except Exception:
         pass  # html.parser is lenient; keep whatever was collected
     parser.finish()
-    title = trunc(" ".join(parser.title_parts), MAX_TITLE)
+    title = trunc(redact_pii(" ".join(parser.title_parts)), MAX_TITLE)
     if not title:
         title = fallback_title(page_url)
-    sections = parser.sections
+    sections = [s for s in parser.sections if not s.discarded]
+    for sec in sections:
+        # Join loose-text chunks so an address split by inline markup
+        # is still recognised, then redact once.
+        if sec.chunks:
+            sec.chunks = [redact_pii(" ".join(sec.chunks))]
+        sec.paragraphs = [redact_pii(p) for p in sec.paragraphs]
+        sec.heading = redact_pii(sec.heading or "")
+        sec.heading_path = [redact_pii(p) for p in (sec.heading_path or [])]
     noheadings = not parser._saw_heading
     # drop empty lead when real heading sections exist
     if sections and sections[0].is_lead and not noheadings:
@@ -352,7 +435,7 @@ def extract(html_text, page_url):
         for s in sections))
     return {
         "title": title,
-        "meta_description": collapse_ws(_html.unescape(parser.meta_description or "")),
+        "meta_description": redact_pii(collapse_ws(_html.unescape(parser.meta_description or ""))),
         "meta_robots": parser.meta_robots,
         "canonical_href": parser.canonical_href,
         "lang": detect_lang(parser.lang_attr, whole_text),

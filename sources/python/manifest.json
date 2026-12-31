@@ -1,54 +1,70 @@
 {
-  "built_at": "2026-12-31T13:08:11Z",
+  "built_at": "2026-12-31T14:05:55Z",
   "removals_applied": 0,
   "robots_policy": "RFC9309",
   "schema_version": 1,
   "snippet_max_chars": 240,
   "source_id": "python",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T13:08:11Z",
+  "updated_at": "2026-12-31T14:05:55Z",
   "versions": [
     {
-      "built_at": "2026-12-31T13:08:11Z",
+      "built_at": "2026-12-31T14:05:55Z",
       "counts": {
         "failed": 0,
         "fetched": 70,
-        "skipped": 1078
+        "skipped": 1007
       },
       "crawl": {
-        "fetched_from": "2026-12-31T13:06:57Z",
-        "fetched_to": "2026-12-31T13:08:11Z",
+        "fetched_from": "2026-12-31T14:04:40Z",
+        "fetched_to": "2026-12-31T14:05:55Z",
+        "limit_pages": null,
+        "partial": false,
         "requests": 76
       },
       "diff": {
-        "added": 39,
-        "changed": 0,
+        "added": 3,
+        "changed": 2,
         "removed": 0,
-        "unchanged": 793
+        "unchanged": 585
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 145961,
+          "bytes": 109837,
           "path": "sources/python/versions/current/docs.jsonl.gz",
-          "records": 832,
-          "sha256": "bfa0b3f156412f9fe5da7210bcee655bf6dd85961cd52d1eb80a96fb4ca12560"
+          "records": 590,
+          "sha256": "75ea86c7e8ac011220040f1223063e3d20c3a58d3334d0814e576ba4e6222fc8"
         }
       ],
       "index_schema": 1,
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 1,
+        "retained_not_attempted_sections": 1,
+        "retained_transient_pages": 1,
+        "retained_transient_sections": 9
+      },
       "skipped": [
         {
-          "count": 569,
+          "count": 502,
           "reason": "allowlist_out"
         },
         {
-          "count": 4,
+          "count": 2,
           "reason": "disallowed_path"
         },
         {
-          "count": 3,
+          "count": 2,
           "reason": "duplicate"
         },
         {
@@ -58,17 +74,9 @@
         {
           "count": 1,
           "reason": "noindex"
-        },
-        {
-          "count": 1,
-          "reason": "too_large"
         }
       ],
       "skipped_items": [
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.python.org/"
-        },
         {
           "reason": "allowlist_out",
           "url": "https://devguide.python.org/"
@@ -95,23 +103,11 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.python.org/psf/donations"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.sphinx-doc.org/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/blob/3.15/Doc/tutorial/index.rst?plain=1"
+          "url": "https://www.python.org/"
         },
         {
           "reason": "allowlist_out",
           "url": "https://pypi.org/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/blob/3.15/Doc/library/index.rst?plain=1"
         },
         {
           "reason": "allowlist_out",
@@ -466,12 +462,20 @@
           "url": "https://github.com/python/cpython/issues/134004"
         },
         {
-          "reason": "disallowed_path",
-          "url": "https://docs.python.org/license.html"
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/issues/133725"
         },
         {
-          "reason": "disallowed_path",
-          "url": "https://docs.python.org/bugs.html"
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/issues/134580"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/issues/122540"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/issues/149085"
         },
         {
           "reason": "disallowed_path",
@@ -488,18 +492,6 @@
         {
           "reason": "duplicate",
           "url": "https://docs.python.org/3/library/index.html"
-        },
-        {
-          "reason": "duplicate",
-          "url": "https://docs.python.org/3/index.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/graphlib.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/numeric.html"
         },
         {
           "reason": "max_pages_exceeded",
@@ -894,22 +886,26 @@
           "url": "https://docs.python.org/3/library/html.parser.html"
         },
         {
-          "reason": "noindex",
-          "url": "https://docs.python.org/3/search.html"
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/html.entities.html"
         },
         {
-          "reason": "too_large",
-          "url": "https://docs.python.org/3/whatsnew/changelog.html"
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/xml.html"
+        },
+        {
+          "reason": "noindex",
+          "url": "https://docs.python.org/3/search.html"
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "91bf198b87c08339725e6b70665dbbc77c3cbb09",
+      "snapshot_commit": "b273515d80345b20793e5650cf995be55af4948b",
       "stats": {
-        "docs": 70,
-        "gzip_bytes": 145961,
+        "docs": 72,
+        "gzip_bytes": 109837,
         "noheadings_fallback": 0,
-        "sections": 832,
-        "uncompressed_bytes": 867697
+        "sections": 590,
+        "uncompressed_bytes": 627903
       },
       "version": "current"
     }

@@ -25,7 +25,7 @@
         "url": "https://www.cloudflare.com/terms/"
       },
       "manifest": "sources/cloudflare/manifest.json",
-      "manifest_sha256": "ce83251705aa9e9cf9a0ecc7d84d55079d462c3057fd95c0b1f6b2e81392148a",
+      "manifest_sha256": "97752abf530b99d8951e382ab666040de36e179492147c291fb1829d3eadbd0f",
       "name": "Cloudflare Developer Docs",
       "status": "active",
       "updated_at": "2026-12-31T13:10:27Z",
@@ -58,7 +58,7 @@
         "url": "https://www.digital.go.jp/site-policy"
       },
       "manifest": "sources/digital-agency/manifest.json",
-      "manifest_sha256": "5ac66b7c48aa43ae094c0166840b0dfc3d059a33707354e9320b8cbf0850b5bf",
+      "manifest_sha256": "5ff1ee97780da79faa03a1cd5a6213188d35cd3eb1a8277ea40eafd69fd13dfa",
       "name": "Digital Agency (デジタル庁)",
       "status": "active",
       "updated_at": "2026-12-31T13:13:36Z",
@@ -91,7 +91,7 @@
         "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses"
       },
       "manifest": "sources/mdn/manifest.json",
-      "manifest_sha256": "83e0aa4b014d5bfcb321833eeee7d52b551ab40a8a401edf2ee10ff4984b46fe",
+      "manifest_sha256": "2e981dd3e0e20926049bfb59979270509438339308560983e316099424487bf5",
       "name": "MDN Web Docs",
       "status": "active",
       "updated_at": "2026-12-31T13:09:22Z",
@@ -106,10 +106,10 @@
     },
     {
       "counts": {
-        "docs": 70,
+        "docs": 72,
         "failed": 0,
-        "sections": 832,
-        "skipped": 1078
+        "sections": 590,
+        "skipped": 1007
       },
       "hosts": [
         "docs.python.org"
@@ -124,15 +124,15 @@
         "url": "https://docs.python.org/3/license.html"
       },
       "manifest": "sources/python/manifest.json",
-      "manifest_sha256": "a7faaaf600307a5978c5e05165ad50afd6721daa932892f86d838456937ecb18",
+      "manifest_sha256": "69d52a0c82a6e2b5f9763f14c1a929a7354c98ee5581d415ff2a560acc302588",
       "name": "Python Documentation",
       "status": "active",
-      "updated_at": "2026-12-31T13:08:11Z",
+      "updated_at": "2026-12-31T14:05:55Z",
       "versions": [
         {
-          "docs": 70,
+          "docs": 72,
           "docs_path": "sources/python/versions/current/docs.jsonl.gz",
-          "sections": 832,
+          "sections": 590,
           "version": "current"
         }
       ]
@@ -142,7 +142,7 @@
         "docs": 50,
         "failed": 0,
         "sections": 1038,
-        "skipped": 874
+        "skipped": 873
       },
       "hosts": [
         "rfc-editor.org"
@@ -157,10 +157,10 @@
         "url": "https://trustee.ietf.org/documents/legal-provisions/"
       },
       "manifest": "sources/rfc/manifest.json",
-      "manifest_sha256": "7b671225c57e88f72d34d1f47ecbd443bd9af7fad47d5e562ee70f8ac5151ff4",
+      "manifest_sha256": "914539d42b183a950501e90eee31085099d3281225f578aedbbb3e273cd19fdd",
       "name": "RFC Editor",
       "status": "active",
-      "updated_at": "2026-12-31T13:06:54Z",
+      "updated_at": "2026-12-31T14:07:54Z",
       "versions": [
         {
           "docs": 50,
@@ -171,5 +171,5 @@
       ]
     }
   ],
-  "updated_at": "2026-12-31T13:13:36Z"
+  "updated_at": "2026-12-31T14:07:54Z"
 }
