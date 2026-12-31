@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vertical-index search — experimental test UI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>vertical-index — search test UI</h1>
+    <p class="experimental"><strong>Experimental local test UI.</strong>
+      Search runs entirely in your browser against the current published
+      snapshot (index records only: URL, title, headings, ≤240-char snippet,
+      metadata — never full text). It is a prototype for trying queries and
+      inspecting scores, <em>not</em> a production search service or MCP API.
+      The browser downloads the shard files listed in <code>meta.json</code>
+      and builds an inverted index locally.</p>
+    <p id="index-stats" class="stats" aria-live="polite">Loading index information…</p>
+  </header>
+
+  <div id="error-banner" class="banner" role="alert" hidden>
+    <span id="error-message"></span>
+    <button type="button" id="error-retry" hidden>Reload</button>
+  </div>
+
+  <form id="search-form">
+    <div class="search-row">
+      <label for="q">Query</label>
+      <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="e.g. Python asyncio event loop, RFC 9110, 通知, マイナンバー 保険証" required>
+      <button type="submit" id="search-button">Search</button>
+      <button type="button" id="export-button" hidden>Copy results JSON</button>
+    </div>
+    <div class="controls">
+      <label>Source
+        <select id="source-filter"><option value="">All sources</option></select>
+      </label>
+      <label>Language
+        <select id="lang-filter"><option value="">All languages</option></select>
+      </label>
+      <label>Top K
+        <select id="topk-filter">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <span class="note">One result per page (best section).</span>
+    </div>
+    <div class="examples" aria-label="Example queries">
+      <span>Try:</span>
+      <button type="button" class="sample" data-q="Python asyncio event loop">Python asyncio event loop</button>
+      <button type="button" class="sample" data-q="RFC 9110 HTTP semantics">RFC 9110 HTTP semantics</button>
+      <button type="button" class="sample" data-q="AbortSignal">AbortSignal</button>
+      <button type="button" class="sample" data-q="通知">通知</button>
+      <button type="button" class="sample" data-q="マイナンバー 保険証">マイナンバー 保険証</button>
+    </div>
+    <div id="history-wrap" class="examples" hidden>
+      <span>Recent:</span><span id="history-list"></span>
+    </div>
+  </form>
+
+  <p id="search-meta" class="stats" aria-live="polite"></p>
+  <p id="empty-state">Enter a query above (or pick an example) to search the current snapshot.</p>
+  <p id="no-results" hidden>No results matched this query in the loaded index.
+    Try fewer or more general terms — remember only title/headings/snippet are indexed, not page bodies.</p>
+  <section id="results" aria-label="Search results"></section>
+
+  <footer>
+    <p>Data: <a href="../catalog.json">catalog.json</a> at the site root (sources/manifests/shards
+    are published alongside this page). Repository:
+    <a href="https://github.com/toyfer/vertical-index">toyfer/vertical-index</a>.
+    Scoring prototype follows the design in <code>docs/DESIGN.md</code> §11.3.5:
+    inverted-index recall, then field-weighted keyword rerank with coverage,
+    phrase/proximity bonuses and a full per-result breakdown.</p>
+  </footer>
+  <noscript><p class="banner">This test UI needs JavaScript (the search index is built in your browser).</p></noscript>
+</main>
+</body>
+</html>

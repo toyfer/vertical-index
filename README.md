@@ -70,7 +70,8 @@ Schema: [`SCHEMA.md`](SCHEMA.md). Removal requests: [`TAKEDOWN.md`](TAKEDOWN.md)
 No third-party dependencies: Python 3.11+ standard library only.
 
 ```sh
-python3 -m unittest discover -s tests          # 98 tests, no network
+python3 -m unittest discover -s tests          # no network
+node --test web/core.test.mjs                  # client search-core tests (Node >= 20)
 python3 scripts/crawler.py crawl --source python --limit-pages 20
 python3 scripts/crawler.py validate            # CI gates (schema/robots/size/secrets/PII…)
 python3 scripts/crawler.py search "Python asyncio" --limit 5
@@ -88,6 +89,50 @@ LIKE fallback for short/CJK queries; `--source/--lang/--version`
 filters; see the search contract in SCHEMA.md), `heartbeat` (touch
 `updated_at` timestamps; used by CI to avoid the 60-day
 scheduled-workflow disable).
+
+## Search test UI (GitHub Pages, client-side only)
+
+**Live:** <https://toyfer.github.io/vertical-index/search/>
+(try e.g. `Python asyncio event loop`, `RFC 9110 HTTP semantics`,
+`AbortSignal`, `通知`, `マイナンバー 保険証`; query params `?q=&source=&lang=&topk=` are honoured).
+
+This is an experimental, purely static test page — there is **no
+server-side search** and it is not the production MCP/Worker reader.
+The browser downloads `meta.json` plus per-source record shards
+(generated at Pages deploy time by `scripts/build_web_index.py` from
+`catalog.json` → `sources/*/versions/current/docs.jsonl.gz`, metadata
+only — the same snippet ≤240 invariant, never full text), builds an
+inverted index in memory (`web/core.mjs`, vanilla JS, no dependencies,
+no build step), and searches locally. You get a search box with
+source/language filters and top-K, one result per page, and a
+collapsible per-result score breakdown (matched/missing terms,
+per-field matches and contributions, coverage, phrase/proximity and
+other bonuses, final score, plus client-side query timing). Example
+queries, recent-query history, and a “Copy results JSON” button (for
+feeding results into evals) are included. At the current scale
+(10,392 records / 794 pages as of the 2026-12-31 snapshot) the shards
+total ≈4.7 MB uncompressed JSON (≈1.1 MB gzip) and load in a few
+seconds on a slow connection/CPU; per-source shards load on demand
+when a source filter is preset/changed. Because the client side here
+has ample time (no 10 ms-class runtime constraint), the prototype
+prioritises ranking quality and explainability over latency: recall
+from the inverted index (whole words, Latin trigrams, CJK
+uni/bi/trigrams, substring fallback for 1–2 char queries), then the
+deterministic field-weighted rerank sketched in DESIGN §11.3.5
+(title > heading > heading_path > URL path > snippet, IDF, coverage,
+phrase/proximity, whole-word vs substring, position and small
+official/declared bonuses; `web/core.mjs` is importable in Node and
+covered by `web/core.test.mjs`). Limits: only the published
+title/headings/snippet fields are searchable (body-only terms cannot
+match — that recall ceiling is inherent to the metadata-only index);
+the whole index is downloaded, which stops fitting as the corpus
+grows — larger snapshots need lazy/sharded loading or the planned
+partitioned-shard Worker reader (DESIGN §11), not this page.
+
+To run it locally: `python3 scripts/build_web_index.py --out _site/search`,
+copy `web/index.html web/style.css web/core.mjs web/app.mjs` into
+`_site/search/`, and serve `_site/` with any static file server
+(e.g. `python3 -m http.server --directory _site`).
 
 ## Layout
 
@@ -108,8 +153,13 @@ scripts/extract.py           heading-section extraction + snippet generation
 scripts/urlnorm.py           URL normalization (DESIGN §3.10)
 scripts/robots9309.py        RFC 9309 robots parser
 scripts/search_eval.py       local search-quality smoke eval
+scripts/build_web_index.py   build Pages search-UI shards + meta.json (generated, uncommitted)
+web/index.html               client-side search test UI (Pages /search/; vanilla JS, no deps)
+web/core.mjs                 pure JS tokenizer/scorer (DESIGN §11.3.5 prototype, Node-importable)
+web/app.mjs                  search UI logic (filters, breakdowns, history, JSON export)
+web/core.test.mjs            Node tests for the JS core
 .github/workflows/crawl.yml  weekly + manual crawl, gated commit
-.github/workflows/pages.yml  GitHub Pages deploy of catalog/sources/schema (primary distribution)
+.github/workflows/pages.yml  GitHub Pages deploy of catalog/sources/schema + search UI (primary distribution)
 .github/ISSUE_TEMPLATE/takedown.yml  public takedown/correction request form
 ```
 

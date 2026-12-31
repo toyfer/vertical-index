@@ -458,3 +458,62 @@ future implementer, the deltas against the code described above are:
   action). Issue-driven takedown is best-effort; no global-deletion
   promise. The public issue template is
   `.github/ISSUE_TEMPLATE/takedown.yml`.
+
+## Web search test UI (Pages, client-side prototype)
+
+- **What it is**: `web/` (index.html/app.mjs/core.mjs/style.css) is a
+  static, dependency-free search page served at `/search/` by the
+  existing Pages workflow. All searching happens in the visitor's
+  browser; there is no server-side search endpoint and nothing here
+  is the production MCP/Worker reader. It exists so a human can open
+  a URL, try queries, and inspect *why* results rank as they do.
+- **Index build**: `scripts/build_web_index.py` (stdlib) reads
+  `catalog.json` → `sources/*/versions/current/docs.jsonl.gz`
+  (manifest-listed `.jsonl.gz` files as fallback) and emits per-source
+  compact shards + `meta.json` into the Pages artifact only
+  (`_site/search/`, gitignored, never committed). Only whitelisted
+  public fields survive (url/title/heading/heading_path/snippet ≤240/
+  lang/version, with license + profile_id hoisted to shard level);
+  `hash`/`page_hash` and any full-text-shaped field are dropped or
+  rejected. The compact encoding (omitted heading when it equals the
+  last heading_path element, `hpt` tail when heading_path[0] is the
+  title) is reconstructed by `normalizeRecord` in `web/core.mjs` and
+  round-trip-tested against the published records. Build is
+  deterministic (sorted sources/versions, fixed key order, no
+  embedded timestamps/paths).
+- **Scorer prototype (DESIGN §11.3.5)**: `web/core.mjs` builds an
+  in-memory inverted index at load (whole words + camelCase parts,
+  Latin trigrams for identifier/substring recall, CJK
+  unigrams/bigrams/trigrams; 1–2 char Latin queries fall back to a
+  substring scan), then reranks deterministically: NFKC+lowercase
+  tokenization, IDF, field weights title > heading > heading_path >
+  URL path > snippet, whole-word vs substring vs CJK exact-substring
+  quality, TF saturation, independent coverage² bonus, longest
+  contiguous phrase bonus (space-joined and CJK-joined forms),
+  proximity bonus, small position bonus, and a capped 0.1
+  official/declared-license bonus. Results collapse to one section
+  per page by default. Every result carries a structured breakdown
+  (matched/missing terms, per-field match type/tf/contribution,
+  bonuses, components summing to the total) rendered as a collapsible
+  card section; query timing, candidate/matching counts, example
+  queries, recent-query history, and a Copy-results-JSON action are
+  in the UI for eval use. `core.mjs` is importable in Node
+  (`web/core.test.mjs`, no deps).
+- **Scale/limits**: at the 2026-12-31 snapshot (10,392 records /
+  794 pages) shards total ≈4.7 MB uncompressed (≈1.1 MB gzip) and
+  the browser builds the whole index in memory (measured Node build
+  ≈3 s and worst sampled multi-term queries ≈0.25 s on the slow CI
+  VM; typical laptops are faster). That fits today but not unbounded
+  growth: a much larger corpus needs lazy/partitioned shard loading
+  in the browser or the planned partitioned-shard reader — the
+  query-time CPU limits discussed in §11.3.6 apply to that future
+  reader, not to this client-side page, so this prototype optimises
+  for quality/explainability rather than a millisecond budget.
+  Search recall is
+  capped by the metadata-only fields, as documented in §11.3.5.
+- **Not changed**: crawler, schema, published shards/manifests/
+  catalog, crawl workflow, and the deterministic `build`/`validate`
+  gates are untouched by the web UI; `crawler.py validate` and the
+  Python suite (now including `tests/test_web_index.py`) remain the
+  gates, with the Node core tests run as part of that suite when
+  Node is present.

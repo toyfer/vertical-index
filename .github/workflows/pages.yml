@@ -7,7 +7,12 @@
 # GITHUB_TOKEN pushes, which cannot trigger push workflows.
 # All actions are pinned to full commit SHAs (verified against
 # the upstream tags). No crawl happens here; the artifact is a
-# plain copy of catalog.json, sources/** and schema/**.
+# plain copy of catalog.json, sources/** and schema/**, plus the
+# client-side search test UI under search/ (web/* + the generated
+# per-source record shards from scripts/build_web_index.py; the
+# generated shards exist only in this artifact, never in git).
+# The search UI is pure static Pages: all searching happens in the
+# visitor's browser, there is no server-side search endpoint.
 # Note the cache behaviour this implies for readers: raw GitHub
 # content is cached for ~300s, Pages responses for ~10 minutes;
 # readers verify shard sha256 from the manifest regardless.
@@ -47,12 +52,14 @@ jobs:
       - name: Assemble static site
         run: |
           set -euo pipefail
-          mkdir -p _site
+          mkdir -p _site/search
           cp catalog.json _site/catalog.json
           cp -r sources _site/sources
           cp -r schema _site/schema
+          cp web/index.html web/style.css web/core.mjs web/app.mjs _site/search/
+          python3 scripts/build_web_index.py --root . --out _site/search
           touch _site/.nojekyll
-          du -sh _site
+          du -sh _site _site/search
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
