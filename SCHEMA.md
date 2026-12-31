@@ -30,6 +30,241 @@ by migration itself. Readers must reject (or explicitly handle)
 is `schema_version = 2` (a v1 allowlist with only the legacy fields
 still loads: missing defaults/profiles fall back to built-ins).
 
+**2026-12-31 docs revision:** the opt-out / auto-discovery direction
+(DESIGN §11) is **proposed, not implemented**. Schema v2 below remains
+the only valid, implemented schema; the `schema/*.json` files and all
+data are unchanged by that revision, and `validate` still enforces v2.
+The v3 sketch further below is a proposal for a future implementation
+(see its status banner) — do not write v3 records today.
+
+## Proposed schema v3 (NOT implemented — 2026-12-31 design revision)
+
+> Status: **proposal only** (DESIGN §11.5 is the summary; this section
+> is the detailed sketch). No `schema/*.json` file, data file, or
+> `validate` rule implements any of this yet. Until an implementation
+> change lands, v2 above/below is authoritative and `_state/candidates.json`
+> does not exist. Field names, the unknown-license URL
+> representation (`null` vs `""`), and numeric defaults below are
+> proposals to be fixed at implementation time (DESIGN §11.6).
+
+Layer separation (DESIGN §11.2.5): v3 records stay **discovery/
+ranking records only** — URL, title, headings, snippet ≤240, metadata.
+Full text obtained by the MCP `read` tool's live fetch is never a
+record field (the forbidden-field list below still applies in v3)
+and is never cached in this repo; snippet budgets exist to support
+ranking, not content reproduction.
+
+### Candidate pool (`_state/candidates.json`, proposed)
+
+Operational state for auto-discovery (like `_state/hosts.json`, not
+part of `catalog.json`, not distributed via Pages/mirrors). Metadata
+only — no page bodies, snippets, or HTML. Illustrative shape:
+
+```json
+{
+  "schema_version": 3,
+  "updated_at": "2026-12-31T00:00:00Z",
+  "candidates": [
+    {
+      "candidate_id": "example.org",
+      "host": "example.org",
+      "seed_urls": ["https://example.org/docs/"],
+      "provenance": ["sitemap"],
+      "status": "trial",
+      "score": null,
+      "first_seen_at": "…",
+      "last_checked_at": "…",
+      "signals": {
+        "robots": {"verdict": "allowed", "fetched_at": "…", "http_status": 200, "sha256": "…"},
+        "meta_robots": ["max-snippet:120"],
+        "x_robots_tag": [],
+        "max_snippet": {"declared": 120, "effective_cap": 120},
+        "tdm_signals": [],
+        "login_wall_detected": false,
+        "paywall_detected": false,
+        "license_links": []
+      },
+      "license_status": "unknown",
+      "license": {"id": "unknown", "url": null, "attribution": "example.org"},
+      "trial": {
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "extractable_pages": 19,
+        "sections": 0,
+        "decided_at": null,
+        "decision": null
+      },
+      "transitions": [{"from": "candidate", "to": "trial", "at": "…", "reason": "…"}]
+    }
+  ]
+}
+```
+
+- `status` (candidate pool): `candidate` → `trial` → `active`, with
+  `quarantined` (blocked signal / low quality / budget or rate
+  problems — **not** mere `license_status=unknown` under opt-out
+  policy C) and `demoted` (was active, since withdrawn) as side
+  states. `trial` candidates are **never** in `catalog.json` and are
+  never searchable/published; trial section records are not committed
+  as shards on `main` (DESIGN §11.2.2).
+- `provenance[]`: `outbound_link` | `sitemap` | `llms_txt` |
+  `frontier_list` | `query_miss` | `free_search_signal` |
+  `manual_seed` (existing S0 allowlist sources / corrections).
+- `signals{}`: the audit evidence of DESIGN §11.1.2 — robots
+  verdict/`fetched_at`/`http_status`/body sha256 (never the raw
+  robots.txt body), meta-robots strings, `X-Robots-Tag` values,
+  `max-snippet` declared vs effective cap, any detected TDM/AI
+  opt-out signals (`name`/`value`, best-effort, no overclaiming),
+  login-wall/paywall flags, license links, plus (per checked URL)
+  `canonical_url`/`final_url`. Proposed manifest counterpart:
+  a per-version `signal_evidence` summary (counts + bounded examples,
+  mirroring the `*_items` caps), not per-record evidence.
+- `license_status`: `declared` | `unknown`. Declared = a license
+  link / CC / SPDX id / known government-standard terms / terms page
+  was detected and recorded with URL + attribution. Unknown still
+  requires attribution (source host fallback, never empty) and the
+  source URL, which every record already carries.
+- `trial{}`: pages cap/fetched, extractable pages, section counts,
+  quality indicators, mosaic-budget impact (below), decision and
+  `decided_at`. Promotion requires signals-allow + quality +
+  quota/budget (DESIGN §11.2.3); every transition appends to
+  `transitions[]` with a non-sensitive reason.
+
+### Record / catalog / manifest changes (proposed)
+
+- **Record**: add `license_status` (inside the `license` object or
+  top-level — implementation choice); `license.id = "unknown"` with
+  `license.url = null` (proposed) represents unknown. All other v2
+  fields, the ≤240-char snippet invariant, forbidden fields, ≤4 KiB
+  record size, id derivation, and ordering are unchanged. Signal
+  evidence is **not** duplicated per record (manifest/candidate-card
+  level only, to bound record size).
+- **Catalog**: `sources[].status` keeps `active`/`paused` for
+  published sources; `trial` never appears in the catalog. A demoted
+  source leaves the catalog (its candidate card records `demoted`).
+  `license` gains the same `license_status` treatment as records.
+- **Manifest**: proposed `signal_evidence{}` summary (above) and
+  `page_snippet_budget{}` accounting (below), plus candidate
+  provenance counts under `crawl.discovery`.
+- **Allowlist/profile**: auto-generated source entries carry the same
+  fields as today's manual entries (host/prefixes/seeds/license/
+  profile); generation is machine-checked by the same `validate`
+  gates, with no per-source human PR under policy C. The allowlist
+  file's own `schema_version` bump (2 → 3) is part of the future
+  implementation, not of this docs revision.
+
+### Mosaic budget (proposed profile params + validation)
+
+Per-page aggregation guard (DESIGN §3.6): even at ≤240 chars/section,
+many sections of one page can approximate its full text.
+
+- Proposed extraction params, global defaults with only-tighten
+  semantics like `snippet_max_chars`: `page_snippet_budget_chars`
+  (proposed default and hard max **2400** chars/page) and
+  `max_sections_per_page` (proposed default and hard max **24**).
+  Effective per-section cap =
+  `min(240, profile snippet_max_chars, max-snippet directive, page budget remaining)`.
+- Enforcement (proposed, deterministic): per canonical page in
+  document order; truncate the section that exhausts the budget to
+  the remaining chars (drop it if <80 chars would remain — proposed
+  floor), skip the rest as `page_snippet_budget_exceeded` (new
+  proposed skip reason; counted, never silent).
+- Manifest accounting (proposed): `page_snippet_budget{budget_chars,
+  max_sections_per_page, pages_at_budget, sections_skipped,
+  max_observed_total_snippet_chars}` per version; `validate` would
+  group records by `(source, version, canonical_url)` and fail if
+  summed `snippet_chars` or section count exceeds the profile caps.
+- **Current data does not meet these proposed defaults**: the S0
+  snapshot contains many pages above 24 sections / 2400 total snippet
+  chars (measured 2026-12-31 on the then-current snapshot: 794 pages,
+  median 7 sections but p90 25, max 329; median total snippet chars
+  860 but p90 3515, max 52267). Applying
+  the caps to existing sources therefore requires measuring ranking
+  impact (37-query eval) at implementation time; the numbers above
+  are starting proposals, not a claim about the current snapshot.
+
+### Scoring features (proposed — keyword relevance primary)
+
+Ranking is the main risk in replacing search-mcp (DESIGN §11.3.5).
+The proposal needs almost no new stored fields — most features are
+derived deterministically at search/index-build time from fields
+that already exist (title, heading, heading_path, snippet ≤240, URL
+path tokens, `lang`, `lastmod`/`fetched_at`, canonical, `license`):
+
+- **Stored additions (proposed, minimal)**: record-level
+  `page_type` (heuristic `guide`/`reference`/`api`/`faq`/`tutorial`/
+  `other`/`unknown`, nullable) and source-level catalog/candidate
+  fields `trust_tier` (official/gov/edu/docs/other — a capped
+  secondary boost only), discovery provenance (curated/manual vs
+  auto-probed), and reliability counters (consecutive healthy
+  crawls, failures). Anchor terms from inlinks, if ever adopted,
+  would be short aggregated terms keyed by URL in operational
+  state — evaluated before adoption, never body text.
+- **Derived at search time (not stored)**: per-term IDF from the
+  index snapshot, fielded BM25F-style term frequencies with
+  saturation and length normalisation (field order
+  title > heading > heading_path > URL path > snippet; since there
+  is no body, heading match is the primary signal), query coverage
+  (all terms vs partial — a separate component so a
+  partial-but-concentrated page cannot outrank full coverage via
+  term frequency alone), proximity/phrase adjacency as its own
+  component, exact/whole-word vs substring match quality, an
+  early-position boost, language match, page-type/intent match,
+  domain/page diversity caps, near-duplicate demotion (canonical /
+  `page_hash` / title+snippet similarity), and official/declared
+  and freshness as small secondary/tie-breaker components only —
+  never a substitute for keyword relevance.
+- **Tokenization (reader-side, proposed)**: NFKC + case-fold query
+  and field tokens; Latin word tokens (FTS5 `unicode61`, porter
+  optional) plus trigram substring recall for partial/code tokens;
+  CJK via trigram recall + bigram rerank terms and optionally
+  `Intl.Segmenter` word granularity in the JS reader; 1–2-char
+  queries keep the LIKE substring fallback. Japanese variants
+  (abbreviations, formal names, JP/EN names) are handled by an
+  explicit planner synonym/variant expansion, evaluated like any
+  other weight — tokenization impact is measured, not assumed.
+- **Visible breakdown (proposed)**: the score is decomposed as
+  BM25(fielded/snippet) + title/heading boost + coverage +
+  proximity + official/declared boost + freshness tie-breaker,
+  with per-term matched/missing fields. The evaluation harness /
+  CLI debug view (e.g. a future `--explain`) returns and logs this
+  breakdown; MCP responses keep a plain `score` by default
+  (breakdown only on explicit debug request, to respect the
+  response-size budget). Weights are tuned on the development
+  portion of the fixed broad benchmark and verified on a held-out
+  portion (DESIGN §11.3.5); the current `search_eval.py` recall@k
+  smoke metric measures candidate inclusion only, **not** rank
+  position — position-sensitive metrics (top-1/top-5, MRR,
+  nDCG@10) are required for the ranking evaluation.
+- **Snippet-only limitation (acknowledged)**: keywords occurring
+  only in page body beyond the stored snippet/headings cannot
+  match. Evaluation must classify misses as not-indexed /
+  indexed-but-outside-snippet / indexed-but-misranked; only the
+  last is fixable by scoring. No scoring field ever stores full
+  text (forbidden-field list unchanged).
+
+### Migration v2 → v3 (proposed plan)
+
+1. Stamp-only migration like v1 → v2: derive `license_status` from
+   the existing `license` object (all five current sources are
+   `declared`), stamp proposed `page_type` as `unknown` until the
+   crawler heuristic computes it on a later crawl (never guessed
+   retroactively); backfill the candidate pool with the current
+   allowlist sources as `active` / `manual_seed`, with signal
+   evidence fields `null` + "not recorded until next crawl" —
+   evidence is never fabricated retroactively.
+2. Record `id`s, URLs, hashes, and counts are unchanged by the
+   migration itself (license/signal fields are not id inputs).
+   Snippet changes from `max-snippet`/mosaic enforcement happen at
+   crawl time, not in the stamp.
+3. Bump `schema_version`/`index_schema` 2 → 3 in catalog/manifest/
+   records (and the allowlist file); readers must explicitly handle
+   v3 rather than guessing, mirroring the v1 → v2 rule. Replace the
+   `schema/*.json` files and extend `validate` (+ golden/negative
+   tests) in the same implementation change.
+4. Until that change lands, v2 remains fully valid: this section
+   changes no files and no validation behaviour.
+
 ## Record (`docs.jsonl.gz`, one JSON object per line, `id` ascending)
 
 Key order is fixed (see `RECORD_FIELDS` in `scripts/crawler.py`):
@@ -318,7 +553,14 @@ local disposable FTS5-trigram index from the verified records
 (never writes back), and serves `search` per the contract below.
 `read` fetches the original page live at query time (with its own
 robots/rate safety) and never consults a stored body — there is
-none. Cache reality: raw GitHub serves `text/plain` with ~300 s
+none. This layer separation is permanent in the proposed direction
+too (DESIGN §11.2.5): the index is the discovery/ranking layer
+(snippet records only), `read` is the on-demand fetch/extract layer
+at query time, fetched text is treated as untrusted quoted data, and
+no full text is cached in this repository. The future
+search-compatible `search`/`read` tool shapes and the split
+search-vs-read evaluation metrics are proposed in DESIGN §11.3.3/
+§11.3.4 — not implemented here. Cache reality: raw GitHub serves `text/plain` with ~300 s
 caching, Pages ~10 min; sha verification makes stale-cache reads
 safe (a mismatch fails closed to the next mirror/refresh).
 

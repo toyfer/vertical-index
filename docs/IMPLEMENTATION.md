@@ -3,6 +3,16 @@
 DESIGN.md remains the source of truth. This PoC implements it with the
 following pragmatic simplifications, all covered by tests:
 
+> **2026-12-31 docs revision (no code/schema/data change):** DESIGN §11
+> (opt-out policy C, automated exploration, search-mcp replacement
+> north star, schema v3) is **proposed, not implemented**. Everything
+> below still describes the current P0/P1 code accurately: five
+> manually allowlisted sources, schema v2, no `max-snippet`
+> enforcement (unknown robots tokens are kept harmlessly), no TDM/AI
+> signal detection, no candidate pool / trial / auto-promotion, and
+> no page-level mosaic budget. See the closing section of this file
+> for what a future implementation must add/change.
+
 - **Config format**: DESIGN shows `sources/<id>/source.yml`. The PoC uses
   JSON (`config/allowlist.json` is canonical; `sources/<id>/source.json`
   mirrors each entry) because the crawler is Python-stdlib-only and must
@@ -263,3 +273,108 @@ decisions vs DESIGN/SCHEMA:
   freshness ordering, and BFS-only sources (python) keep
   expanding coverage run over run until the attempts cap binds.
   No P2 items (embedding/R2/zstd/PDF) were touched.
+
+## 2026-12-31 design revision (docs only — proposed, not implemented)
+
+DESIGN §11 records the user-approved direction approved 2026-12-31.
+No code, schema file, or data changed with that revision. For a
+future implementer, the deltas against the code described above are:
+
+- **Opt-out policy C (DESIGN §11.1) replaces "license-unknown →
+  excluded"**: sources with `license_status=unknown` may auto-publish
+  when machine signals allow; `rel=license`/CC/SPDX/known terms, if
+  detected, are recorded as `license_status=declared` with URL +
+  attribution (ranking preference only, never a gate) and attribution
+  + source URL are always returned. Current code still requires a
+  manual allowlist `license` object per source — the v3
+  representation is sketched in SCHEMA.md and does not exist yet.
+- **Hard blocks to add**: `max-snippet:N` (effective cap
+  `min(240, N)`, `0` ≈ `nosnippet` — today the token is parsed but
+  unenforced), best-effort TDM/AI opt-out signals where detectable
+  (describe/credit them cautiously; absence proves nothing), and
+  login-wall/paywall detection beyond today's 401/403/CAPTCHA stop
+  conditions. Robots fail-closed and
+  `noindex`/`noarchive`/`nosnippet`/`none` handling already exist.
+  Signal evidence (robots hash/verdict/`fetched_at`, meta-robots and
+  `X-Robots-Tag` strings, license links, canonical/final URLs) must be
+  recorded in manifest/candidate metadata — never raw HTML.
+- **Mosaic budget (new)**: per-section ≤240 is not enough — many
+  sections of one page approximate its text. Proposed profile params
+  `page_snippet_budget_chars` (default/hard max 2400) and
+  `max_sections_per_page` (default/hard max 24), deterministic
+  document-order enforcement, new `page_snippet_budget_exceeded`
+  skip accounting in the manifest, enforced also in trial crawls.
+  The current snapshot does **not** satisfy these defaults (measured
+  2026-12-31 over the published shards: 794 pages, median 7
+  sections/page but p90 25 / max 329; total snippet chars per page
+  median 860 but p90 3515 / max 52267), so applying the caps needs a
+  ranking-impact measurement (37-query eval) first. The caps exist
+  to support ranking only — content comes from `read` (below).
+- **Auto-discovery 3 layers (DESIGN §11.2)**: prospecting (outbound
+  links, sitemap/llms.txt, curated frontier lists, query misses,
+  transitional free search signals — no paid APIs), capped trial
+  (proposed ≤20 pages/source, ephemeral/non-catalog, nothing
+  committed as shards), auto-promotion/demotion, weekly/trial/new-
+  source quotas, 500 MB repo budget (R2/HF fallback planned).
+  Candidate cards would live in `_state/candidates.json` (metadata
+  only; schema v3 proposal in SCHEMA.md). Reuse the crawl workflow
+  and/or add CLI subcommands (`discover`/`trial`/`promote` are
+  working names only); no new daemon/timer, stdlib-only, and the
+  deterministic-build invariants must hold for candidate processing
+  too. License-unknown alone must not quarantine a candidate.
+- **Layer separation (DESIGN §11.2.5)**: the index is a
+  discovery/ranking layer (URL/title/headings/snippet/metadata);
+  actual content is obtained only by the MCP `read` tool's live
+  fetch/extract at query time. `read` must respect
+  robots/signals/rate/size/timeout limits, return fetched text as
+  untrusted quoted data, and never cache full text in this repo
+  (local TTL cache only). The thin MCP reader remains a separate,
+  not-yet-created repository (see Distribution/Pages note above);
+  its future `search`/`read`-compatible shapes are proposed in
+  DESIGN §11.3.3 — verify the exact search-mcp contract before
+  claiming compatibility.
+- **search-mcp replacement (DESIGN §11.3)**: north star only.
+  search-mcp stays as floor/fallback during transition; replacement
+  requires a fixed broad benchmark (real broad research queries:
+  work/制度， home infra, shopping, non-tech, JP/EN, plus the
+  existing 24/37 sets) where vertical-index ≥ search-mcp for 2–3
+  consecutive healthy cycles, measuring **search retrieval
+  (snippet-level top-1/top-5 primary-source, zero rate, freshness,
+  latency) and `read` success/freshness/latency separately**.
+- **Scoring/ranking (proposed, DESIGN §11.3.5)**: keyword relevance
+  is the primary component. Current code is a single field-weighted
+  BM25 (title 10 / heading 8 / heading_path 5 / snippet 1) with
+  AND→OR + LIKE fallback and one-section-per-page collapse — there
+  is no reranker, no intent profiles, and `search_eval.py` reports
+  recall@k (candidate inclusion within top-k), **not** rank
+  position. The proposed design keeps that as the recall stage
+  (top-N ≈50–100 via FTS5 trigram/BM25F + token/URL-title match,
+  CJK/short-query LIKE preserved) and adds a deterministic,
+  explainable rerank: IDF-weighted fielded term scoring (no body is
+  stored, so heading/title matches are the primary signal and
+  snippet matches are weaker), TF saturation/length normalisation,
+  query-coverage and proximity/phrase as separate components,
+  exact/whole-word vs substring quality, early-position boost,
+  page-type and language match, domain diversity caps and
+  near-duplicate demotion — with official/declared-source and
+  freshness boosts kept small, secondary, and visible. The score
+  must stay decomposable (BM25 + title/heading boost + coverage +
+  proximity + official/declared boost + freshness tie-breaker, plus
+  per-term matched/missing fields) and returned/logged in the
+  eval/debug view; weights are tuned on the development split of
+  the broad benchmark and verified on held-out queries, measuring
+  top-1/top-5, MRR and nDCG@10 on ranked results per intent/
+  language bucket. Japanese tokenization (trigram vs bigram vs
+  `Intl.Segmenter` word granularity, plus variant/abbreviation/
+  formal-name expansion in a planner) must be evaluated
+  explicitly; snippet-only recall ceilings are measured by miss
+  classification rather than hidden. Optional semantic rerank is
+  deferred until the lexical+planner design plateaus on held-out
+  data. None of this exists in code yet.
+- **Takedown limits (TAKEDOWN.md)**: we guarantee removal from the
+  current published version and best-effort history rewrite only —
+  copies already fetched/cloned/forked/cached cannot be recalled,
+  and rightsholders may file a GitHub DMCA directly (repo-level
+  action). Issue-driven takedown is best-effort; no global-deletion
+  promise. The public issue template is
+  `.github/ISSUE_TEMPLATE/takedown.yml`.

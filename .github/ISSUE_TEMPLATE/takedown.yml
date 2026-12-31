@@ -1,0 +1,64 @@
+name: Takedown / correction request
+description: Request removal (takedown) or correction of indexed content. Best-effort handling; see TAKEDOWN.md for limits.
+title: "[takedown] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request removal or correction of content indexed by `vertical-index`
+        (URL, title, headings, and short snippets only). Please **do not
+        include personal contact details or sensitive personal data** in
+        this public issue — follow-up happens in this issue thread.
+        Removal from the current published version is handled on a
+        best-effort basis; copies already fetched/cloned/forked/cached
+        elsewhere cannot be recalled (see `TAKEDOWN.md`).
+  - type: input
+    id: url
+    attributes:
+      label: URL(s) or domain to remove / correct
+      description: One URL per line is fine. This is the indexed URL, which may differ from the canonical/final URL.
+      placeholder: https://example.com/page-that-should-be-removed
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Indexed source (optional)
+      description: If known, the source id or host in this index (e.g. python, mdn). Leave blank if unsure.
+      placeholder: e.g. digital-agency / digital.go.jp
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Issue type
+      options:
+        - Removal (takedown)
+        - Correction (snippet, title, or attribution)
+        - Correction (license link or attribution)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason
+      description: Reason category (copyright, privacy/personal data, terms violation, incorrect attribution, other). Do not include sensitive personal data.
+      placeholder: Copyright — I am the rightsholder of the page(s) above.
+    validations:
+      required: true
+  - type: dropdown
+    id: history
+    attributes:
+      label: History handling (removals only)
+      options:
+        - History rewrite (default for takedown)
+        - Plain deletion commit is acceptable
+        - No preference
+      description: History rewrite purges the entry from this repository's git history (best-effort; it cannot recall copies already fetched, cloned, forked, or cached elsewhere).
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / additional details (optional)
+      description: Links that help verify the request, e.g. the upstream page showing the correct attribution, a restrictive robots/noindex signal, or license terms. Optional.
+      placeholder: https://example.com/terms (shows ...)

@@ -7,6 +7,29 @@ full page text. A thin reader (a separate repository, `vertical-index-mcp`,
 not part of this PoC) can search these records and fetch the original page
 on demand.
 
+**Direction (2026-12-31, user-approved, *proposed — not implemented*):**
+automated exploration becomes the premise and eventually replacing
+search-mcp (open-web search) is the north star (DESIGN §11, stages
+S1–S3; S0 below is what exists today). Under the approved opt-out
+policy, machine-verifiable signals (robots, `noindex`/`noarchive`/
+`nosnippet`, stricter `max-snippet`, detectable TDM/AI opt-outs,
+login/paywalls) are authoritative hard blocks; otherwise
+auto-publication is allowed — including `license_status=unknown`,
+with attribution + source URL always recorded and problems handled
+via public issue/takedown. The index stays a **discovery/ranking
+layer** (URL/title/headings/snippet/metadata only); actual content
+is obtained solely by the MCP `read` tool's live fetch at query
+time, never stored here. search-mcp remains the floor/fallback
+until a broad benchmark shows vertical-index ≥ search-mcp for 2–3
+consecutive healthy cycles (search retrieval and `read`
+success/freshness measured separately). The key risk in that
+replacement is keyword relevance scoring/ranking — the proposed
+two-stage design (FTS recall → deterministic, explainable keyword
+rerank with coverage/proximity components and only small
+official/declared/freshness tie-breakers) is in DESIGN §11.3.5;
+today's search is field-weighted BM25 with one-section-per-page
+collapse, and the local eval reports recall@k, not rank position.
+
 Design: [`docs/DESIGN.md`](docs/DESIGN.md). Implementation notes and
 deviations: [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).
 Schema: [`SCHEMA.md`](SCHEMA.md). Removal requests: [`TAKEDOWN.md`](TAKEDOWN.md).
@@ -56,6 +79,7 @@ scripts/robots9309.py        RFC 9309 robots parser
 scripts/search_eval.py       local search-quality smoke eval
 .github/workflows/crawl.yml  weekly + manual crawl, gated commit
 .github/workflows/pages.yml  GitHub Pages deploy of catalog/sources/schema (primary distribution)
+.github/ISSUE_TEMPLATE/takedown.yml  public takedown/correction request form
 ```
 
 Distribution is abstracted and GitHub-Pages-first: all paths in
@@ -78,7 +102,9 @@ readers verify manifest/shard sha256 as documented there.
 | digital-agency | digital.go.jp | JP Government Standard Terms | デジタル庁 (Digital Agency) |
 | rfc | rfc-editor.org | IETF Trust Legal Provisions | IETF Trust / RFC Editor |
 
-Only these hosts/path-prefixes are crawled. Per-source `profile`
+Currently only these hosts/path-prefixes are crawled (the proposed
+auto-discovery in DESIGN §11 would later generate and update such
+entries automatically under the opt-out policy). Per-source `profile`
 overrides (discovery/sitemap/llms.txt/depth, scope include/exclude,
 budget, extraction selectors/table-mode/snippet, metadata) may only
 **tighten** the global defaults in `config/allowlist.json` — unknown
@@ -111,9 +137,17 @@ fails the run before anything destructive is written. No cookies, credentials, o
 
 ## Takedown
 
-See [`TAKEDOWN.md`](TAKEDOWN.md). Default remedy is history rewrite
-(`removals.json` + `git filter-repo` / orphan re-initialisation + force-push),
-not an ordinary delete commit.
+See [`TAKEDOWN.md`](TAKEDOWN.md). Requests (removal or correction) go
+through the public issue form
+([`.github/ISSUE_TEMPLATE/takedown.yml`](.github/ISSUE_TEMPLATE/takedown.yml));
+no personal contact details are required in public. Default remedy is
+history rewrite (`removals.json` + `git filter-repo` / orphan
+re-initialisation + force-push), not an ordinary delete commit.
+Limits: we guarantee removal from the current published version and
+best-effort history rewrite only — copies already fetched, cloned,
+forked, or cached elsewhere cannot be recalled, and rightsholders may
+file a GitHub DMCA directly, which can trigger repo-level action.
+Issue-driven takedown is best-effort; global deletion is not promised.
 
 ## Limits & status
 
