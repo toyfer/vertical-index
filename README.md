@@ -30,11 +30,20 @@ official/declared/freshness tie-breakers) is in DESIGN §11.3.5;
 today's search is field-weighted BM25 with one-section-per-page
 collapse, and the local eval reports recall@k, not rank position.
 The remote reader additionally must fit the **Cloudflare Workers
-Free** plan (heavy build-time precompute, light query-time;
-10 ms CPU / 128 MB / 64 MiB bundle class limits, verified
-2026-12-31) — proposed in DESIGN §11.3.6 with a workerd/Free
-benchmark gate before adoption; local FTS5 performance does not
-count as evidence for it.
+Free** plan — Workers-only on the Cloudflare side (no
+R2/D1/KV/Durable Objects, no runtime Pages/raw shard fetch),
+heavy build-time precompute into partitioned compact `.sbin`
+shards (1–2 MiB target, global router, ≤3 chunks/~2 MB per query)
+bundled in the Worker / shipped as Static Assets across one or
+more Workers, light query-time; 10 ms CPU / 128 MB / 64 MiB
+bundle / Static Assets (20k files, 25 MiB/file) class limits,
+verified 2026-12-31. The Worker reader (`.sbin` + thin JS core)
+is the primary P0 deliverable/gate; the local Node FTS5 reader
+is evaluation/reference only. Auto-discovery growth is bounded
+by proposed hard caps + pruning as a pre-S1 gate (no unbounded
+promotion) — proposed in DESIGN §11.2.4/§11.3.6 (R13–R15) with a
+workerd-local + real-Free-Worker benchmark gate before adoption;
+local FTS5 performance does not count as evidence for it.
 
 Design: [`docs/DESIGN.md`](docs/DESIGN.md). Implementation notes and
 deviations: [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).

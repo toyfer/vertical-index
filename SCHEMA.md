@@ -91,9 +91,12 @@ only — no page bodies, snippets, or HTML. Illustrative shape:
         "pages_fetched": 20,
         "extractable_pages": 19,
         "sections": 0,
+        "started_at": "…",
+        "expires_at": "…",
         "decided_at": null,
         "decision": null
       },
+      "quarantine": null,
       "transitions": [{"from": "candidate", "to": "trial", "at": "…", "reason": "…"}]
     }
   ]
@@ -248,32 +251,87 @@ path tokens, `lang`, `lastmod`/`fetched_at`, canonical, `license`):
 The remote MCP/HTTP reader must fit the Cloudflare Workers **Free**
 plan (DESIGN §11.3.6): heavy work at build time (GitHub Actions /
 stdlib crawler precomputes tokenization, IDF, field features, and
-compact postings/shards), light deterministic work at query time in
-the Worker. As checked against the official docs on 2026-12-31,
+compact `.sbin` postings/shards), light deterministic work at
+query time in the Worker. **Cloudflare dependence is Workers
+only** — R2, D1, Workers KV, and Durable Objects are out of scope
+and must not be assumed (the D1-FTS5 comparison is removed from
+the plan). As checked against the official docs on 2026-12-31,
 Free limits include 100,000 requests/day, 10 ms CPU per invocation,
 128 MB memory per isolate, a 64 MiB uncompressed Worker bundle,
-50 subrequests/request, and free tiers for KV (100k reads/day,
-1 GB), D1 (5M rows read/day, 5 GB), and R2 (10 GB-month, 1M Class A /
-10M Class B ops per month) — re-verify at implementation time, as
-these values change. A plain Worker isolate has no working local
-SQLite/FTS5 (`node:sqlite` is a non-functional stub in the checked
-docs); FTS5 exists only via D1/Durable Objects SQLite bindings or
-WASM SQLite, each with its own quotas — none is assumed equivalent
-to the local reader.
+Workers Static Assets (20,000 files/version, 25 MiB/file),
+50 subrequests/request — re-verify at implementation time, as
+these values change. Runtime fetching of shards from GitHub
+Pages/raw is **not assumed** (excluded; only a future explicit
+user-approved decision, DESIGN §11.6 R14). The Worker reader is
+the **primary P0 deliverable/gate**; a local Node `node:sqlite`
+FTS5 reader is evaluation/reference only, never the P0 gate. A plain
+Worker isolate has no working local SQLite/FTS5 (`node:sqlite` is
+a non-functional stub in the checked docs), and with the
+Workers-only constraint D1/Durable Objects SQLite are not
+evaluated; WASM SQLite remains only a within-bundle fallback
+candidate if the `.sbin` approach proves insufficient.
 
-Schema consequence (proposed): build-generated postings/shard
-artifacts are **derived files, not index records**. They would be
-produced deterministically from the v2/v3 records at build time,
-referenced by sha256/size in a manifest-level derived-files list,
-and distributed outside the record chain (R2/KV/D1/static assets
-are candidates to evaluate; the catalog→manifest→shard record
-chain and the ≤240-char snippet invariant are unchanged). A future
-implementation must pass a workerd/Free-plan benchmark (warm/cold
-p50/p95/p99, CPU ms, memory, bundle/shard bytes, KV/R2/D1 ops,
-candidate count) against pre-set pass/fail budgets before the
-Worker reader is adopted; local Node `node:sqlite` FTS5
-performance is not evidence for Worker performance (DESIGN
-§11.3.6, open decisions R13).
+Schema consequence (proposed): build-generated `.sbin`
+postings/shard artifacts are **derived files, not index records**.
+They would be produced deterministically from the v2/v3 records at
+build time, referenced by sha256/size in a manifest-level
+derived-files list, and delivered **inside Workers only**: bundled
+in the Worker bundle or shipped as Workers Static Assets (read
+via the ASSETS binding) — always sha-verified before use (the
+catalog→manifest→shard record chain and the ≤240-char snippet
+invariant are unchanged). Proposed derived-manifest entries:
+`shards[]` (`id`, scope: source/category, term range or hash
+bucket, `bytes`, `sha256`, asset path, record/page counts, hot/
+cold flag) plus a small global **router/registry** artifact
+(sources/categories/domains/languages/trust + term→shard routing
+ranges/buckets + per-shard bloom filters). Each `.sbin` shard
+targets 1–2 MiB (split by term blocks when larger; proposed hard
+split trigger to ratify, R14) and is internally blocked
+(header/dictionary/postings/record-refs) for partial reads — no
+whole-shard JSON parse or full decompression at query time. The
+current index (~2.3 MB gz / ~12.5 MB uncompressed JSONL, 10,392
+records, measured 2026-12-31) fits the bundle/static-asset limits
+easily in total, but queries must never assume the whole index is
+loaded: the Worker selects ≤3 chunks (~2 MB, single-digit
+subrequests — proposed caps, R14), fetches only those from its
+own bundle/Assets, reranks ≤50 candidates, and otherwise returns
+a coverage signal for fallback (search-mcp during transition,
+query-driven discovery, or the local reader). Auto-discovery
+growth is bounded by proposed hard caps + pruning (next
+subsection); a larger index is handled by shard splitting,
+multiple Workers, and — past the caps — the local full reader,
+never by paid plans or other Cloudflare products. A future
+implementation must pass a benchmark in both workerd locally
+(with real bundle/asset loading) and on a real Free Worker
+deployment (warm/cold p50/p95/p99, CPU ms, memory, startup time,
+asset bytes read, subrequests, candidate/chunk counts) against
+pre-set pass/fail budgets before the Worker reader is adopted;
+local Node `node:sqlite` FTS5 performance is not evidence for
+Worker performance (DESIGN §11.3.6, open decisions R13).
+
+### Growth hard caps + pruning params (proposed, ratify before S1)
+
+Auto-discovery must not be unbounded (DESIGN §11.2.4). Proposed
+global config (`growth_limits`, initial values to ratify — R15):
+`max_total_pages` 20,000; `max_total_sections` 200,000;
+`max_total_shard_bytes` 250 MiB; `max_repo_data_bytes` 500 MiB;
+`max_shard_files` 5,000; per-host caps (1,000 pages / 10,000
+sections / 25 MiB); per-source caps (500 pages / 5,000 sections /
+10 MiB); `max_category_share` 0.40 of deployed shard bytes;
+soft warnings at 0.80/0.90 of any cap (recorded in a manifest
+`growth{}` block with totals and per-host/category maxima);
+**hard stop at 1.00 — no new promotions until pruning/demotion
+frees headroom**. Candidate expiry: `trial_expires_days` 14,
+`quarantine_max_days` 30 (recorded as `trial.expires_at` /
+`quarantine.until` on the candidate card; stale threshold 180
+days and near-duplicate similarity 0.80 for pruning triggers,
+DESIGN §11.2.3). Validation (proposed): promotion and build
+check every cap fail-closed; exceeding a cap blocks promotions
+rather than silently growing. **Pre-S1 gate:** caps + pruning
+implemented and tested with simulated 10x/100x growth before
+auto-promotion is enabled — unlimited auto-discovery is a NO-GO.
+Nothing here is implemented in v2 today (only per-source
+`max_pages`-style profile budgets exist).
 
 ### Migration v2 → v3 (proposed plan)
 
@@ -563,7 +621,11 @@ Primary distribution is **GitHub Pages**
 are the fallback mirror. All in-repo paths stay relative;
 `distribution.base_url`/`mirrors[]` (identical in catalog and every
 manifest) is the only place the endpoints are named, so a future
-R2/Worker mirror is a config change, not a schema change.
+Worker-based mirror (bundle/static assets, or a Worker fetching
+this distribution) is a config/derived-artifact change, not a
+record schema change. (Cloudflare dependence is Workers only —
+R2/D1/KV/Durable Objects are not assumed; see the proposed
+Free Worker subsection above.)
 
 Builder-side resolution of `distribution` (in `resolve_distribution`):
 `VERTICAL_INDEX_BASE_URL` env override → allowlist

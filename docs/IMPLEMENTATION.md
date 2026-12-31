@@ -315,7 +315,10 @@ future implementer, the deltas against the code described above are:
   transitional free search signals — no paid APIs), capped trial
   (proposed ≤20 pages/source, ephemeral/non-catalog, nothing
   committed as shards), auto-promotion/demotion, weekly/trial/new-
-  source quotas, 500 MB repo budget (R2/HF fallback planned).
+  source quotas, plus proposed global hard caps + pruning as a
+  pre-S1 gate (below); 500 MB repo-data cap (shard splitting /
+  multiple Workers planned; Cloudflare use is Workers-only — no
+  R2/D1/KV/Durable Objects, no runtime Pages/raw shard fetch).
   Candidate cards would live in `_state/candidates.json` (metadata
   only; schema v3 proposal in SCHEMA.md). Reuse the crawl workflow
   and/or add CLI subcommands (`discover`/`trial`/`promote` are
@@ -375,25 +378,56 @@ future implementer, the deltas against the code described above are:
   a remote MCP/HTTP reader must fit the Workers **Free** plan —
   as verified 2026-12-31 against the official docs: 10 ms CPU per
   invocation, 128 MB per isolate, 64 MiB uncompressed bundle,
-  50 subrequests/request, 100k requests/day, plus KV/D1/R2 free
-  quotas (re-verify at implementation). The design rule is heavy
-  build-time precompute in the stdlib crawler (tokenization, IDF,
-  field features, compact postings/shards) and light query-time
-  work in the Worker (query normalization/light tokenization,
-  fetching only needed shard bytes, rerank over a capped
-  20–50 candidates). A plain Worker has no working local
-  SQLite/FTS5 (`node:sqlite` is a stub in the checked docs); D1/
-  Durable Objects FTS5 and WASM SQLite are alternatives to
-  benchmark, not assumptions. Today's local search (Python
-  `sqlite3` FTS5 in `crawler.py search`, and the planned local
-  Node reader) is **not** evidence of Worker performance: adoption
-  requires a workerd/Free benchmark with pre-set pass/fail budgets
-  (warm/cold p50/p95/p99, CPU ms, memory, bundle/shard bytes,
-  KV/R2/D1 ops, candidate count). If it does not fit, shard more /
-  precompute more / cap candidates harder — no paid-plan fallback.
-  `read`'s live HTML extraction also counts against these budgets
-  and may need a separate measured path (DESIGN §11.3.6, R13).
-  Nothing Worker-related exists in code today.
+  Workers Static Assets (20,000 files/version, 25 MiB/file),
+  50 subrequests/request, 100k requests/day (re-verify at
+  implementation). **Cloudflare dependence is Workers only**: R2,
+  D1, Workers KV, and Durable Objects are out of scope and must
+  not be assumed (D1 FTS5 comparison removed); runtime fetching
+  of shards from GitHub Pages/raw is **not assumed** either (only
+  a future explicit user decision, DESIGN R14). The design rule
+  is heavy build-time precompute in the stdlib crawler
+  (tokenization, IDF, field features, compact `.sbin`
+  postings/shards) and light query-time work in the Worker (query
+  normalization/light tokenization, reading only needed `.sbin`
+  bytes from its own bundle/Static Assets with sha verification,
+  rerank over a capped 30–50 candidates). The Worker reader
+  (`.sbin` + thin JS core) is the **primary P0 deliverable and
+  gate from the start**; the local Node `node:sqlite` FTS5 reader
+  is evaluation/reference or separate local use only, never the
+  P0 gate. Auto-discovery will grow the index, so the design
+  never assumes the whole index is loaded per request: a small
+  global router/registry (sources/categories/domains/language/
+  trust + term→shard routing/bloom) selects ≤3 chunks (~2 MB,
+  single-digit subrequests — proposed caps) of partitioned
+  1–2 MiB shards (split by term blocks when larger), and weak
+  coverage returns a coverage signal for fallback (search-mcp in
+  transition, query-driven discovery, or the local reader). The
+  current index (~2.3 MB gz / ~12.5 MB uncompressed, measured
+  2026-12-31) fits those limits easily in total; a larger one is
+  handled by shard splitting / multiple Workers / hot-subset +
+  local-reader fallback, never paid plans. Growth is bounded by
+  proposed hard caps (20k pages / 200k sections / 250 MiB deployed
+  shards / 5k files / per-host, per-source, per-category caps;
+  warnings at 80%/90%, promotion stop at 100%), trial expiry
+  (14 d) / quarantine expiry (30 d), and monthly pruning — and
+  **caps + pruning implemented and tested at simulated 10x/100x
+  growth are a pre-S1 gate**: unbounded auto-discovery is a NO-GO
+  (proposed values in DESIGN §11.2.4 / SCHEMA `growth_limits`,
+  to ratify). A plain Worker has no working local SQLite/FTS5
+  (`node:sqlite` is a stub in the checked docs); WASM SQLite is
+  at most a within-bundle fallback if `.sbin` proves
+  insufficient. Today's local search (Python `sqlite3` FTS5 in
+  `crawler.py search`, and the planned local Node reader) is
+  **not** evidence of Worker performance: adoption requires
+  benchmarks in workerd locally (with real bundle/asset loading)
+  and on a real Free Worker deployment, against pre-set pass/fail
+  budgets (warm/cold p50/p95/p99, CPU ms, memory, startup time,
+  asset bytes read/chunk count, subrequests, candidate count).
+  If it does not fit, shard more / precompute more / cap
+  candidates harder — no paid-plan fallback. `read`'s live HTML
+  extraction also counts against these budgets and may need a
+  separate measured path (DESIGN §11.3.6, R13–R15). Nothing
+  Worker-related exists in code today.
 - **Takedown limits (TAKEDOWN.md)**: we guarantee removal from the
   current published version and best-effort history rewrite only —
   copies already fetched/cloned/forked/cached cannot be recalled,
