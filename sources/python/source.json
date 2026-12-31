@@ -1,0 +1,35 @@
+{
+  "hosts": [
+    "docs.python.org"
+  ],
+  "id": "python",
+  "languages": [
+    "en"
+  ],
+  "license": {
+    "attribution": "Python Software Foundation",
+    "id": "PSF-2.0",
+    "url": "https://docs.python.org/3/license.html"
+  },
+  "max_pages": 70,
+  "max_response_bytes": 2000000,
+  "name": "Python Documentation",
+  "path_prefixes": [
+    "/3/"
+  ],
+  "rate_limit": {
+    "delay_seconds": 1.0,
+    "max_redirects": 5,
+    "requests_per_second": 1,
+    "timeout_seconds": 18
+  },
+  "seeds": [
+    "https://docs.python.org/3/",
+    "https://docs.python.org/3/tutorial/",
+    "https://docs.python.org/3/library/"
+  ],
+  "status": "active",
+  "strip_www": true,
+  "trailing_slash": "strip",
+  "version": "current"
+}

@@ -1,0 +1,123 @@
+{
+  "hosts": {
+    "developer.mozilla.org": {
+      "fingerprints": {
+        "etag": "\"4df9590c5171f4d37724bf1b71302fba\"",
+        "last_modified": "Fri, 18 Dec 2026 00:46:26 GMT",
+        "robots_sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",
+        "root_sha256": "ebf555d59c1a153e33686cf7f008700a58af18f971a8d8fe0d5becd4527463bb"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2026-12-31T13:08:11Z",
+        "last_status": "ok",
+        "last_success_at": "2026-12-31T13:08:11Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "fetched_at": "2026-12-31T13:08:11Z",
+        "http_status": 200,
+        "policy": "allowed",
+        "sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",
+        "ttl_hours": 168
+      }
+    },
+    "developers.cloudflare.com": {
+      "fingerprints": {
+        "robots_sha256": "1d01a7ba34d49f51765541bf3391598f747c4c00be48bc79ddc088281ee01197",
+        "root_sha256": "fcd54b4ec2716341662eafee47c977598ca14abbc0aeb38e375dd5b1bf799dae"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2026-12-31T13:09:25Z",
+        "last_status": "ok",
+        "last_success_at": "2026-12-31T13:09:25Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "fetched_at": "2026-12-31T13:09:25Z",
+        "http_status": 200,
+        "policy": "allowed",
+        "sha256": "1d01a7ba34d49f51765541bf3391598f747c4c00be48bc79ddc088281ee01197",
+        "ttl_hours": 168
+      }
+    },
+    "digital.go.jp": {
+      "fingerprints": {
+        "etag": "\"1798458604\"",
+        "last_modified": "Mon, 28 Dec 2026 11:50:04 GMT",
+        "robots_sha256": "0d96c0cf33a871ccdf89d660b86d99fa72a616bdcb44ed6844e4c67b9221536e",
+        "root_sha256": "89f7db087d172705088e19f43fd0d12ac93243bcf59b7bce06ec446bdcebe26f"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2026-12-31T13:10:27Z",
+        "last_status": "ok",
+        "last_success_at": "2026-12-31T13:10:27Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "fetched_at": "2026-12-31T13:10:27Z",
+        "http_status": 200,
+        "policy": "allowed",
+        "sha256": "0d96c0cf33a871ccdf89d660b86d99fa72a616bdcb44ed6844e4c67b9221536e",
+        "ttl_hours": 168
+      }
+    },
+    "docs.python.org": {
+      "fingerprints": {
+        "etag": "\"6b36494e-4b72\"",
+        "last_modified": "Thu, 31 Dec 2026 12:23:42 GMT",
+        "robots_sha256": "ddf15edaeea82d5097df61da8e6f59ccdf66de0c20820f1367d0d076f5a9fd63",
+        "root_sha256": "486fdd0c09775c15aedc959b7cea6458ba9407e1d8078c65cd8aea2b401ec676"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2026-12-31T13:06:56Z",
+        "last_status": "ok",
+        "last_success_at": "2026-12-31T13:06:56Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "fetched_at": "2026-12-31T13:06:56Z",
+        "http_status": 200,
+        "policy": "allowed",
+        "sha256": "ddf15edaeea82d5097df61da8e6f59ccdf66de0c20820f1367d0d076f5a9fd63",
+        "ttl_hours": 168
+      }
+    },
+    "rfc-editor.org": {
+      "fingerprints": {
+        "etag": "W/\"0d9f5fb8eb38d3c08b055f9b0671d68b\"",
+        "robots_sha256": "df052cf390448ea2916ce4d3b5f6e42880cd246ea2bf1d5efce5596b1b2e3827",
+        "root_sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2026-12-31T13:05:52Z",
+        "last_status": "ok",
+        "last_success_at": "2026-12-31T13:05:52Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "fetched_at": "2026-12-31T13:05:52Z",
+        "http_status": 200,
+        "policy": "allowed",
+        "sha256": "df052cf390448ea2916ce4d3b5f6e42880cd246ea2bf1d5efce5596b1b2e3827",
+        "ttl_hours": 168
+      }
+    }
+  },
+  "schema_version": 1,
+  "updated_at": "2026-12-31T13:13:36Z"
+}

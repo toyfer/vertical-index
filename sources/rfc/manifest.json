@@ -1,0 +1,1149 @@
+{
+  "built_at": "2026-12-31T13:06:54Z",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 1,
+  "snippet_max_chars": 240,
+  "source_id": "rfc",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2026-12-31T13:06:54Z",
+  "versions": [
+    {
+      "built_at": "2026-12-31T13:06:54Z",
+      "counts": {
+        "failed": 0,
+        "fetched": 50,
+        "skipped": 874
+      },
+      "crawl": {
+        "fetched_from": "2026-12-31T13:05:53Z",
+        "fetched_to": "2026-12-31T13:06:54Z",
+        "requests": 54
+      },
+      "diff": {
+        "added": 233,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 805
+      },
+      "failed": [],
+      "failed_items": [],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 187052,
+          "path": "sources/rfc/versions/current/docs.jsonl.gz",
+          "records": 1038,
+          "sha256": "7031f4e9a5b540c48061c20c1af55ffa6adc4a2dba6af594c1aee412ba263da2"
+        }
+      ],
+      "index_schema": 1,
+      "skipped": [
+        {
+          "count": 218,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 66,
+          "reason": "disallowed_path"
+        },
+        {
+          "count": 587,
+          "reason": "max_pages_exceeded"
+        },
+        {
+          "count": 3,
+          "reason": "too_large"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://trustee.ietf.org/license-info"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/uri-schemes"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/character-sets"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-methods"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-status-codes"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-fields"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-authschemes"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-parameters"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-upgrade-tokens"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/message-headers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/media-types"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/service-names-port-numbers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ieeexplore.ieee.org/document/1659158"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://breachattack.com/resources/BREACH%20-%20SSL,%20gone%20in%2030%20seconds.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://doi.org/10.1109/JPROC.2016.2637878"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://doi.org/10.1145/2382196.2382204"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://arxiv.org/abs/cs.SE/0105018"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.owasp.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://roy.gbiv.com/pubs/dissertation/top.htm"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mimesniff.spec.whatwg.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://roy.gbiv.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.mnot.net/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://greenbytes.de/tech/webdav"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-cache-directives"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/http-warn-codes"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.iana.org/assignments/tls-extensiontype-values"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://packetstormsecurity.com/papers/general/whitepaper_httpresponse.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.cgisecurity.com/lib/HTTP-Request-Smuggling.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://breachattack.com/resources/BREACH%20-%20SSL,%20gone%20in%2030%20seconds.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/Netflix/security-bulletins/blob/master/advisories/third-party/2019-002.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.adambarth.com/papers/2011/huang-chen-barth-rescorla-jackson.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.isg.rhul.ac.uk/~kp/TLS-AEbounds.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2016/1178"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/meeting/100/materials/slides-100-tls-sessa-tls13"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.ietf.org/mail-archive/web/tls/current/msg25168.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2015/394"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2016/564"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.ietf.org/mail-archive/web/tls/current/msg22382.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ieeexplore.ieee.org/document/7546518"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2015/914"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2016/081"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2017/082"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ieeexplore.ieee.org/document/7546517"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.nds.rub.de/media/nds/veroeffentlichungen/2015/08/21/Tls13QuicAttacks.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2010/264"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2016/711"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2015/978"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ieeexplore.ieee.org/document/7546519"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/tlswg/tls13-spec/issues/1001"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eprint.iacr.org/2018/634"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.ietf.org/mail-archive/web/tls/current/msg18215.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.ietf.org/mail-archive/web/tls/current/msg25091.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.ietf.org/mail-archive/web/tls/current/msg25179.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.google.com/search?q=inurl%3Adraft-%20%22Example%20Handshake%20Traces%20for%20TLS%201.3%22&sitesearch=datatracker.ietf.org%2Fdoc%2Fhtml%2F"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.itu.int/rec/T-REC-X.501/en"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://doi.org/10.1145/1455770.1455782"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.google.com/document/d/1RNHkx_VvKWyWg6Lr8SZ-saqsQx7rFV-ev2jRFUoVD34/edit?usp=sharing"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://doi.org/10.1145/1879141.1879174"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tools.ietf.org/html/draft-ietf-quic-manageability-11"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.archive.org/web/20150315054838/http:/ha.ckers.org/slowloris"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.ecma-international.org/publications/standards/Ecma-404.htm"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.unicode.org/versions/latest"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.ecma-international.org/publications/files"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://trustee.ietf.org/license-info"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://whatwg.org/html5"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://csrc.nist.gov/publications/fips/fips180-3/fips180-3_final.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://w2spconf.com/2011/papers/websocket.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/2010/REC-wsc-ui-20100812"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/wsc-ui"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/2011/WD-websockets-20110929"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/websockets"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/2010/CR-XMLHttpRequest-20100803"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/XMLHttpRequest"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.ianfette.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://publicsuffix.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://web.archive.org/web"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://unicode.org/reports/tr46"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://portal.acm.org/citation.cfm?id=1455770.1455782"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.usenix.org/events/sec10/tech/full_papers/Aggarwal.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.adambarth.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.unicode.org/versions/Unicode6.0.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.unicode.org/unicode/reports/tr15/tr15-23.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.opensearch.org/Specifications/OpenSearch"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.upu.int/en/activities/addressing/standards.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/Submission/2009/SUBM-wadl-20090831"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3.org/TR/2007/REC-wsdl20-20070626"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://bitworking.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://roy.gbiv.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://mitre.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.mnot.net/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.pacificspirit.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://example.com/~smith/home.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.example.org:8001/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.example.org:8080/pub/WWW/TheProject.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.iana.org/assignments/message-headers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.iana.org/assignments/uri-schemes"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.iana.org/assignments/media-types"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.iana.org/assignments/http-parameters"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.iana.org/assignments/http-upgrade-tokens"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://doi.acm.org/10.1145/2382196.2382204"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid1912"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid5433"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp78"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp14"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp26"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp72"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp106"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid3607"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid3915"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid4264"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid4336"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid4388"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/errata/eid607"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp90"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp166"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/tls"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/transport-mapping"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/http"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/routing"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp115"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp13"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp47"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp178"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp19"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/authentication"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/message-format"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/netnews"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp9"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp79"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/abnf"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/uri"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp35"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/x509"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp5"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp122"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp18"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/terminology"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/media-types"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/internationalization"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/ietf-process"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp137"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/character-sets"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/iana"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/mime"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/mhtml"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/http-authentication"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/language-tags"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/webdav"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp43"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp57"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp82"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp98"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp116"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp64"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp92"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp51"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp42"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp100"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/deflate"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/zlib"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/checksum"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/gzip"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/base64"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/bcp/bcp11"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.rfc-editor.org/subjects/tcp"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/bcp13"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/bcp178"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/bcp35"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc6265"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7541"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc1945"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc9113"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc9114"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc1919"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2047"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2145"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2295"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2324"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2617"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2774"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc3040"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc4033"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc4559"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc5905"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc6454"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc6585"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7234"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7540"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7578"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7617"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8187"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8246"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8288"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8336"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8615"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8941"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7540"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7234"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc5861"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc2045"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8446"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2045"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2049"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc2049"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8740"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc9000"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7541"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc1122"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5246"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6973"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc9000"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8422"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8470"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7301"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc5289"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc6066"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc5246"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7525"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8499"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc9218"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc6973"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc1122"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc3749"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc7323"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8441"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc8740"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5077"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6961"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5705"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6066"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7841"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8032"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc3552"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc2119"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8174"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc3280"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7250"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7924"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc4086"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7685"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8422"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5764"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6520"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7301"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6962"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7919"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6347"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8017"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5756"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7748"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6091"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc6960"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc2104"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8305"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5116"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8449"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc7507"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc5869"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8439"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc4346"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc8447"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc4366"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/rfc/rfc4492"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc2104"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.rfc-editor.org/info/rfc5116"
+        },
+        {
+          "reason": "too_large",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110"
+        },
+        {
+          "reason": "too_large",
+          "url": "https://www.rfc-editor.org/info/rfc9110"
+        },
+        {
+          "reason": "too_large",
+          "url": "https://www.rfc-editor.org/rfc/rfc9113"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "91bf198b87c08339725e6b70665dbbc77c3cbb09",
+      "stats": {
+        "docs": 50,
+        "gzip_bytes": 187052,
+        "noheadings_fallback": 5,
+        "sections": 1038,
+        "uncompressed_bytes": 1142624
+      },
+      "version": "current"
+    }
+  ]
+}

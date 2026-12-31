@@ -1,0 +1,136 @@
+# Weekly vertical-index crawl + deterministic rebuild.
+#
+# Flow: unit tests -> crawl (allowlist only, robots fail-closed,
+# <=1 req/s/host, per-source page caps) -> validate gates -> search smoke ->
+# commit data/catalog/manifests/_state on success only.
+# Host health (_state/hosts.json) is persisted even when the crawl fails,
+# in a separate commit, so cooldowns/pauses survive (DESIGN §5.5).
+# If a scheduled run produces no data changes in the first week of a month,
+# a heartbeat commit touches updated_at fields (60-day inactivity guard).
+# No secrets: the default GITHUB_TOKEN with contents:write is enough.
+
+name: crawl-index
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Crawl all sources (default; kept for parity with manual intent)"
+        required: false
+        type: boolean
+        default: true
+      sources:
+        description: "Comma-separated source ids (empty = all)"
+        required: false
+        type: string
+        default: ""
+      limit_pages:
+        description: "Override per-source fetched-page cap (empty = config)"
+        required: false
+        type: string
+        default: ""
+      force_unpause:
+        description: "Ignore paused hosts from _state/hosts.json"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl-index
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Crawl allowlisted sources
+        id: crawl
+        continue-on-error: true
+        env:
+          GH_SOURCES: ${{ inputs.sources }}
+          GH_LIMIT: ${{ inputs.limit_pages }}
+          GH_UNPAUSE: ${{ inputs.force_unpause }}
+        run: |
+          set -euo pipefail
+          args=(crawl)
+          if [ -n "${GH_SOURCES:-}" ]; then args+=(--source "$GH_SOURCES"); fi
+          if [ -n "${GH_LIMIT:-}" ]; then args+=(--limit-pages "$GH_LIMIT"); fi
+          if [ "${GH_UNPAUSE:-false}" = "true" ]; then args+=(--force-unpause); fi
+          python3 scripts/crawler.py "${args[@]}"
+
+      - name: Validate index gates
+        if: steps.crawl.outcome == 'success'
+        run: python3 scripts/crawler.py validate
+
+      - name: Search smoke test
+        if: steps.crawl.outcome == 'success'
+        run: |
+          python3 scripts/crawler.py search "HTTP" --limit 5 > results/search-smoke.json
+          python3 scripts/search_eval.py || true
+
+      - name: Heartbeat when unchanged (first week of month, scheduled only)
+        if: steps.crawl.outcome == 'success' && github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- catalog.json sources _state; then
+            day="$(date -u +%d)"
+            if [ "$day" -le 07 ]; then
+              echo "no changes; issuing monthly heartbeat"
+              python3 scripts/crawler.py heartbeat
+            fi
+          fi
+
+      - name: Upload crawl summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crawl-summary
+          path: results/
+          if-no-files-found: ignore
+
+      - name: Commit index updates (success only)
+        if: steps.crawl.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json sources _state/hosts.json
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "chore(index): scheduled crawl update [skip ci]"
+            git push
+          fi
+
+      - name: Persist host health (always, crawl-failure path)
+        if: always() && steps.crawl.outcome != 'success'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _state/hosts.json
+          if git diff --cached --quiet; then
+            echo "no host-health changes to commit"
+          else
+            git commit -m "chore(state): persist crawler host health [skip ci]"
+            git push
+          fi

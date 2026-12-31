@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "snippet_max_chars": 240,
+  "distribution": {
+    "base_url": "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+  },
+  "sources": [
+    {
+      "id": "python",
+      "name": "Python Documentation",
+      "hosts": [
+        "docs.python.org"
+      ],
+      "languages": [
+        "en"
+      ],
+      "status": "active",
+      "version": "current",
+      "license": {
+        "id": "PSF-2.0",
+        "url": "https://docs.python.org/3/license.html",
+        "attribution": "Python Software Foundation"
+      },
+      "seeds": [
+        "https://docs.python.org/3/",
+        "https://docs.python.org/3/tutorial/",
+        "https://docs.python.org/3/library/"
+      ],
+      "path_prefixes": [
+        "/3/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "rate_limit": {
+        "requests_per_second": 1,
+        "delay_seconds": 1.0,
+        "timeout_seconds": 18,
+        "max_redirects": 5
+      }
+    },
+    {
+      "id": "mdn",
+      "name": "MDN Web Docs",
+      "hosts": [
+        "developer.mozilla.org"
+      ],
+      "languages": [
+        "en"
+      ],
+      "status": "active",
+      "version": "current",
+      "license": {
+        "id": "CC-BY-SA-2.5",
+        "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses",
+        "attribution": "MDN contributors / Mozilla"
+      },
+      "seeds": [
+        "https://developer.mozilla.org/en-US/docs/Web",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+        "https://developer.mozilla.org/en-US/docs/Learn/JavaScript",
+        "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal"
+      ],
+      "path_prefixes": [
+        "/en-US/docs/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "rate_limit": {
+        "requests_per_second": 1,
+        "delay_seconds": 1.0,
+        "timeout_seconds": 18,
+        "max_redirects": 5
+      }
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Developer Docs",
+      "hosts": [
+        "developers.cloudflare.com"
+      ],
+      "languages": [
+        "en"
+      ],
+      "status": "active",
+      "version": "current",
+      "license": {
+        "id": "Cloudflare-Website-Terms",
+        "url": "https://www.cloudflare.com/terms/",
+        "attribution": "Cloudflare, Inc."
+      },
+      "seeds": [
+        "https://developers.cloudflare.com/",
+        "https://developers.cloudflare.com/workers/",
+        "https://developers.cloudflare.com/pages/",
+        "https://developers.cloudflare.com/d1/"
+      ],
+      "path_prefixes": [
+        "/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "max_pages": 60,
+      "max_response_bytes": 2000000,
+      "rate_limit": {
+        "requests_per_second": 1,
+        "delay_seconds": 1.0,
+        "timeout_seconds": 18,
+        "max_redirects": 5
+      }
+    },
+    {
+      "id": "digital-agency",
+      "name": "Digital Agency (デジタル庁)",
+      "hosts": [
+        "digital.go.jp"
+      ],
+      "languages": [
+        "ja"
+      ],
+      "status": "active",
+      "version": "current",
+      "license": {
+        "id": "JP-Government-Standard-Terms",
+        "url": "https://www.digital.go.jp/site-policy",
+        "attribution": "デジタル庁 (Digital Agency)"
+      },
+      "seeds": [
+        "https://www.digital.go.jp/",
+        "https://www.digital.go.jp/resources/"
+      ],
+      "path_prefixes": [
+        "/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "max_pages": 60,
+      "max_response_bytes": 2000000,
+      "rate_limit": {
+        "requests_per_second": 1,
+        "delay_seconds": 1.0,
+        "timeout_seconds": 18,
+        "max_redirects": 5
+      }
+    },
+    {
+      "id": "rfc",
+      "name": "RFC Editor",
+      "hosts": [
+        "rfc-editor.org"
+      ],
+      "languages": [
+        "en"
+      ],
+      "status": "active",
+      "version": "current",
+      "license": {
+        "id": "IETF-Trust-Legal-Provisions",
+        "url": "https://trustee.ietf.org/documents/legal-provisions/",
+        "attribution": "IETF Trust / RFC Editor"
+      },
+      "seeds": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "https://www.rfc-editor.org/rfc/rfc9112.html",
+        "https://www.rfc-editor.org/rfc/rfc9113.html",
+        "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "https://www.rfc-editor.org/rfc/rfc9000.html",
+        "https://www.rfc-editor.org/rfc/rfc8259.html",
+        "https://www.rfc-editor.org/rfc/rfc6455.html",
+        "https://www.rfc-editor.org/rfc/rfc6265.html",
+        "https://www.rfc-editor.org/rfc/rfc6570.html"
+      ],
+      "path_prefixes": [
+        "/rfc/",
+        "/info/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "max_pages": 50,
+      "max_response_bytes": 2000000,
+      "rate_limit": {
+        "requests_per_second": 1,
+        "delay_seconds": 1.0,
+        "timeout_seconds": 18,
+        "max_redirects": 5
+      }
+    }
+  ]
+}

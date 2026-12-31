@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vertical-index catalog",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "snippet_max_chars", "sources"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "updated_at": {"type": "string"},
+    "snippet_max_chars": {"type": "integer", "const": 240},
+    "distribution": {"type": "object", "properties": {"base_url": {"type": "string"}}},
+    "sources": {"type": "array", "items": {"type": "object", "required": ["id", "name", "hosts", "languages", "status", "license", "manifest", "manifest_sha256", "updated_at", "counts", "versions"]}}
+  }
+}

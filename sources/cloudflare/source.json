@@ -1,0 +1,36 @@
+{
+  "hosts": [
+    "developers.cloudflare.com"
+  ],
+  "id": "cloudflare",
+  "languages": [
+    "en"
+  ],
+  "license": {
+    "attribution": "Cloudflare, Inc.",
+    "id": "Cloudflare-Website-Terms",
+    "url": "https://www.cloudflare.com/terms/"
+  },
+  "max_pages": 60,
+  "max_response_bytes": 2000000,
+  "name": "Cloudflare Developer Docs",
+  "path_prefixes": [
+    "/"
+  ],
+  "rate_limit": {
+    "delay_seconds": 1.0,
+    "max_redirects": 5,
+    "requests_per_second": 1,
+    "timeout_seconds": 18
+  },
+  "seeds": [
+    "https://developers.cloudflare.com/",
+    "https://developers.cloudflare.com/workers/",
+    "https://developers.cloudflare.com/pages/",
+    "https://developers.cloudflare.com/d1/"
+  ],
+  "status": "active",
+  "strip_www": true,
+  "trailing_slash": "strip",
+  "version": "current"
+}

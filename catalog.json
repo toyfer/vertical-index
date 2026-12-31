@@ -1,0 +1,175 @@
+{
+  "distribution": {
+    "base_url": "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+  },
+  "schema_version": 1,
+  "snippet_max_chars": 240,
+  "sources": [
+    {
+      "counts": {
+        "docs": 60,
+        "failed": 0,
+        "sections": 892,
+        "skipped": 1237
+      },
+      "hosts": [
+        "developers.cloudflare.com"
+      ],
+      "id": "cloudflare",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "Cloudflare, Inc.",
+        "id": "Cloudflare-Website-Terms",
+        "url": "https://www.cloudflare.com/terms/"
+      },
+      "manifest": "sources/cloudflare/manifest.json",
+      "manifest_sha256": "ce83251705aa9e9cf9a0ecc7d84d55079d462c3057fd95c0b1f6b2e81392148a",
+      "name": "Cloudflare Developer Docs",
+      "status": "active",
+      "updated_at": "2026-12-31T13:10:27Z",
+      "versions": [
+        {
+          "docs": 60,
+          "docs_path": "sources/cloudflare/versions/current/docs.jsonl.gz",
+          "sections": 892,
+          "version": "current"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "docs": 60,
+        "failed": 0,
+        "sections": 841,
+        "skipped": 950
+      },
+      "hosts": [
+        "digital.go.jp"
+      ],
+      "id": "digital-agency",
+      "languages": [
+        "ja"
+      ],
+      "license": {
+        "attribution": "デジタル庁 (Digital Agency)",
+        "id": "JP-Government-Standard-Terms",
+        "url": "https://www.digital.go.jp/site-policy"
+      },
+      "manifest": "sources/digital-agency/manifest.json",
+      "manifest_sha256": "5ac66b7c48aa43ae094c0166840b0dfc3d059a33707354e9320b8cbf0850b5bf",
+      "name": "Digital Agency (デジタル庁)",
+      "status": "active",
+      "updated_at": "2026-12-31T13:13:36Z",
+      "versions": [
+        {
+          "docs": 60,
+          "docs_path": "sources/digital-agency/versions/current/docs.jsonl.gz",
+          "sections": 841,
+          "version": "current"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "docs": 70,
+        "failed": 0,
+        "sections": 880,
+        "skipped": 2629
+      },
+      "hosts": [
+        "developer.mozilla.org"
+      ],
+      "id": "mdn",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "MDN contributors / Mozilla",
+        "id": "CC-BY-SA-2.5",
+        "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses"
+      },
+      "manifest": "sources/mdn/manifest.json",
+      "manifest_sha256": "83e0aa4b014d5bfcb321833eeee7d52b551ab40a8a401edf2ee10ff4984b46fe",
+      "name": "MDN Web Docs",
+      "status": "active",
+      "updated_at": "2026-12-31T13:09:22Z",
+      "versions": [
+        {
+          "docs": 70,
+          "docs_path": "sources/mdn/versions/current/docs.jsonl.gz",
+          "sections": 880,
+          "version": "current"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "docs": 70,
+        "failed": 0,
+        "sections": 832,
+        "skipped": 1078
+      },
+      "hosts": [
+        "docs.python.org"
+      ],
+      "id": "python",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "Python Software Foundation",
+        "id": "PSF-2.0",
+        "url": "https://docs.python.org/3/license.html"
+      },
+      "manifest": "sources/python/manifest.json",
+      "manifest_sha256": "a7faaaf600307a5978c5e05165ad50afd6721daa932892f86d838456937ecb18",
+      "name": "Python Documentation",
+      "status": "active",
+      "updated_at": "2026-12-31T13:08:11Z",
+      "versions": [
+        {
+          "docs": 70,
+          "docs_path": "sources/python/versions/current/docs.jsonl.gz",
+          "sections": 832,
+          "version": "current"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "docs": 50,
+        "failed": 0,
+        "sections": 1038,
+        "skipped": 874
+      },
+      "hosts": [
+        "rfc-editor.org"
+      ],
+      "id": "rfc",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "IETF Trust / RFC Editor",
+        "id": "IETF-Trust-Legal-Provisions",
+        "url": "https://trustee.ietf.org/documents/legal-provisions/"
+      },
+      "manifest": "sources/rfc/manifest.json",
+      "manifest_sha256": "7b671225c57e88f72d34d1f47ecbd443bd9af7fad47d5e562ee70f8ac5151ff4",
+      "name": "RFC Editor",
+      "status": "active",
+      "updated_at": "2026-12-31T13:06:54Z",
+      "versions": [
+        {
+          "docs": 50,
+          "docs_path": "sources/rfc/versions/current/docs.jsonl.gz",
+          "sections": 1038,
+          "version": "current"
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-12-31T13:13:36Z"
+}

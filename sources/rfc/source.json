@@ -1,0 +1,43 @@
+{
+  "hosts": [
+    "rfc-editor.org"
+  ],
+  "id": "rfc",
+  "languages": [
+    "en"
+  ],
+  "license": {
+    "attribution": "IETF Trust / RFC Editor",
+    "id": "IETF-Trust-Legal-Provisions",
+    "url": "https://trustee.ietf.org/documents/legal-provisions/"
+  },
+  "max_pages": 50,
+  "max_response_bytes": 2000000,
+  "name": "RFC Editor",
+  "path_prefixes": [
+    "/rfc/",
+    "/info/"
+  ],
+  "rate_limit": {
+    "delay_seconds": 1.0,
+    "max_redirects": 5,
+    "requests_per_second": 1,
+    "timeout_seconds": 18
+  },
+  "seeds": [
+    "https://www.rfc-editor.org/rfc/rfc9110.html",
+    "https://www.rfc-editor.org/rfc/rfc9111.html",
+    "https://www.rfc-editor.org/rfc/rfc9112.html",
+    "https://www.rfc-editor.org/rfc/rfc9113.html",
+    "https://www.rfc-editor.org/rfc/rfc8446.html",
+    "https://www.rfc-editor.org/rfc/rfc9000.html",
+    "https://www.rfc-editor.org/rfc/rfc8259.html",
+    "https://www.rfc-editor.org/rfc/rfc6455.html",
+    "https://www.rfc-editor.org/rfc/rfc6265.html",
+    "https://www.rfc-editor.org/rfc/rfc6570.html"
+  ],
+  "status": "active",
+  "strip_www": true,
+  "trailing_slash": "strip",
+  "version": "current"
+}

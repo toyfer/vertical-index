@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vertical-index record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "url", "canonical_url", "title", "heading", "heading_path", "snippet", "lang", "source", "version", "fetched_at", "content_type", "status", "license", "robots_allowed", "noindex", "noarchive", "hash", "page_hash", "lastmod", "snippet_chars", "snippet_strategy", "schema_version"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "url": {"type": "string"},
+    "canonical_url": {"type": ["string", "null"]},
+    "title": {"type": "string", "maxLength": 300},
+    "heading": {"type": "string", "maxLength": 120},
+    "heading_path": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 120}},
+    "snippet": {"type": "string", "maxLength": 240},
+    "lang": {"type": "string"},
+    "source": {"type": "string"},
+    "version": {"type": "string"},
+    "fetched_at": {"type": "string"},
+    "content_type": {"type": "string"},
+    "status": {"type": "integer"},
+    "license": {"type": "object", "required": ["id", "url", "attribution"], "additionalProperties": false, "properties": {"id": {"type": "string", "minLength": 1}, "url": {"type": "string"}, "attribution": {"type": "string"}}},
+    "robots_allowed": {"const": true},
+    "noindex": {"const": false},
+    "noarchive": {"const": false},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "page_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "lastmod": {"type": ["string", "null"]},
+    "snippet_chars": {"type": "integer", "minimum": 0, "maximum": 240},
+    "snippet_strategy": {"type": "string"},
+    "schema_version": {"type": "integer", "const": 1}
+  }
+}

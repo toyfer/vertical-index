@@ -1,0 +1,881 @@
+{
+  "built_at": "2026-12-31T13:09:22Z",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 1,
+  "snippet_max_chars": 240,
+  "source_id": "mdn",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2026-12-31T13:09:22Z",
+  "versions": [
+    {
+      "built_at": "2026-12-31T13:09:22Z",
+      "counts": {
+        "failed": 0,
+        "fetched": 70,
+        "skipped": 2629
+      },
+      "crawl": {
+        "fetched_from": "2026-12-31T13:08:12Z",
+        "fetched_to": "2026-12-31T13:09:22Z",
+        "requests": 72
+      },
+      "diff": {
+        "added": 9,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 871
+      },
+      "failed": [],
+      "failed_items": [],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 166772,
+          "path": "sources/mdn/versions/current/docs.jsonl.gz",
+          "records": 880,
+          "sha256": "b230adb65111f91cd65c5cfa8a9b682cf8e61ae2a4cac86b210dc43f965582ed"
+        }
+      ],
+      "index_schema": 1,
+      "skipped": [
+        {
+          "count": 422,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 1,
+          "reason": "disallowed_path"
+        },
+        {
+          "count": 2205,
+          "reason": "max_pages_exceeded"
+        },
+        {
+          "count": 1,
+          "reason": "not_html"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://firefox-source-docs.mozilla.org/devtools-user/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.chrome.com/docs/devtools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://webkit.org/web-inspector"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learn.microsoft.com/en-us/microsoft-edge/devtools/landing"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Ff4c0e822eb6a1ea438c7342f43a3e4809adbd56a%0A%2A%20Document%20last%20modified%3A%202025-07-29T01%3A48%3A17.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://infosec.mozilla.org/guidelines/web_security"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://firefox-source-docs.mozilla.org/devtools-user/network_monitor/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://redbot.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/nghttp2/nghttp2"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/curl/curl"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/howbrowserswork"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/http/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FHTTP&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fhttp%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FHTTP%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fhttp%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Fbd5271a96d814ed6876e974186c465f1b3959e07%0A%2A%20Document%20last%20modified%3A%202026-10-21T06%3A24%3A33.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://codepen.io/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://jsfiddle.net/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://scrimba.com/learn-javascript-c0v?via=mdn"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://scrimba.com/?via=mdn"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learnjavascript.online/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/learn_web_development/core/scripting/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FLearn_web_development%2FCore%2FScripting&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Flearn_web_development%2Fcore%2Fscripting%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FLearn_web_development%2FCore%2FScripting%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Flearn_web_development%2Fcore%2Fscripting%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F87adaa5384b1015690f3435ce0ba64ac097764eb%0A%2A%20Document%20last%20modified%3A%202026-08-27T09%3A50%3A47.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/dom-examples/tree/main/abort-api"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mdn.github.io/dom-examples/abort-api"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dom.spec.whatwg.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.chrome.com/blog/abortable-fetch"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/api/abortsignal/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FAPI%2FAbortSignal&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fapi%2Fabortsignal%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FAPI%2FAbortSignal%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fapi%2Fabortsignal%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F9bda33365e40b6c609fa5190a0af9b5dc6438cf0%0A%2A%20Document%20last%20modified%3A%202026-09-01T23%3A23%3A06.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/mdn/guides/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FMDN%2FGuides&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fmdn%2Fguides%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FMDN%2FGuides%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fmdn%2Fguides%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F85fccefc8066bd49af4ddafc12c77f35265c7e2d%0A%2A%20Document%20last%20modified%3A%202025-11-07T15%3A58%3A06.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.theblogstarter.com/html-for-beginners"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikiversity.org/wiki/Web_Design/HTML_Challenges"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://estelle.github.io/CSS/selectors/exercises/specificity.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://alistapart.com/article/fluidgrids"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikiversity.org/wiki/Web_Design/CSS_challenges"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.codecademy.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.freecodecamp.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://forum.freecodecamp.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://coderadio.freecodecamp.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.freecodecamp.org/news"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://eloquentjavascript.net/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://exploringjs.com/es5"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://patterns.addy.ie/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://javascript.info/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/getify/You-Dont-Know-JS"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/BonsaiDen/JavaScript-Garden"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://exploringjs.com/es6"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/chuanxshi/javascript-patterns"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/bolshchikov/js-must-watch"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.chrome.com/docs/extensions/reference"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learn.microsoft.com/en-us/archive/microsoft-edge/legacy/developer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://extensionworkshop.com/documentation/develop/porting-a-google-chrome-extension"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://wiki.mozilla.org/Firefox/multiprocess"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/mdn/tutorials/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FMDN%2FTutorials&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fmdn%2Ftutorials%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FMDN%2FTutorials%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fmdn%2Ftutorials%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F03e93e0948768ea78474e77a53795698ebca5836%0A%2A%20Document%20last%20modified%3A%202026-09-17T10%3A27%3A16.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.w3.org/WAI/about/groups/waiig"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/accessibility/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FAccessibility&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Faccessibility%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FAccessibility%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Faccessibility%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F04158640487c17d515de8078c9307a2f906377d0%0A%2A%20Document%20last%20modified%3A%202025-10-02T08%3A33%3A44.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://w3c.github.io/long-animation-frames"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://profiler.firefox.com/docs"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/performance/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FPerformance&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fperformance%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FPerformance%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fperformance%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Fbf4475f3ca689796977ddf27f4ec8623d35b4db5%0A%2A%20Document%20last%20modified%3A%202025-12-18T13%3A33%3A59.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gdpr.eu/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/learn/privacy/fingerprinting"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://addons.mozilla.org/en-GB/firefox/addon/clearurls"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://requestmap.webperf.tools/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://support.google.com/youtube/answer/171780"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.permissionspolicy.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/learn/privacy/third-parties"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/learn/privacy"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.mozilla.org/en-US/about/policy/lean-data"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/privacy/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FPrivacy&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fprivacy%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FPrivacy%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fprivacy%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Fdd868507df863ab4f37d53c960c76e20e9ee365f%0A%2A%20Document%20last%20modified%3A%202025-12-03T03%3A04%3A50.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://w3c-cg.github.io/swag/docs/swag.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://cheatsheetseries.owasp.org/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/security/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FSecurity&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fsecurity%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FSecurity%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fsecurity%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Fb6de98eb9cd52ce7e37f22a340352f0af4c9d597%0A%2A%20Document%20last%20modified%3A%202026-08-14T17%3A15%3A06.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/glossary/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FGlossary&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fglossary%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FGlossary%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fglossary%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F2547f622337d6cbf8c3794776b17ed377d6aad57%0A%2A%20Document%20last%20modified%3A%202025-07-11T14%3A45%3A59.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/api/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FAPI&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fapi%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FAPI%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fapi%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Ff4c0e822eb6a1ea438c7342f43a3e4809adbd56a%0A%2A%20Document%20last%20modified%3A%202025-07-29T01%3A48%3A17.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/html/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FHTML&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fhtml%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FHTML%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fhtml%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F8e2fe58f37aad757276d6bfdfa8f2a57aac73749%0A%2A%20Document%20last%20modified%3A%202026-09-11T01%3A19%3A47.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://jigsaw.w3.org/css-validator"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://firefox-source-docs.mozilla.org/devtools-user/style_editor/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://addons.mozilla.org/en-US/firefox/addon/web-developer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://stackoverflow.com/questions/tagged/css"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/css/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FCSS&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fcss%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FCSS%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fcss%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2Ff93014556381d466117cc25fb6b091b0f5011411%0A%2A%20Document%20last%20modified%3A%202026-11-24T12%3A11%3A07.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/javascript/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FJavaScript&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fjavascript%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FJavaScript%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fjavascript%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F9d64ff6c5d0eee1800b0d3b4f9076de65f34f5ce%0A%2A%20Document%20last%20modified%3A%202026-10-28T18%3A50%3A30.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/webassembly-examples"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://webassembly.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://webassembly.org/features?categories=browsers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.w3.org/community/webassembly"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/webassembly/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWebAssembly&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fwebassembly%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWebAssembly%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fwebassembly%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F453a2a29e3e7a3ef64e65acc6121914f54334bc7%0A%2A%20Document%20last%20modified%3A%202026-07-28T06%3A48%3A59.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/blob/main/files/en-us/web/media/index.md?plain=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/mdn/content/issues/new?mdn-url=https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FMedia&metadata=%3C%21--%20Do%20not%20make%20changes%20below%20this%20line%20--%3E%0A%3Cdetails%3E%0A%3Csummary%3EPage%20report%20details%3C%2Fsummary%3E%0A%0A%2A%20Folder%3A%20%60en-us%2Fweb%2Fmedia%60%0A%2A%20MDN%20URL%3A%20https%3A%2F%2Fdeveloper.mozilla.org%2Fen-US%2Fdocs%2FWeb%2FMedia%0A%2A%20GitHub%20URL%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fblob%2Fmain%2Ffiles%2Fen-us%2Fweb%2Fmedia%2Findex.md%0A%2A%20Last%20commit%3A%20https%3A%2F%2Fgithub.com%2Fmdn%2Fcontent%2Fcommit%2F58cc81b21f777d745877ec1430df8ba2852ff411%0A%2A%20Document%20last%20modified%3A%202025-05-24T13%3A20%3A01.000Z%0A%0A%3C%2Fdetails%3E&template=page-report.yml"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://inkscape.org/learn"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.mozilla.org/en-US/observatory"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/contributors.txt"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_is_JavaScript"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/A_first_splash"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Math"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Strings"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Useful_string_methods"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Arrays"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Silly_story_generator"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Conditionals"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Loops"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Functions"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Build_your_own_function"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Return_values"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Image_gallery"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Object_basics"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Network_requests"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/House_data_UI"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Debugging_JavaScript"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Test_your_skills"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Learning_content"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/contributors.txt"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/aborted"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Boolean"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/reason"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_static"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/throwIfAborted"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort_event"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController/AbortController"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController/signal"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/contributors.txt"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Creating_the_content"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animations/Using"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_manipulation"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/canvas"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/XML/Guides/Parsing_and_serializing_XML"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Fonts/Variable_fonts"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Fonts/WOFF"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/User_input_methods"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/MDN/Guides/contributors.txt"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Author_fast-loading_HTML_pages"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Styling_the_content"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Basic_selectors"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Text_styling"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Solve_CSS_problems/CSS_FAQ"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transforms/Using"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transitions/Using"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Adding_interactivity"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/MDN/Tutorials/contributors.txt"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/What_is_accessibility"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/Tooling"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/CSS_and_JavaScript"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/WAI-ARIA_basics"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/Multimedia"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/Mobile"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Information_for_Web_authors"
+        },
+        {
+          "reason": "not_html",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/contributors.txt"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "91bf198b87c08339725e6b70665dbbc77c3cbb09",
+      "stats": {
+        "docs": 70,
+        "gzip_bytes": 166772,
+        "noheadings_fallback": 0,
+        "sections": 880,
+        "uncompressed_bytes": 932417
+      },
+      "version": "current"
+    }
+  ]
+}
