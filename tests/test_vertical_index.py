@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import crawler
-from discovery import parse_llms_links, parse_sitemap
+from discovery import is_llms_full_url, parse_llms_links, parse_sitemap
 from extract import contains_pii, extract, make_snippet, redact_pii
 from robots9309 import Robots9309
 from urlnorm import display_url, normalize_url, page_key
@@ -1622,6 +1622,15 @@ class TestP1Profiles(unittest.TestCase):
             {"discovery": {"sitemap_max_urls": 99999}},
             {"discovery": {"sitemap_urls": ["https://evil.example/sitemap.xml"]}},
             {"discovery": {"llms_txt_urls": ["https://docs.example/llms-full.txt"]}},
+            # Percent-encoded llms-full spellings are refused too.
+            {"discovery": {"llms_txt_urls": ["https://docs.example/llms%2dfull.txt"]}},
+            {"discovery": {"llms_txt_urls": ["https://docs.example/%6c%6cms-full.txt"]}},
+            {"discovery": {"llms_txt_urls": ["https://docs.example/LLMS%2DFULL.TXT"]}},
+            {"discovery": {"llms_txt_urls": ["https://docs.example/llms%252dfull.txt"]}},
+            # Configured discovery URLs are https-only.
+            {"discovery": {"sitemap_urls": ["http://docs.example/sitemap.xml"]}},
+            {"discovery": {"llms_txt_urls": ["http://docs.example/llms.txt"]}},
+            {"discovery": {"seeds": ["http://docs.example/3/"]}},
             {"discovery": {"llms_txt": "full"}},
             {"scope": {"include_path_prefixes": ["/"]}},
             {"scope": {"include_path_prefixes": ["/other/"]}},
@@ -1672,6 +1681,72 @@ class TestP1Profiles(unittest.TestCase):
         self.assertEqual(eff["extraction"]["snippet_max_chars"], 100)
         self.assertEqual(len(pid), 32)
 
+    def test_defaults_layer_urls_validated_per_source(self):
+        # URLs carried by the global defaults layer skip cfg host
+        # checks in normalized_defaults (cfg=None); resolving the
+        # effective profile for a source must re-validate them
+        # against that source's allowlist (https-only included).
+        evil = {
+            "seeds": ["https://evil.example/"],
+            "sitemap_urls": ["https://evil.example/sitemap.xml"],
+            "llms_txt_urls": ["https://evil.example/llms.txt"],
+        }
+        for field, urls in evil.items():
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError):
+                    crawler.effective_profile(
+                        sample_cfg(),
+                        defaults={"discovery": {field: urls}})
+                # Same via a full allowlist dict carrying defaults.
+                with self.assertRaises(ValueError):
+                    crawler.effective_profile(
+                        sample_cfg(),
+                        allowlist={"schema_version": 2,
+                                   "defaults": {"discovery": {field: urls}},
+                                   "sources": [sample_cfg()]})
+        # http in the defaults layer is refused (https-only) even
+        # on an allowlisted host.
+        with self.assertRaises(ValueError):
+            crawler.effective_profile(
+                sample_cfg(),
+                defaults={"discovery": {
+                    "sitemap_urls": ["http://docs.example/sitemap.xml"]}})
+        # Percent-encoded llms-full in defaults is refused too.
+        with self.assertRaises(ValueError):
+            crawler.effective_profile(
+                sample_cfg(),
+                defaults={"discovery": {
+                    "llms_txt_urls": [
+                        "https://docs.example/llms%2dfull.txt"]}})
+        # On-allowlist https defaults still work and land in the
+        # effective profile.
+        eff = crawler.effective_profile(
+            sample_cfg(),
+            defaults={"discovery": {
+                "seeds": ["https://docs.example/3/"],
+                "sitemap_urls": ["https://docs.example/sitemap.xml"],
+                "llms_txt_urls": ["https://docs.example/llms.txt"]}})
+        self.assertEqual(eff["discovery"]["sitemap_urls"],
+                         ["https://docs.example/sitemap.xml"])
+        self.assertEqual(eff["discovery"]["llms_txt_urls"],
+                         ["https://docs.example/llms.txt"])
+        self.assertEqual(eff["discovery"]["seeds"],
+                         ["https://docs.example/3"])
+
+    def test_validate_rejects_evil_defaults_urls(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            TestRetentionAndGate()._build_temp_repo(root)
+            apath = root / "config" / "allowlist.json"
+            allow = crawler.read_json(apath)
+            allow["defaults"] = {"discovery": {
+                "sitemap_urls": ["https://evil.example/sitemap.xml"]}}
+            crawler.write_json(apath, allow)
+            errors, _w = crawler.validate(root)
+            self.assertTrue(
+                any("evil.example" in e or "allowlist" in e
+                    for e in errors), errors)
+
 
 class TestP1DiscoveryParsing(unittest.TestCase):
     def test_sitemap_urlset_and_lastmod(self):
@@ -1709,7 +1784,9 @@ class TestP1DiscoveryParsing(unittest.TestCase):
                 "[<!ENTITY xxe SYSTEM 'file:///etc/passwd'>]>"
                 "<urlset><url><loc>&xxe;</loc></url></urlset>")
         out3 = parse_sitemap(evil.encode(), max_bytes=100000, max_urls=10)
-        self.assertEqual(out3["error"], "dtd_forbidden")
+        # DOCTYPE/ENTITY anywhere in the buffer is a parse_error
+        # (tallied by the crawler in discovery sitemap_errors).
+        self.assertEqual(out3["error"], "parse_error")
         self.assertEqual(out3["entries"], [])
         out4 = parse_sitemap(b"<urlset><url>", max_bytes=100000, max_urls=10)
         self.assertEqual(out4["error"], "parse_error")
@@ -1730,6 +1807,68 @@ class TestP1DiscoveryParsing(unittest.TestCase):
         bomb = _gzip.compress(b"<urlset>" + b"x" * 500000 + b"</urlset>")
         out2 = parse_sitemap(bomb, max_bytes=10000, max_urls=10)
         self.assertEqual(out2["error"], "too_large")
+
+    def test_sitemap_padded_doctype_entity_refused(self):
+        # Comment padding >8192 bytes must not hide a DOCTYPE whose
+        # internal entity would otherwise expand into <loc> (the old
+        # prolog-prefix scan missed exactly this).
+        import gzip as _gzip
+        pad = "<!--" + "x" * 9000 + "-->"
+        evil = ("<?xml version='1.0'?>" + pad +
+                "<!DOCTYPE urlset "
+                "[<!ENTITY xxe 'https://docs.example/3/evil.html'>]>"
+                "<urlset><url><loc>&xxe;</loc></url></urlset>")
+        for payload in (evil.encode(), _gzip.compress(evil.encode())):
+            out = parse_sitemap(payload, max_bytes=100000, max_urls=10)
+            self.assertEqual(out["error"], "parse_error")
+            self.assertEqual(out["entries"], [])
+            self.assertIsNone(out["kind"])
+            self.assertEqual(out["total"], 0)
+        # Case-insensitive spellings are refused anywhere too.
+        loud = (pad + "<!DoCtYpE urlset><urlset>"
+                "<url><loc>https://docs.example/3/a.html</loc></url>"
+                "</urlset>")
+        out2 = parse_sitemap(loud.encode(), max_bytes=100000, max_urls=10)
+        self.assertEqual(out2["error"], "parse_error")
+        self.assertEqual(out2["entries"], [])
+        # A long comment by itself is harmless: normal (and gzipped)
+        # sitemaps still parse.
+        good = (pad + "<urlset><url><loc>https://docs.example/3/a.html"
+                "</loc></url></urlset>")
+        for payload in (good.encode(), _gzip.compress(good.encode())):
+            out3 = parse_sitemap(payload, max_bytes=100000, max_urls=10)
+            self.assertEqual(out3["kind"], "urlset")
+            self.assertEqual(out3["total"], 1)
+            self.assertEqual(out3["entries"][0]["loc"],
+                             "https://docs.example/3/a.html")
+
+    def test_llms_full_percent_encoded_recognised(self):
+        for u in ("https://docs.example/llms-full.txt",
+                  "https://docs.example/llms%2dfull.txt",
+                  "https://docs.example/%6c%6cms-full.txt",
+                  "https://docs.example/LLMS%2DFULL.TXT",
+                  "https://docs.example/llms%252dfull.txt",
+                  "https://docs.example/sub/llms-full.txt"):
+            with self.subTest(url=u):
+                self.assertTrue(is_llms_full_url(u))
+        for u in ("https://docs.example/llms.txt",
+                  "https://docs.example/3/llms-full-notes.html",
+                  "https://docs.example/llms%2dfull.html"):
+            with self.subTest(url=u):
+                self.assertFalse(is_llms_full_url(u))
+        # Link-level skip: encoded full-text links are skipped and
+        # counted, normal links are unaffected.
+        text = ("# Docs\n"
+                "- [A](https://docs.example/3/a.html)\n"
+                "- [F1](https://docs.example/llms%2dfull.txt)\n"
+                "- [F2](https://docs.example/%6c%6cms-full.txt)\n"
+                "- [B](https://docs.example/3/b.html)\n")
+        links, full_skipped, truncated = parse_llms_links(
+            text, "https://docs.example/llms.txt", max_links=10)
+        self.assertEqual(links, ["https://docs.example/3/a.html",
+                                 "https://docs.example/3/b.html"])
+        self.assertEqual(full_skipped, 2)
+        self.assertFalse(truncated)
 
     def test_llms_links_only_never_full(self):
         text = ("# Docs\n"
@@ -1857,10 +1996,45 @@ class TestP1DiscoveryCrawl(unittest.TestCase):
         self.assertIn("https://docs.example/3/two.html", fetched)
         self.assertEqual(result["discovery"]["sitemap_entries"], 2)
 
+    def test_sitemap_padded_dtd_counted_as_parse_error(self):
+        # Crawl-level: a comment-padded DOCTYPE/ENTITY sitemap is
+        # rejected whole, counted under sitemap_errors.parse_error,
+        # and the entity-expanded <loc> is never enqueued/fetched.
+        pad = "<!--" + "x" * 9000 + "-->"
+        evil = ("<?xml version='1.0'?>" + pad +
+                "<!DOCTYPE urlset "
+                "[<!ENTITY xxe 'https://docs.example/3/evil.html'>]>"
+                "<urlset><url><loc>&xxe;</loc></url></urlset>")
+        pages = {
+            "https://docs.example/3": (200, html_page(
+                "Home", "<h1>Home</h1><p>home text here ok fine</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/sitemap.xml": (
+                200, evil, {"content-type": "application/xml"}),
+            "https://docs.example/3/evil.html": (200, html_page(
+                "Evil", "<h1>Evil</h1><p>evil page text here ok</p>"),
+                {"content-type": "text/html"}),
+        }
+        robots = ("User-agent: *\n"
+                  "Sitemap: https://docs.example/sitemap.xml\n")
+        cfg = sample_cfg()
+        cfg["profile"] = {"discovery": {"sitemap": "auto"}}
+        fetcher = FakeFetcher(pages, robots_text=robots)
+        result = crawler.crawl_source(cfg, fetcher, now_fn=Clock())
+        disc = result["discovery"]
+        self.assertGreaterEqual(
+            disc["sitemap_errors"].get("parse_error", 0), 1)
+        self.assertEqual(disc["sitemap_entries"], 0)
+        self.assertNotIn("https://docs.example/3/evil.html",
+                         fetcher.fetched)
+        fetched = {r["canonical_url"] for r in result["records"]}
+        self.assertNotIn("https://docs.example/3/evil.html", fetched)
+
     def test_llms_txt_links_and_full_never_fetched(self):
         llms = ("# Example Docs\n\n"
                 "- [A](https://docs.example/3/a.html)\n"
                 "- [Full text](https://docs.example/llms-full.txt)\n"
+                "- [Encoded full](https://docs.example/llms%2dfull.txt)\n"
                 "- [External](https://external.example/x)\n"
                 "Bare: https://docs.example/3/b.html\n")
         pages = {
@@ -1884,9 +2058,12 @@ class TestP1DiscoveryCrawl(unittest.TestCase):
         fetcher = FakeFetcher(pages)
         result = crawler.crawl_source(cfg, fetcher, now_fn=Clock())
         disc = result["discovery"]
-        self.assertEqual(disc["llms_full_skipped"], 1)
+        # Plain + percent-encoded llms-full are both skipped/counted.
+        self.assertEqual(disc["llms_full_skipped"], 2)
         self.assertGreaterEqual(disc["llms_links"], 2)
         self.assertNotIn("https://docs.example/llms-full.txt", fetcher.fetched)
+        self.assertNotIn("https://docs.example/llms%2dfull.txt",
+                         fetcher.fetched)
         self.assertFalse(any("FULL TEXT" in (r["snippet"] or "")
                              for r in result["records"]))
         fetched = {r["canonical_url"] for r in result["records"]}

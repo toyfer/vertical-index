@@ -276,7 +276,13 @@ def matches_removals(url_key, removals):
 #   timeout, redirects, sitemap/llms caps, snippet chars; delay only
 #   grows, rps only shrinks; snippet chars never exceed the hard
 #   240 cap; sitemap/llms URLs must be on an allowlisted host and
-#   llms-full.txt is refused outright.
+#   llms-full.txt is refused outright (including percent-encoded
+#   spellings). Configured seeds/sitemap/llms URLs are https-only
+#   (all live sources are https). URL lists inherited from the
+#   global *defaults* layer are re-validated against each source's
+#   own allowlist when its effective profile is resolved (the
+#   defaults layer itself is validated with cfg=None in
+#   normalized_defaults, so it cannot know any source's hosts).
 # Legacy budget fields, by contrast, are *clamped* to the global
 # caps when deriving the effective profile (a fixture delay of 0
 # means "unset" -> the global 1s delay); validate() flags a live
@@ -408,8 +414,13 @@ def _validate_url_list(value, where, cfg_hosts_norm=None):
     for u in urls:
         u = u.strip()
         parts = urlsplit(u)
-        if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
-            raise ValueError("%s: not an http(s) URL: %r" % (where, u))
+        # Configured seeds/sitemap/llms URLs are https-only: every
+        # live source is https, and a plaintext configured URL would
+        # let a network attacker steer discovery fetches.
+        if parts.scheme.lower() != "https" or not parts.hostname:
+            raise ValueError("%s: not an https URL (https-only for "
+                             "configured seeds/sitemap/llms URLs): %r"
+                             % (where, u))
         if cfg_hosts_norm is not None and \
                 normalize_host(parts.hostname, True) not in cfg_hosts_norm:
             raise ValueError("%s: URL host not in source allowlist: %r"
@@ -749,6 +760,36 @@ def legacy_guardrail_errors(cfg, defaults_eff):
     return errs
 
 
+def _validate_effective_discovery_urls(cfg, eff_discovery):
+    """Per-source re-validation of the effective discovery URL lists
+    (seeds/sitemap_urls/llms_txt_urls) at profile-resolution time.
+
+    The global defaults layer is validated with cfg=None (see
+    normalized_defaults), so URL lists it carries skip host checks
+    there; profile-layer lists were already host-checked against
+    this cfg. Re-checking the merged lists against this source's
+    allowlist hosts (https-only, llms-full refused incl. encoded
+    spellings) closes that hole for every entry point that resolves
+    an effective profile: effective_profile(), crawl_source() and
+    validate(). Seeds inherited from defaults are host-checked
+    here; profile-layer seeds additionally had to be a subset of
+    the source seeds in _validate_profile_partial. Legacy
+    cfg['seeds'] fallback is applied later and is not checked here
+    (it is the source entry itself, still classified allowlist/
+    path-prefix at enqueue time)."""
+    hosts_norm = {normalize_host(h, True) for h in cfg.get("hosts", [])}
+    for field in ("seeds", "sitemap_urls", "llms_txt_urls"):
+        urls = eff_discovery.get(field) or []
+        checked = _validate_url_list(
+            list(urls), "effective.discovery.%s" % field, hosts_norm)
+        if field == "llms_txt_urls":
+            for u in checked:
+                if is_llms_full_url(u):
+                    raise ValueError(
+                        "effective.discovery.llms_txt_urls: llms-full.txt "
+                        "may never be configured/fetched: %r" % u)
+
+
 def effective_profile(cfg, allowlist=None, defaults=None):
     """Normalized effective profile for one source cfg (see the
     section banner above). Raises ValueError on guardrail violations
@@ -817,6 +858,10 @@ def _effective_with_defaults(cfg, defaults):
         eff["scope"]["include_path_prefixes"] = list(eff["scope"]["path_prefixes"])
     eff["scope"]["strip_www"] = bool(cfg.get("strip_www", True))
     eff["scope"]["trailing_slash"] = cfg.get("trailing_slash", "strip")
+    # Defaults-layer URLs were validated with cfg=None: re-validate
+    # the merged discovery lists against *this* source's allowlist
+    # before the legacy cfg-seeds fallback below is applied.
+    _validate_effective_discovery_urls(cfg, eff["discovery"])
     seeds = eff["discovery"].get("seeds") or list(cfg.get("seeds", []))
     eff["discovery"]["seeds"] = _dedup_preserve(
         [normalize_url(s, strip_www=False) for s in seeds if s])

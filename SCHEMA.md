@@ -130,7 +130,16 @@ only tighten vs the global defaults *and* vs the source's legacy
 caps (smaller pages/attempts/bytes/timeout/redirects/snippet,
 larger delay, smaller rps, smaller discovery caps/depth);
 sitemap/llms URLs must be on an allowlisted host, and an
-`llms-full.txt` URL is refused. Legacy budget fields that exceed
+`llms-full.txt` URL is refused (including percent-encoded
+spellings such as `llms%2dfull.txt`). Configured
+seeds/sitemap/llms URLs are **https-only** (all live sources are
+https), in both the defaults and profile layers. URL lists carried
+by the global `defaults` layer are validated with no source
+context there, so they are re-validated against each source's own
+allowlist hosts when its effective profile is resolved
+(`effective_profile()`/`validate`/`crawl_source` all enforce this;
+a defaults `sitemap_urls` entry on a foreign host is rejected).
+Legacy budget fields that exceed
 the global caps are clamped in the effective profile and flagged
 by `validate`. `profile_id` = first 32 hex of
 `sha256(canonical_json(effective_profile))` (sorted keys, compact
@@ -156,7 +165,10 @@ robots.txt `Sitemap:` entries and/or profile `sitemap_urls`;
 index files are followed one level (≤ `sitemap_max_children`
 children — bounded by the same byte/entry caps); gzipped sitemaps
 are decompressed with a hard output bound; DOCTYPE/ENTITY
-declarations are rejected outright (no external entities ever);
+declarations anywhere in the entire bounded (post-decompression)
+buffer are rejected outright as a `parse_error` counted in
+`sitemap_errors` (no external entities ever, and internal entities
+cannot expand into `<loc>` values via comment padding);
 transport reads are byte-bounded (`sitemap_max_bytes`); each hop
 is allowlist-host + robots checked before fetching; entry counts
 beyond `sitemap_max_urls` are counted in `discovery` as truncated
@@ -164,8 +176,9 @@ with the true total. llms.txt handling fetches only `llms.txt`
 documents (≤ `llms_max_bytes`), extracts links only
 (markdown/bare/href; relative links resolved), caps at
 `llms_max_links`, and **never fetches `llms-full.txt`** (links to
-it are skipped and counted as `llms_full_skipped` — its content is
-never fetched or stored). All discovery counters (fetches,
+it — including percent-encoded spellings, recognised after
+percent-decoding the basename — are skipped and counted as
+`llms_full_skipped` — its content is never fetched or stored). All discovery counters (fetches,
 entries, in/out-of-scope, duplicates, truncations, per-reason
 errors) land in the manifest version's `crawl.discovery` — a
 failed/huge/disallowed sitemap degrades to seeds+BFS, visibly.

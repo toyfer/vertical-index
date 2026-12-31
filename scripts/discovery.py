@@ -6,14 +6,21 @@ Security posture:
 - Sitemap XML is parsed with ElementTree after rejecting DOCTYPE /
   ENTITY declarations outright (no external entities are ever
   resolved; ElementTree does not fetch externals, and we refuse
-  DTDs entirely). Size and entry-count caps are enforced by the
-  caller (transport bound) and here during parsing (`total` counts
-  every <loc> seen even after the stored-entry cap is reached, so
-  truncation is visible, never silent).
+  DTDs entirely). The DOCTYPE/ENTITY scan covers the *entire*
+  bounded (post-decompression) buffer, not just a prolog prefix, so
+  comment padding cannot hide a DTD whose internal entities would
+  otherwise expand into <loc> values; a hit is a `parse_error`
+  (counted by the caller in `sitemap_errors`). Size and entry-count
+  caps are enforced by the caller (transport bound) and here during
+  parsing (`total` counts every <loc> seen even after the
+  stored-entry cap is reached, so truncation is visible, never
+  silent).
 - llms.txt handling extracts *links only*. An `llms-full.txt` link
-  is recognised and skipped (counted by the caller via the returned
-  `full_skipped` count); the full-text variant is never fetched by
-  the crawler and its content is never stored.
+  -- including percent-encoded spellings such as `llms%2dfull.txt`
+  or `%6c%6cms-full.txt` -- is recognised and skipped (counted by
+  the caller via the returned `full_skipped` count); the full-text
+  variant is never fetched by the crawler and its content is never
+  stored.
 - Only absolute http/https URLs survive llms parsing; relative
   links are resolved against the llms.txt URL.
 """
@@ -22,7 +29,7 @@ import io
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 _MD_LINK_RE = re.compile(r"\[[^\]]*\]\(\s*([^)\s]+)(?:\s+\"[^\"]*\")?\s*\)")
 _HREF_RE = re.compile(r"""href\s*=\s*(?:"([^"]+)"|'([^']+)')""", re.I)
@@ -67,8 +74,9 @@ def parse_sitemap(data, max_bytes=5000000, max_urls=2000):
       (for an index, entries are child sitemaps with lastmod None)
     - total: every <loc> seen, including past the storage cap
     - truncated: True when total > number stored due to max_urls
-    - error: None or a short reason code (too_large, dtd_forbidden,
-      parse_error, empty)
+    - error: None or a short reason code (too_large, parse_error
+      -- including any DOCTYPE/ENTITY declaration anywhere in the
+      bounded buffer, empty)
     Namespace-agnostic (sitemap protocol namespaces are ignored).
     """
     out = {"kind": None, "entries": [], "total": 0, "truncated": False,
@@ -94,10 +102,25 @@ def parse_sitemap(data, max_bytes=5000000, max_urls=2000):
     if not data.strip():
         out["error"] = "empty"
         return out
-    head = data[:8192].lower()
-    if b"<!doctype" in head or b"<!entity" in head:
-        out["error"] = "dtd_forbidden"
+    # Refuse DTDs anywhere in the entire bounded buffer (checked
+    # after decompression, so gzipped sitemaps are covered too): a
+    # prolog-prefix-only scan could be bypassed with comment padding
+    # pushing <!DOCTYPE -- and its internal entities, which
+    # ElementTree would expand into <loc> text -- past the window.
+    lowered = data.lower()
+    if b"<!doctype" in lowered or b"<!entity" in lowered:
+        out["error"] = "parse_error"
         return out
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        # UTF-16 sitemaps carry NULs between ASCII bytes, which the
+        # byte scan above cannot match; scan the decoded text too.
+        try:
+            text = data.decode("utf-16").lower()
+        except Exception:
+            text = ""
+        if "<!doctype" in text or "<!entity" in text:
+            out["error"] = "parse_error"
+            return out
     try:
         root = ET.fromstring(data)
     except Exception:
@@ -142,8 +165,22 @@ def parse_sitemap(data, max_bytes=5000000, max_urls=2000):
 
 
 def is_llms_full_url(url):
-    path = urlsplit(url or "").path.lower()
-    base = path.rstrip("/").rsplit("/", 1)[-1]
+    try:
+        path = urlsplit(url or "").path
+    except Exception:
+        return False
+    # Percent-decode (repeatedly, for double-encoded spellings)
+    # before comparing the basename, so `llms%2dfull.txt`,
+    # `%6c%6cms-full.txt` etc. are recognised exactly like
+    # `llms-full.txt`. Decoding the whole path first also turns an
+    # encoded slash (%2f) into a separator for the basename split.
+    decoded = path
+    for _ in range(3):
+        nxt = unquote(decoded)
+        if nxt == decoded:
+            break
+        decoded = nxt
+    base = decoded.lower().rstrip("/").rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
     return base == "llms-full.txt"
 
 
