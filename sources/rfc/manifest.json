@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-31T14:52:33Z",
+  "built_at": "2026-12-31T18:45:54Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -91,10 +91,10 @@
   "snippet_max_chars": 240,
   "source_id": "rfc",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T14:52:33Z",
+  "updated_at": "2026-12-31T18:45:54Z",
   "versions": [
     {
-      "built_at": "2026-12-31T14:52:33Z",
+      "built_at": "2026-12-31T18:45:54Z",
       "counts": {
         "failed": 0,
         "fetched": 50,
@@ -131,28 +131,28 @@
           "sitemap_truncated": true,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2026-12-31T14:50:40Z",
-        "fetched_to": "2026-12-31T14:52:33Z",
+        "fetched_from": "2026-12-31T18:45:56Z",
+        "fetched_to": "2026-12-31T18:47:45Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "144a3f338e4f1ebf05c8bb3a28756484",
         "requests": 113
       },
       "diff": {
-        "added": 20,
-        "changed": 0,
+        "added": 0,
+        "changed": 1,
         "removed": 0,
-        "unchanged": 1118
+        "unchanged": 1137
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 213164,
+          "bytes": 213207,
           "path": "sources/rfc/versions/current/docs.jsonl.gz",
           "records": 1138,
-          "sha256": "2d14547ab720fa02d1ecf8c25b798ae2ed5f05c03a1ea1316d040824102e7c9d"
+          "sha256": "97c0c186e751c95c7e0fce1610f8ccf5a3234afbefae3c48dc671f27f5ef0941"
         }
       ],
       "index_schema": 2,
@@ -813,10 +813,10 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "f0240a6381fc2da245bf964711b2d5013a576323",
+      "snapshot_commit": "9f3ca7538aae8ce4ca19f34e8aa7c1502d19f1f0",
       "stats": {
         "docs": 100,
-        "gzip_bytes": 213164,
+        "gzip_bytes": 213207,
         "noheadings_fallback": 0,
         "sections": 1138,
         "uncompressed_bytes": 1304025
