@@ -16,7 +16,7 @@ Schema: [`SCHEMA.md`](SCHEMA.md). Removal requests: [`TAKEDOWN.md`](TAKEDOWN.md)
 No third-party dependencies: Python 3.11+ standard library only.
 
 ```sh
-python3 -m unittest discover -s tests          # 58 tests, no network
+python3 -m unittest discover -s tests          # 74 tests, no network
 python3 scripts/crawler.py crawl --source python --limit-pages 20
 python3 scripts/crawler.py validate            # CI gates (schema/robots/size/secrets/PII…)
 python3 scripts/crawler.py search "Python asyncio" --limit 5
@@ -44,6 +44,7 @@ sources/<id>/source.json     per-source mirror of its allowlist entry
 sources/<id>/manifest.json   snapshot stats, files+sha256, diff, skipped/failed accounting
 sources/<id>/versions/current/docs.jsonl.gz   section records (id-sorted, gzip mtime=0)
 _state/hosts.json            crawler operational state (fingerprints, health, robots cache summary)
+_state/pending-gone.json     two-strike 404/410 confirmation strikes
 removals.json                permanent removals (applied on every crawl/build)
 schema/*.schema.json         JSON Schemas for record/catalog/manifest
 scripts/crawler.py           crawl/build/validate/search CLI
@@ -78,9 +79,11 @@ nothing is silently dropped. Robots.txt failures are fail-closed
 successfully fetched (transient failure, host stop/cooldown,
 `--limit-pages` cap, or simply unseen) keeps its previously published
 records; only policy outcomes (robots disallow, noindex/noarchive/
-nosnippet, removals) or a definitive 404/410 remove records, and an
-anomaly shrink gate fails the run before anything destructive is
-written. No cookies, credentials, or page bodies are stored.
+nosnippet, removals) remove records immediately, while a 404/410
+removes them only after a second consecutive encounter (pending
+strikes in `_state/pending-gone.json`, shown in each manifest's
+always-present `retention` block), and an anomaly shrink gate
+fails the run before anything destructive is written. No cookies, credentials, or page bodies are stored.
 
 ## Takedown
 

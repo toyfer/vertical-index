@@ -25,7 +25,7 @@
         "url": "https://www.cloudflare.com/terms/"
       },
       "manifest": "sources/cloudflare/manifest.json",
-      "manifest_sha256": "97752abf530b99d8951e382ab666040de36e179492147c291fb1829d3eadbd0f",
+      "manifest_sha256": "02170ef811680daa4148ba9d6d6ad974e5e9a81c62c45b5ef34c421009eab9a9",
       "name": "Cloudflare Developer Docs",
       "status": "active",
       "updated_at": "2026-12-31T13:10:27Z",
@@ -58,7 +58,7 @@
         "url": "https://www.digital.go.jp/site-policy"
       },
       "manifest": "sources/digital-agency/manifest.json",
-      "manifest_sha256": "5ff1ee97780da79faa03a1cd5a6213188d35cd3eb1a8277ea40eafd69fd13dfa",
+      "manifest_sha256": "2073c1c647f19b95e5e6dad85fc2103ee03cf1f6a766b298839109035c05abe3",
       "name": "Digital Agency (デジタル庁)",
       "status": "active",
       "updated_at": "2026-12-31T13:13:36Z",
@@ -91,7 +91,7 @@
         "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses"
       },
       "manifest": "sources/mdn/manifest.json",
-      "manifest_sha256": "2e981dd3e0e20926049bfb59979270509438339308560983e316099424487bf5",
+      "manifest_sha256": "d30205f01c20c0858246654d6fba3e50fdc78ff7d8fe2849b173030b4647059e",
       "name": "MDN Web Docs",
       "status": "active",
       "updated_at": "2026-12-31T13:09:22Z",
@@ -124,7 +124,7 @@
         "url": "https://docs.python.org/3/license.html"
       },
       "manifest": "sources/python/manifest.json",
-      "manifest_sha256": "69d52a0c82a6e2b5f9763f14c1a929a7354c98ee5581d415ff2a560acc302588",
+      "manifest_sha256": "4c6ca1e0f88cbe8055b86720959409de8cbcadc366a12626688da1b950398382",
       "name": "Python Documentation",
       "status": "active",
       "updated_at": "2026-12-31T14:05:55Z",
@@ -157,7 +157,7 @@
         "url": "https://trustee.ietf.org/documents/legal-provisions/"
       },
       "manifest": "sources/rfc/manifest.json",
-      "manifest_sha256": "914539d42b183a950501e90eee31085099d3281225f578aedbbb3e273cd19fdd",
+      "manifest_sha256": "3110db8596b5997c8b0f2a0bb274c121c5620b28d2a877b9af5a6cc23477fe58",
       "name": "RFC Editor",
       "status": "active",
       "updated_at": "2026-12-31T14:07:54Z",

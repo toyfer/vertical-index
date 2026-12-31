@@ -12,8 +12,14 @@ Deterministic rules (fixed by tests):
   This page) outside a recognised container are also discarded with
   their following prose, so the meta-description snippet lands on the
   first real content section.
-- Email addresses and obfuscated `name [at] host [dot] tld` contact
-  patterns are redacted from title/headings/snippets before storage.
+- Email addresses and obfuscated contact patterns are redacted from
+  title/headings/snippets before storage: spaced/unspaced bracket or
+  paren forms (`name [at] host [dot] tld`, `name(at)host(dot)tld`,
+  mixed bracket/literal forms) always match, while the ambiguous
+  bare-word form (`name at host dot tld`) matches only email-like
+  patterns (known TLD, no prose stopword local/host) so ordinary
+  English ("look at the dot product", "the resource at
+  example.com/contact") is preserved.
 - Sections: lead (before first heading) then one per h1-h6.  The lead is
   emitted only if it has prose; parent sections with no prose are kept with
   an empty snippet.  A page with no headings at all falls back to a single
@@ -47,27 +53,115 @@ VOID_TAGS = {"meta", "link", "br", "hr", "img", "input", "col", "area",
              "base", "wbr"}
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
-EMAIL_OBFUSCATED_RE = re.compile(
-    r"[A-Za-z0-9._%+\-]+\s*(?:\[at\]|\(at\)|\s-\s*at\s*-\s*|\s+at\s+)"
-    r"[A-Za-z0-9.\-]+\s*(?:\[dot\]|\(dot\)|\s-\s*dot\s*-\s*|\s+dot\s+)"
-    r"[A-Za-z]{2,}", re.I)
+_LOCAL = r"[A-Za-z0-9._%+\-]+"
+_LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?"
+_TLD = r"[A-Za-z]{2,}"
+_AT_BRACKET = r"(?:\[\s*at\s*\]|\(\s*at\s*\))"
+_DOT_BRACKET = r"(?:\[\s*dot\s*\]|\(\s*dot\s*\))"
+_AT_BARE = r"(?:\s+at\s+|\s*-\s*at\s*-\s*)"
+_DOT_BARE = r"(?:\s+dot\s+|\s*-\s*dot\s*-\s*)"
+_NOT_LOCAL = r"(?<![A-Za-z0-9._%+\-])"
+_LITERAL_MID = r"(?:\." + _LABEL + r")*"
+# Explicit-token forms: a bracket/paren [at]/(at) or [dot]/(dot) token
+# is present, so the pattern is unambiguously an obfuscated address.
+# Optional whitespace around every bracket/paren token covers the
+# documented spaced form `name [at] host [dot] tld` as well as the
+# unspaced `name[at]host[dot]tld`.
+_EXPLICIT_B1 = (_NOT_LOCAL + _LOCAL + r"\s*" + _AT_BRACKET + r"\s*"
+                + _LABEL + _LITERAL_MID
+                + r"(?:\s*" + _DOT_BRACKET + r"\s*" + _LABEL + r")*"
+                + r"\s*" + _DOT_BRACKET + r"\s*" + _TLD + r"\b")
+_EXPLICIT_B3 = (_NOT_LOCAL + _LOCAL + _AT_BARE
+                + _LABEL + _LITERAL_MID
+                + r"(?:\s*" + _DOT_BRACKET + r"\s*" + _LABEL + r")*"
+                + r"\s*" + _DOT_BRACKET + r"\s*" + _TLD + r"\b")
+_EXPLICIT_B4 = (_NOT_LOCAL + _LOCAL + r"\s*" + _AT_BRACKET + r"\s*"
+                + _LABEL + _LITERAL_MID
+                + r"(?:" + _DOT_BARE + _LABEL + r")*"
+                + _DOT_BARE + _TLD + r"\b")
+_EXPLICIT_B2 = (_NOT_LOCAL + _LOCAL + r"\s*" + _AT_BRACKET + r"\s*"
+                + _LABEL + _LITERAL_MID + r"\." + _TLD + r"\b")
+EMAIL_OBFUSCATED_RES = tuple(
+    re.compile(p, re.I)
+    for p in (_EXPLICIT_B1, _EXPLICIT_B3, _EXPLICIT_B4, _EXPLICIT_B2))
+# Backwards-compatible single-pattern alias (the both-bracket form).
+EMAIL_OBFUSCATED_RE = EMAIL_OBFUSCATED_RES[0]
+# Bare-word form (`name at host dot tld`, hyphen-spaced variants):
+# structurally identical to ordinary prose ("look at the dot
+# product"), so a bare match counts as an address only when the TLD
+# is a known/common suffix and neither the local part nor any host
+# label is a prose stopword. The bare-at + literal-domain variant
+# (`name at host.tld`) is deliberately NOT matched here: it is
+# indistinguishable from prose such as "the resource at
+# example.com/contact" (seen in live MDN/Cloudflare snippets); the
+# bracket-at + literal form (`name [at] host.tld`, _EXPLICIT_B2)
+# still matches. Bracket/paren and plain-@ forms are unaffected by
+# these guards.
+KNOWN_TLDS = frozenset(
+    "com org net edu gov mil int io co ai app dev info biz me tv cc name pro "
+    "xyz site online tech store blog news agency group zone world life live "
+    "us uk ca au de fr jp cn kr br in it nl se es ru ch be at nz za sg hk tw "
+    "mx ar pl tr il ie pt gr cz dk fi no pe ve cl id th vn ph my eu asia "
+    "museum mobi travel jobs tel aero coop cat post".split())
+_BARE_LOCAL_STOP = frozenset(
+    "a an the this that it is are was were be been being at on in of to and "
+    "or if when while now then there here me us you look looks looking see "
+    "sees seeing meet meets meeting come comes coming go goes going arrive "
+    "arrives arriving stay stays join visit check try".split())
+_BARE_HOST_STOP = frozenset(
+    "a an the this that it its is are was were of at on in to and or as by "
+    "for with from noon midnight morning evening night today tomorrow "
+    "yesterday now then here there".split())
+EMAIL_BARE_RE = re.compile(
+    _NOT_LOCAL + r"(?P<local>" + _LOCAL + r")"
+    r"(?:\s+at\s+|\s*-\s*at\s*-\s*)"
+    r"(?P<host>" + _LABEL + r"(?:\." + _LABEL + r")*)"
+    r"(?:\s+dot\s+|\s*-\s*dot\s*-\s*)(?P<tld>[A-Za-z]{2,})"
+    r"(?:(?:\s+dot\s+|\s*-\s*dot\s*-\s*)" + _LABEL + r")*"
+    r"\b", re.I)
 REDACTED = "[redacted]"
 
 
+def _bare_match_is_email(m):
+    local = (m.group("local") or "").lower().strip(".-_")
+    if not local or local in _BARE_LOCAL_STOP:
+        return False
+    if (m.group("local") or "")[:1] in ".-_":
+        return False
+    host_labels = [p.lower() for p in (m.group("host") or "").split(".") if p]
+    if not host_labels or any(p in _BARE_HOST_STOP for p in host_labels):
+        return False
+    tld = (m.group("tld") or "").lower()
+    if tld not in KNOWN_TLDS:
+        return False
+    return True
+
+
+def _bare_sub(m):
+    return REDACTED if _bare_match_is_email(m) else m.group(0)
+
+
 def redact_pii(text):
-    """Replace email addresses (plain, mailto:, or obfuscated
-    'name [at] host [dot] tld') with '[redacted]'. Idempotent."""
+    """Replace email addresses (plain, mailto:, bracket/paren
+    obfuscated, or guarded bare-word obfuscated) with
+    '[redacted]'. Idempotent."""
     if not text:
         return text or ""
     text = EMAIL_RE.sub(REDACTED, text)
-    text = EMAIL_OBFUSCATED_RE.sub(REDACTED, text)
+    for rx in EMAIL_OBFUSCATED_RES:
+        text = rx.sub(REDACTED, text)
+    text = EMAIL_BARE_RE.sub(_bare_sub, text)
     return text
 
 
 def contains_pii(text):
     if not text:
         return False
-    return bool(EMAIL_RE.search(text) or EMAIL_OBFUSCATED_RE.search(text))
+    if EMAIL_RE.search(text):
+        return True
+    if any(rx.search(text) for rx in EMAIL_OBFUSCATED_RES):
+        return True
+    return any(_bare_match_is_email(m) for m in EMAIL_BARE_RE.finditer(text))
 _PARA_TAGS = {"p"}
 _BLOCK_TAGS = {"p", "li", "div", "section", "article", "blockquote", "tr",
                "td", "th", "dd", "dt", "figcaption", "caption"}

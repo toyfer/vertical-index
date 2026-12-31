@@ -38,6 +38,23 @@
         }
       ],
       "index_schema": 1,
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
       "skipped": [
         {
           "count": 248,
@@ -1319,7 +1336,7 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "b273515d80345b20793e5650cf995be55af4948b",
+      "snapshot_commit": "9c2c6354b118aeb9aa97c2b3dcadb3785ae7625c",
       "stats": {
         "docs": 60,
         "gzip_bytes": 199177,

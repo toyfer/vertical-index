@@ -22,18 +22,33 @@ following pragmatic simplifications, all covered by tests:
   `max_pages_exceeded`, or simply unseen in a partial/
   `--limit-pages` crawl — keep their previously published records
   verbatim (`retained_transient_*` / `retained_not_attempted_*` in the
-  manifest `retention` block). Only policy outcomes
-  (robots-disallow/noindex/noarchive/nosnippet/removals) and a
-  definitive 404/410 delete prior records. This resolves DESIGN §5.3/
-  §8 Q14 in favour of retain-until-policy-removal.
+  manifest `retention` block, which every version now always
+  carries — `build` fills zero/default retention and folds in its
+  own removal/cleaning counters). Policy outcomes
+  (robots-disallow/noindex/noarchive/nosnippet/removals) delete
+  prior records immediately. 404/410 is **two-strike**: the first
+  encounter retains records and persists a strike in
+  `_state/pending-gone.json` (shown as `retained_pending_gone_*` /
+  `pending_gone_pages`); a second consecutive encounter deletes
+  them (`removed_gone_*`). Success/policy clears a strike;
+  transient/unseen runs neither confirm nor reset it. Matching
+  uses all identity keys (prior canonical + record URL; audit
+  `url`/`final_url`/`canonical_url`), fixing canonical != fetched
+  pages (e.g. python `/3/tutorial` under `/index.html`). This
+  resolves DESIGN §5.3/§8 Q14 in favour of
+  retain-until-confirmed-removal, hardened against single-fetch
+  deletion flaps.
 - **Shrink gate (P0)**: before any shard/manifest is written, a
   per-source anomaly gate (`evaluate_shrink_gate`) fails the run on
   `fetched=0`, >30% record/page drop vs the prior snapshot, fetched
   below 20% of prior docs (explicit `--limit-pages` partials exempt —
   retention is their protection), failure-rate >50%, or >30% of prior
-  sections removed. On gate failure the prior snapshot stays on disk,
-  exit code is 3, and host health is still updated/persisted.
-  `--allow-shrink` is the reviewed operator override.
+  sections removed by policy/confirmed-gone outcomes (first-strike
+  404/410 pages are retained and do not count). On gate failure the
+  prior snapshot stays on disk, exit code is 3, and host health and
+  pending-gone strikes are still updated/persisted.
+  `--allow-shrink` is the reviewed operator override (unit- and
+  command-tested).
 - **`page_hash` on preserved records**: when a page changes but a section
   is unchanged, the preserved record keeps its previous `page_hash` /
   `fetched_at` (byte-identity wins over per-record freshness); the current
@@ -60,7 +75,13 @@ following pragmatic simplifications, all covered by tests:
   fail-closed `robots_unavailable`.
 - **Robots transport/caching (P0)**: robots.txt is fetched with manual
   redirects (≤5, loop-safe, final host must match the requested host),
-  a 500 KiB cap, and fail-closed handling as above. TTL is
+  a 500 KiB cap enforced at the transport read (at most 500 KiB + 1
+  byte is read; plain fetchers' bodies are truncated to the same
+  bound before processing), and fail-closed handling as above.
+  Crawl-level robots checks also cover the raw pre-normalization URL
+  and its trailing-slash variant, so `Disallow: /x/` blocks a
+  slashless `/x` fetch (the RFC 9309 parser stays prefix-exact).
+  TTL is
   `Cache-Control: max-age` when sent, else 24 h (RFC 9309 SHOULD
   ≤24 h; the PoC previously hardcoded 168 h). Deviation from DESIGN
   §5.5's "summary only": `_state/hosts.json` additionally stores the
@@ -71,7 +92,10 @@ following pragmatic simplifications, all covered by tests:
   hop and the final URL are allowlist/robots/removals-checked before
   fetching/storing (a same-host redirect into a Disallow prefix
   blocks). `Retry-After` (seconds or HTTP-date) on 429/5xx/robots
-  responses raises the host cooldown (bounded backoff, ≤7 days);
+  responses raises the host cooldown (bounded backoff, ≤7 days) —
+  including a single 500 that does not stop the host, which a
+  success update previously cleared; a future `Retry-After` is not
+  cleared until it expires and a later run succeeds without one.
   `cooldown_until` is enforced at crawl start (`host_cooldown`).
 - **Budget semantics**: `max_pages` caps fetched
   (record-contributing) pages; total attempts are hard-capped at 4×.
@@ -99,23 +123,39 @@ following pragmatic simplifications, all covered by tests:
   a single FTS phrase, so multiword queries such as "Python asyncio"
   returned 0 hits.) The thin MCP reader itself is a later repository
   and is not created here.
-- **PII (P0)**: email addresses and obfuscated `[at]`/`[dot]` contact
-  patterns are redacted from title/heading/heading_path/snippet at
-  extraction, at record building, and by the `build` cleaning pass.
-  `validate` now treats any remaining email/contact pattern in stored
-  fields as an error (previously a warning; the 10 public RFC
-  author-address snippets that warned are redacted in the published
-  data).
+- **PII (P0)**: email addresses and obfuscated contact patterns are
+  redacted from title/heading/heading_path/snippet at extraction, at
+  record building, and by the `build` cleaning pass. Bracket/paren
+  forms allow optional spacing around every `[at]`/`(at)`/
+  `[dot]`/`(dot)` token (`name [at] host [dot] tld` included; the
+  pre-fix regex required unspaced tokens and leaked spaced forms
+  that the validator also missed, since both shared it). The
+  bare-word `name at host dot tld` form is guarded (known TLD, no
+  prose stopword local/host) so ordinary English ("look at the dot
+  product", live "resource at example.com/contact" prose) is not
+  corrupted; bare-at + literal-domain is intentionally unmatched
+  (bracket-at + literal still matches). `validate` treats any
+  remaining pattern as an error (previously a warning; the 10
+  public RFC author-address snippets that warned are redacted in
+  the published data; live records scan 0 hits under the fixed
+  definitions).
 - **Validation**: SHA-256 manifest chaining, deterministic-gzip and
   byte-stable re-serialization checks, accounting sums, allowlist/license
   equality, removals, record ≤4 KiB, snippet/tag/secret scans, robots
-  TTL ≤24 h, and retention-accounting consistency for
+  TTL ≤24 h, retention-accounting consistency for
   `robots_unavailable`-only snapshots (retained records are allowed
-  when the manifest retention block explains them).
+  when the manifest retention block explains them), catalog↔manifest
+  counts + manifest-path consistency, complete `retention{}` on
+  every version, `source.json` mirror equality, per-record
+  path-prefix (not just host) checks, and pending-gone state shape.
+  Tests additionally run a stdlib hand JSON-Schema validation
+  (subset) over the live catalog/manifests/records plus negative
+  controls — runtime stays stdlib-only, no new dependencies.
 - **Workflow health persistence (P0)**: `cmd_crawl` updates and saves
   `_state/hosts.json` even when the shrink gate (or another per-source
   failure) rejects a source's data, and the workflow's
   persist-health step now runs `always()` — including validation
-  failures — committing only `_state/hosts.json` when the index
+  failures — committing only `_state/` (hosts health plus
+  pending-gone strikes, saved under the same rule) when the index
   commit did not run. Fingerprints still only move on per-host
   success.

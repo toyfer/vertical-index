@@ -115,7 +115,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.json sources _state/hosts.json
+          git add catalog.json sources _state
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
@@ -126,14 +126,14 @@ jobs:
       - name: Persist host health (always: crawl, validation, or other failure)
         # Runs even when crawl succeeded but validation/commit failed;
         # after a successful index commit the tree is clean for
-        # _state/hosts.json and this is a no-op. cmd_crawl persists
-        # health in-process on gate failures too (DESIGN §5.5).
+        # _state and this is a no-op. cmd_crawl persists health and
+        # pending-gone strikes in-process on gate failures too (§5.5).
         if: always()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _state/hosts.json
+          git add _state
           if git diff --cached --quiet; then
             echo "no host-health changes to commit"
           else

@@ -423,7 +423,7 @@ vertical-index/
   "hosts": {
     "docs.python.org": {
       "fingerprints": {"robots_sha256": "…", "sitemap_sha256": "…", "root_sha256": "…", "etag": "…", "last_modified": "…"},
-      "robots": {"fetched_at": "…", "http_status": 200, "sha256": "…", "policy": "allowed", "ttl_hours": 168},
+      "robots": {"fetched_at": "…", "http_status": 200, "sha256": "…", "policy": "allowed", "ttl_hours": 24},
       "health": {"last_checked_at": "…", "last_success_at": "…", "last_status": "ok", "consecutive_failures": 0, "cooldown_until": null, "paused": false, "pause_reason": null}
     }
   }

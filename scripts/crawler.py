@@ -11,6 +11,7 @@ import argparse
 import collections
 import gzip
 import hashlib
+import inspect
 import io
 import json
 import re
@@ -23,7 +24,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract import (CHROME_HEADINGS, EMAIL_RE, MAX_HEADING_PATH, collapse_ws,
@@ -60,9 +61,11 @@ ALLOWED_SKIPPED = {"robots_disallowed", "robots_unavailable", "noindex",
 ALLOWED_FAILED = {"http_401", "http_403", "http_429", "http_404", "http_410",
                   "http_5xx", "captcha_challenge", "timeout", "network_error",
                   "too_many_redirects", "extract_error"}
-# Retention taxonomy (P0): policy skips may delete prior records;
-# transient / not-attempted outcomes retain them; a definitive
-# 404/410 is a genuine removal ("gone").
+# Retention taxonomy (P0): policy skips delete prior records
+# immediately; transient / not-attempted outcomes retain them; a
+# 404/410 deletes prior records only after confirmation on a second
+# consecutive encounter (two-strike pending-gone, see apply_retention
+# and _state/pending-gone.json).
 POLICY_SKIP_REASONS = {"robots_disallowed", "noindex", "noarchive",
                        "nosnippet", "removed_by_removals"}
 TRANSIENT_SKIP_REASONS = {"robots_unavailable", "host_stopped", "host_paused",
@@ -72,6 +75,19 @@ TRANSIENT_FAIL_REASONS = {"http_401", "http_403", "http_429", "http_5xx",
                           "captcha_challenge", "timeout", "network_error",
                           "too_many_redirects", "extract_error"}
 GONE_FAIL_REASONS = {"http_404", "http_410"}
+# Every manifest version carries a retention{} block (zero/default
+# where a run provides no accounting) so consumers see one shape.
+DEFAULT_RETENTION = {
+    "retained_transient_pages": 0, "retained_transient_sections": 0,
+    "retained_not_attempted_pages": 0, "retained_not_attempted_sections": 0,
+    "retained_pending_gone_pages": 0, "retained_pending_gone_sections": 0,
+    "pending_gone_pages": 0,
+    "removed_policy_pages": 0, "removed_policy_sections": 0,
+    "removed_gone_pages": 0, "removed_gone_sections": 0,
+    "partial": False,
+    "pii_redacted_records": 0, "chrome_dropped_records": 0,
+    "meta_transferred_records": 0,
+}
 ROBOTS_MAX_BYTES = 500 * 1024
 ROBOTS_TTL_MAX_SECONDS = 24 * 3600
 MAX_REDIRECTS = 5
@@ -260,17 +276,21 @@ class RealFetcher:
         self.ua = ua
         self._opener = urllib.request.build_opener(_NoRedirect)
 
-    def fetch(self, url):
+    def fetch(self, url, max_bytes=None):
+        # max_bytes optionally bounds this read (transport-level, not
+        # just post-fetch): at most max_bytes+1 bytes are read so an
+        # over-cap body is detectable without buffering it whole.
+        limit = self.max_bytes if max_bytes is None else int(max_bytes)
         req = urllib.request.Request(url, headers={"User-Agent": self.ua,
                                                     "Accept": "text/html,application/xhtml+xml"})
         try:
             with self._opener.open(req, timeout=self.timeout) as resp:
-                body = resp.read(self.max_bytes + 1)
+                body = resp.read(limit + 1)
                 return FetchResult(status=resp.status, final_url=resp.geturl(),
                                    headers=dict(resp.headers.items()), body=body)
         except urllib.error.HTTPError as e:
             try:
-                body = e.read(200001)
+                body = e.read(min(limit + 1, 200001))
             except Exception:
                 body = b""
             return FetchResult(status=e.code, final_url=e.geturl() or url,
@@ -303,7 +323,7 @@ class RateLimitedFetcher:
         cur = self._delays.get(h, self.default_delay)
         self._delays[h] = max(cur, float(delay))
 
-    def fetch(self, url):
+    def fetch(self, url, max_bytes=None):
         host = (urlsplit(url).hostname or "").lower()
         delay = self._delays.get(host, self.default_delay)
         if host in self._last and delay > 0:
@@ -311,7 +331,45 @@ class RateLimitedFetcher:
             if wait > 0:
                 self.sleep_fn(wait)
         self._last[host] = self.clock()
-        return self.base.fetch(url)
+        if max_bytes is None:
+            return self.base.fetch(url)
+        return _fetch_with_limit(self.base, url, int(max_bytes))
+
+
+def _fetch_with_limit(fetcher, url, max_bytes):
+    """Fetch with a transport-level byte bound when the fetcher
+    supports it (RealFetcher/RateLimitedFetcher); plain fetchers
+    without the parameter are called the old way and the caller
+    truncates the body. Keeps test fakes working unchanged."""
+    try:
+        sig = inspect.signature(fetcher.fetch)
+        params = sig.parameters
+        accepts = ("max_bytes" in params or any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()))
+    except (TypeError, ValueError):
+        accepts = False
+    if accepts:
+        return fetcher.fetch(url, max_bytes=max_bytes)
+    return fetcher.fetch(url)
+
+
+def robots_can_fetch(parser, token, url, raw_url=None):
+    """Crawl-level robots check on the normalized display URL plus,
+    when known, the raw (pre-normalization) URL, plus the
+    trailing-slash variant of the display path. URL normalization
+    strips trailing slashes, so `Disallow: /x/` would otherwise be
+    bypassed by fetching /x (which typically redirects to /x/ and
+    is stored under the stripped form). This conservative check
+    blocks when any candidate is disallowed; the RFC 9309 parser
+    itself (Robots9309.can_fetch) stays prefix-exact."""
+    candidates = [url]
+    if raw_url and raw_url != url:
+        candidates.append(raw_url)
+    parts = urlsplit(url)
+    if parts.path and not parts.path.endswith("/"):
+        candidates.append(urlunsplit(
+            (parts.scheme, parts.netloc, parts.path + "/", parts.query, "")))
+    return all(parser.can_fetch(token, c) for c in candidates)
 
 
 def parse_retry_after(value, now_dt=None):
@@ -398,7 +456,9 @@ def fetch_robots(base_url, fetcher, now_dt=None, cached=None):
 
     Redirects are followed manually (cap 5, loop-safe) and the final
     URL's host must match the requested host (www-insensitive);
-    responses over 500 KiB fail closed. Only an explicit final
+    responses over 500 KiB fail closed, with the transport read
+    itself bounded to 500 KiB + 1 byte (see _fetch_with_limit).
+    Only an explicit final
     200-parseable / 404 / 410 proceeds; everything else fails closed.
     When `cached` (a _state/hosts.json robots entry) is still within
     its TTL and carries structured rules, it is reused with no fetch.
@@ -435,7 +495,11 @@ def fetch_robots(base_url, fetcher, now_dt=None, cached=None):
     res = None
     redirects = 0
     while True:
-        res = fetcher.fetch(url)
+        res = _fetch_with_limit(fetcher, url, ROBOTS_MAX_BYTES)
+        if len(res.body) > ROBOTS_MAX_BYTES + 1:
+            # Fetcher without a transport bound: truncate before any
+            # further processing so at most cap+1 bytes are retained.
+            res.body = res.body[:ROBOTS_MAX_BYTES + 1]
         info["requests_made"] += 1
         if res.error:
             info["http_status"] = res.status
@@ -696,66 +760,154 @@ def clean_records(records):
     return cleaned, info
 
 
-def apply_retention(existing_records, crawl_result):
+def _item_keys(item):
+    """Identity keys for a skipped/failed audit item: fetched URL,
+    plus final/canonical URLs when the crawler recorded them. Any of
+    these matching a prior page's keys identifies that page, which
+    covers canonical != fetched pages (e.g. fetched /3/tutorial
+    stored under canonical /3/tutorial/index.html)."""
+    out = set()
+    for field in ("url", "final_url", "canonical_url"):
+        v = item.get(field)
+        if v:
+            out.add(page_key(v))
+    return out
+
+
+def _record_page_keys(recs):
+    out = set()
+    for r in recs:
+        for field in ("canonical_url", "url"):
+            v = r.get(field)
+            if v:
+                out.add(page_key(str(v).split("#", 1)[0]))
+    return out
+
+
+def apply_retention(existing_records, crawl_result, pending_gone=None,
+                    now_iso=None):
     """Merge a crawl into the prior snapshot without deleting records
     for pages that were not (successfully) fetched this run.
 
     - fetched pages: new records replace prior ones (via merge);
     - policy-skipped pages (robots_disallowed/noindex/noarchive/
-      nosnippet/removed_by_removals): prior records dropped;
-    - definitive http_404/http_410: prior records dropped ("gone");
+      nosnippet/removed_by_removals): prior records dropped
+      immediately;
+    - http_404/http_410 (two-strike "gone"): on the first encounter
+      prior records are retained and a pending strike is recorded
+      (retained_pending_gone_*); only a second consecutive encounter
+      of the same page deletes them (removed_gone_*). A successful
+      fetch or a policy outcome clears the strike; transient or
+      unseen runs neither confirm nor reset it. Pending state is
+      per-source {pending_key: {count, first_seen, last_seen,
+      status, keys}} and is persisted by the caller in
+      _state/pending-gone.json;
     - transient failures and not-attempted pages (timeout/5xx/429/
       403/host stopped|paused|cooldown/robots_unavailable/
       max_pages_exceeded/extract_error/... and pages merely unseen in
       a partial crawl): prior records retained verbatim.
-    Returns (combined_records, retention_info)."""
+
+    Matching uses every identity key of a page (canonical_url and
+    record url on the prior side; fetched/final/canonical urls on
+    the outcome side), so canonical != fetched pages still delete
+    correctly. Returns (combined_records, retention_info,
+    new_pending_gone)."""
     new_records = list(crawl_result.get("records") or [])
     new_canonicals = {r.get("canonical_url") for r in new_records}
+    fetched_keys = set()
+    for r in new_records:
+        fetched_keys |= _record_page_keys([r])
 
-    def _keys(items, reasons):
+    def _keyset(items, reasons):
         out = set()
         for it in items or []:
-            if it.get("reason") in reasons and it.get("url"):
-                out.add(page_key(it["url"]))
+            if it.get("reason") in reasons:
+                out |= _item_keys(it)
         return out
 
-    policy_keys = _keys(crawl_result.get("skipped_items"), POLICY_SKIP_REASONS)
-    gone_keys = _keys(crawl_result.get("failed_items"), GONE_FAIL_REASONS)
-    transient_keys = (_keys(crawl_result.get("skipped_items"),
-                            TRANSIENT_SKIP_REASONS)
-                      | _keys(crawl_result.get("failed_items"),
-                              TRANSIENT_FAIL_REASONS | GONE_FAIL_REASONS))
-    # Gone keys are removals, not transient retention (handled first).
-    transient_keys -= gone_keys
+    policy_keys = _keyset(crawl_result.get("skipped_items"),
+                          POLICY_SKIP_REASONS)
+    gone_items = [it for it in (crawl_result.get("failed_items") or [])
+                  if it.get("reason") in GONE_FAIL_REASONS]
+    gone_keysets = [(_item_keys(it), it) for it in gone_items]
+    transient_keys = (_keyset(crawl_result.get("skipped_items"),
+                              TRANSIENT_SKIP_REASONS)
+                      | _keyset(crawl_result.get("failed_items"),
+                                TRANSIENT_FAIL_REASONS))
     by_canonical = collections.defaultdict(list)
     for r in existing_records:
         by_canonical[r.get("canonical_url")].append(r)
+    pending = pending_gone or {}
+    # Index prior strikes by every alias key they recorded.
+    def _find_pending(page_keys):
+        hits = [k for k in sorted(pending)
+                if k in page_keys
+                or set(pending[k].get("keys") or []) & page_keys]
+        return (hits[0], pending[hits[0]]) if hits else (None, None)
+
+    new_pending = {}
     retained = []
-    info = {"retained_transient_pages": 0, "retained_transient_sections": 0,
-            "retained_not_attempted_pages": 0,
-            "retained_not_attempted_sections": 0,
-            "removed_policy_pages": 0, "removed_policy_sections": 0,
-            "removed_gone_pages": 0, "removed_gone_sections": 0,
-            "partial": bool(crawl_result.get("partial"))}
-    for canonical, recs in by_canonical.items():
+    info = dict(DEFAULT_RETENTION)
+    info["partial"] = bool(crawl_result.get("partial"))
+    seen_at = now_iso or iso_z(now_utc())
+    for canonical, recs in sorted(by_canonical.items(),
+                                  key=lambda kv: str(kv[0])):
+        page_keys = _record_page_keys(recs)
         if canonical in new_canonicals:
-            continue
-        if canonical in policy_keys:
+            continue  # replaced by freshly fetched records
+        pkey, prior = _find_pending(page_keys)
+        if page_keys & policy_keys:
             info["removed_policy_pages"] += 1
             info["removed_policy_sections"] += len(recs)
             continue
-        if canonical in gone_keys:
-            info["removed_gone_pages"] += 1
-            info["removed_gone_sections"] += len(recs)
+        matched_gone = [it for ks, it in gone_keysets if ks & page_keys]
+        if matched_gone:
+            it = matched_gone[0]
+            count = int((prior or {}).get("count") or 0) + 1
+            status = it.get("status")
+            if status is None:
+                status = 410 if it.get("reason") == "http_410" else 404
+            if count >= 2:
+                info["removed_gone_pages"] += 1
+                info["removed_gone_sections"] += len(recs)
+                continue
+            retained.extend(recs)
+            info["retained_pending_gone_pages"] += 1
+            info["retained_pending_gone_sections"] += len(recs)
+            keys = sorted(page_keys | _item_keys(it)
+                          | set((prior or {}).get("keys") or []))
+            new_pending[pkey or page_key(canonical)] = {
+                "count": count,
+                "first_seen": (prior or {}).get("first_seen") or seen_at,
+                "last_seen": seen_at,
+                "status": int(status),
+                "keys": keys,
+            }
             continue
         retained.extend(recs)
-        if canonical in transient_keys:
+        if page_keys & transient_keys:
             info["retained_transient_pages"] += 1
             info["retained_transient_sections"] += len(recs)
         else:
             info["retained_not_attempted_pages"] += 1
             info["retained_not_attempted_sections"] += len(recs)
-    return new_records + retained, info
+        if prior is not None:
+            # Unseen/transient this run: strike neither confirms nor
+            # resets; carry it forward unchanged.
+            new_pending[pkey] = dict(prior)
+    # Pages fetched successfully clear any strike; strikes for pages
+    # no longer in the prior snapshot are pruned.
+    existing_key_union = set()
+    for recs in by_canonical.values():
+        existing_key_union |= _record_page_keys(recs)
+    pruned = {}
+    for k, entry in new_pending.items():
+        if k in fetched_keys or set(entry.get("keys") or []) & fetched_keys:
+            continue
+        if k in existing_key_union or set(entry.get("keys") or []) & existing_key_union:
+            pruned[k] = entry
+    info["pending_gone_pages"] = len(pruned)
+    return new_records + retained, info, pruned
 
 
 def evaluate_shrink_gate(existing_records, merged_records, crawl_result,
@@ -840,15 +992,21 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
     skipped_items, failed_items = [], []
     stop_reasons = set()
 
-    def record_skip(key, reason, url):
+    def record_skip(key, reason, url, final_url=None, canonical_url=None):
         if key in counted:
             return
         counted.add(key)
         seen[key] = reason
         skipped_counter[reason] += 1
-        skipped_items.append({"url": url, "reason": reason})
+        item = {"url": url, "reason": reason}
+        if final_url:
+            item["final_url"] = final_url
+        if canonical_url:
+            item["canonical_url"] = canonical_url
+        skipped_items.append(item)
 
-    def record_fail(key, reason, url, status=None):
+    def record_fail(key, reason, url, status=None, final_url=None,
+                    canonical_url=None):
         if key in counted:
             return
         counted.add(key)
@@ -857,6 +1015,10 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
         item = {"url": url, "reason": reason}
         if status is not None:
             item["status"] = int(status)
+        if final_url:
+            item["final_url"] = final_url
+        if canonical_url:
+            item["canonical_url"] = canonical_url
         failed_items.append(item)
 
     queue = collections.deque()
@@ -953,7 +1115,7 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             _note_retry_after(hk, rinfo.get("retry_after_dt"))
             record_skip(key, "robots_unavailable", disp)
             continue
-        if not rinfo["parser"].can_fetch(UA_TOKEN, disp):
+        if not robots_can_fetch(rinfo["parser"], UA_TOKEN, disp):
             record_skip(key, "robots_disallowed", disp)
             continue
         if matches_removals(key, list(removals)):
@@ -1012,15 +1174,19 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             _nrinfo = robots_for(_next_disp)
             if not _nrinfo["available"]:
                 _note_retry_after(_nhk, _nrinfo.get("retry_after_dt"))
-                record_skip(key, "robots_unavailable", disp)
+                record_skip(key, "robots_unavailable", disp,
+                            final_url=_next_disp, canonical_url=_next_key)
                 aborted = True
                 break
-            if not _nrinfo["parser"].can_fetch(UA_TOKEN, _next_disp):
-                record_skip(key, "robots_disallowed", disp)
+            if not robots_can_fetch(_nrinfo["parser"], UA_TOKEN,
+                                    _next_disp, _next_raw):
+                record_skip(key, "robots_disallowed", disp,
+                            final_url=_next_disp, canonical_url=_next_key)
                 aborted = True
                 break
             if matches_removals(_next_key, list(removals)):
-                record_skip(key, "removed_by_removals", disp)
+                record_skip(key, "removed_by_removals", disp,
+                            final_url=_next_disp, canonical_url=_next_key)
                 aborted = True
                 break
             _redirects += 1
@@ -1054,35 +1220,42 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
         if not _frinfo["available"]:
             _note_retry_after(host_of(final_disp, True),
                               _frinfo.get("retry_after_dt"))
-            record_skip(key, "robots_unavailable", disp)
+            record_skip(key, "robots_unavailable", disp,
+                        final_url=final_disp, canonical_url=final_key)
             continue
-        if not _frinfo["parser"].can_fetch(UA_TOKEN, final_disp):
-            record_skip(key, "robots_disallowed", disp)
+        if not robots_can_fetch(_frinfo["parser"], UA_TOKEN, final_disp,
+                                resolution_base):
+            record_skip(key, "robots_disallowed", disp,
+                        final_url=final_disp, canonical_url=final_key)
             continue
         if status in (401, 403, 429):
             _note_retry_after(hk, parse_retry_after(
                 res.headers.get("retry-after"), now_dt))
-            record_fail(key, "http_%d" % status, disp, status)
+            record_fail(key, "http_%d" % status, disp, status,
+                        final_url=final_disp, canonical_url=final_key)
             stopped[hk] = "http_%d" % status
             stop_reasons.add("http_%d" % status)
             continue
         if status is not None and 500 <= status <= 599:
             _note_retry_after(hk, parse_retry_after(
                 res.headers.get("retry-after"), now_dt))
-            record_fail(key, "http_5xx", disp, status)
+            record_fail(key, "http_5xx", disp, status,
+                        final_url=final_disp, canonical_url=final_key)
             consec_5xx[hk] += 1
             if consec_5xx[hk] >= 5:
                 stopped[hk] = "http_5xx"
                 stop_reasons.add("http_5xx")
             continue
         if status in (404, 410):
-            record_fail(key, "http_%d" % status, disp, status)
+            record_fail(key, "http_%d" % status, disp, status,
+                        final_url=final_disp, canonical_url=final_key)
             continue
         if status != 200:
             reason = "too_many_redirects" if status and 300 <= status < 400 else "http_%s" % status
             if reason.startswith("http_") and reason not in ALLOWED_FAILED:
                 reason = "network_error"
-            record_fail(key, reason, disp, status)
+            record_fail(key, reason, disp, status,
+                        final_url=final_disp, canonical_url=final_key)
             continue
         consec_5xx[hk] = 0
         body = res.body or b""
@@ -1094,12 +1267,14 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             }
         clen = res.headers.get("content-length")
         if len(body) > max_bytes or (clen and clen.isdigit() and int(clen) > max_bytes):
-            record_skip(key, "too_large", disp)
+            record_skip(key, "too_large", disp,
+                        final_url=final_disp, canonical_url=final_key)
             continue
         sample = body[:120000].decode("utf-8", errors="ignore").lower()
         if res.headers.get("cf-mitigated", "").lower() == "challenge" or \
                 any(m in sample for m in CAPTCHA_MARKERS):
-            record_fail(key, "captcha_challenge", disp, status)
+            record_fail(key, "captcha_challenge", disp, status,
+                        final_url=final_disp, canonical_url=final_key)
             stopped[hk] = "captcha_challenge"
             stop_reasons.add("captcha_challenge")
             continue
@@ -1120,22 +1295,17 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                                              or "<!doctype" in text[:2000].lower()
                                              or "<body" in text[:4000].lower()))
         if ctype and "html" not in ctype and not sniff_html:
-            record_skip(key, "not_html", disp)
+            record_skip(key, "not_html", disp,
+                        final_url=final_disp, canonical_url=final_key)
             continue
         try:
             extraction = extract(text, final_disp)
             directives = expand_robots_directives(
                 parse_robots_directives(extraction["meta_robots"])
                 | parse_robots_directives([res.headers.get("x-robots-tag", "")]))
-            if "noindex" in directives:
-                record_skip(key, "noindex", disp)
-                continue
-            if "noarchive" in directives:
-                record_skip(key, "noarchive", disp)
-                continue
-            if "nosnippet" in directives:
-                record_skip(key, "nosnippet", disp)
-                continue
+            # Canonical first: policy skips must carry the canonical
+            # identity so retention can match prior records whose
+            # canonical_url differs from the fetched URL.
             canonical_key, canonical_disp = final_key, final_disp
             chref = extraction.get("canonical_href")
             if chref:
@@ -1143,9 +1313,22 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                 if host_of(abs_can, True) in hosts_set and url_matches_prefix(abs_can, prefixes):
                     canonical_key = key_of(abs_can)
                     canonical_disp = disp_of(abs_can)
+            if "noindex" in directives:
+                record_skip(key, "noindex", disp,
+                            final_url=final_disp, canonical_url=canonical_key)
+                continue
+            if "noarchive" in directives:
+                record_skip(key, "noarchive", disp,
+                            final_url=final_disp, canonical_url=canonical_key)
+                continue
+            if "nosnippet" in directives:
+                record_skip(key, "nosnippet", disp,
+                            final_url=final_disp, canonical_url=canonical_key)
+                continue
             if canonical_key in processed_canonical and \
                     processed_canonical[canonical_key] != key:
-                record_skip(key, "duplicate", disp)
+                record_skip(key, "duplicate", disp,
+                            final_url=final_disp, canonical_url=canonical_key)
                 continue
             processed_canonical[canonical_key] = key
             lastmod = http_date_to_iso(res.headers.get("last-modified"))
@@ -1153,7 +1336,8 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                                          canonical_key, fetched_at, status,
                                          ctype or "text/html", lastmod)
         except Exception:
-            record_fail(key, "extract_error", disp, status)
+            record_fail(key, "extract_error", disp, status,
+                        final_url=final_disp, canonical_url=final_key)
             continue
         records.extend(page_records)
         fetched_pages += 1
@@ -1256,8 +1440,12 @@ def build_manifest(cfg, files, stats, crawl_info, diff, counts,
         "skipped_items_truncated": skip_trunc,
         "failed_items_truncated": fail_trunc,
     }
-    if retention is not None:
-        version_obj["retention"] = retention
+    # Retention accounting is always emitted (zero/default where the
+    # caller provides none) so every source manifest has one shape.
+    merged_retention = dict(DEFAULT_RETENTION)
+    if retention:
+        merged_retention.update(retention)
+    version_obj["retention"] = merged_retention
     return {
         "schema_version": SCHEMA_VERSION,
         "source_id": cfg["id"],
@@ -1375,15 +1563,57 @@ def save_hosts_state(root, state, at=None):
     write_json(Path(root) / "_state" / "hosts.json", state)
 
 
+def load_pending_gone(root):
+    """Two-strike 404/410 state: {_state/pending-gone.json shape}.
+    Missing/unreadable file means no pending strikes."""
+    p = Path(root) / "_state" / "pending-gone.json"
+    if p.exists():
+        try:
+            data = read_json(p)
+            if isinstance(data, dict) and isinstance(data.get("sources"), dict):
+                return data
+        except Exception:
+            pass
+    return {"schema_version": 1, "updated_at": None, "sources": {}}
+
+
+def save_pending_gone(root, state, at=None):
+    state["schema_version"] = 1
+    state["updated_at"] = iso_z(at or now_utc())
+    state.setdefault("sources", {})
+    write_json(Path(root) / "_state" / "pending-gone.json", state)
+
+
+def prune_pending_gone(pending_by_source, source_id, kept_records):
+    """Drop strikes for pages no longer in the kept snapshot
+    (e.g. removed by removals.json at build time)."""
+    entry = pending_by_source.get(source_id) or {}
+    if not entry:
+        return pending_by_source
+    by_canonical = collections.defaultdict(list)
+    for r in kept_records:
+        by_canonical[r.get("canonical_url")].append(r)
+    live_keys = set()
+    for recs in by_canonical.values():
+        live_keys |= _record_page_keys(recs)
+    kept = {k: v for k, v in entry.items()
+            if k in live_keys or set(v.get("keys") or []) & live_keys}
+    out = dict(pending_by_source)
+    out[source_id] = kept
+    return out
+
+
 _COOLDOWN_HOURS = [6, 24, 72, 168]
 
 
 def update_hosts_state(state, cfg, crawl_result, at_dt):
     """Fingerprints only on per-host success; health always (DESIGN §5.5).
-    Retry-After (when present) raises the bounded-backoff cooldown;
-    cooldown is clamped to 7 days. Hosts that were not contacted at
-    all this run (paused / in cooldown / never reached) keep their
-    failure count unchanged."""
+    Retry-After (when present, on 429/5xx/robots responses) raises
+    the bounded-backoff cooldown and is honoured even when the host
+    was not stopped (e.g. a single 500); cooldown is clamped to
+    7 days. Hosts that were not contacted at all this run (paused /
+    in cooldown / never reached) keep their failure count and any
+    active cooldown unchanged."""
     at = iso_z(at_dt)
     hosts = state.setdefault("hosts", {})
     robots = crawl_result.get("robots") or {}
@@ -1422,15 +1652,27 @@ def update_hosts_state(state, cfg, crawl_result, at_dt):
             # extend cooldown. (Paused/cooldown hosts land here.)
             entry["health"]["last_checked_at"] = at
             continue
-        success = bool(rinfo and rinfo.get("available") and hk not in stopped)
+        # A future Retry-After (429, 5xx — including a single 500 that
+        # did not stop the host — or a robots response) must survive
+        # the success update: it raises the cooldown (bounded
+        # backoff, <=7 days) and is not cleared until it expires and
+        # a later run succeeds without one.
+        ra_raw = retry_after.get(hk)
+        ra_dt = _parse_iso_z(ra_raw) if isinstance(ra_raw, str) else ra_raw
+        if ra_dt is not None and ra_dt.tzinfo is None:
+            ra_dt = ra_dt.replace(tzinfo=timezone.utc)
+        ra_future = ra_dt is not None and ra_dt > at_dt
+        robots_ok = bool(rinfo and rinfo.get("available"))
+        success = bool(robots_ok and hk not in stopped and not ra_future)
         health = entry["health"]
         health["last_checked_at"] = at
-        if success:
+        if robots_ok and hk not in stopped:
             if rinfo.get("sha256") is not None:
                 entry["fingerprints"]["robots_sha256"] = rinfo.get("sha256")
             for k, v in (fps.get(hk) or {}).items():
                 if v is not None:
                     entry["fingerprints"][k] = v
+        if success:
             health.update({"last_success_at": at, "last_status": "ok",
                            "consecutive_failures": 0, "cooldown_until": None,
                            "paused": False, "pause_reason": None})
@@ -1440,15 +1682,13 @@ def update_hosts_state(state, cfg, crawl_result, at_dt):
                 reason = "robots_unavailable"
             elif hk in stopped:
                 reason = stopped[hk]
+            elif ra_future:
+                reason = "retry_after"
             else:
                 reason = "failed"
             hours = _COOLDOWN_HOURS[min(n - 1, len(_COOLDOWN_HOURS) - 1)]
             cooldown_until = at_dt + timedelta(hours=hours)
-            ra_raw = retry_after.get(hk)
-            ra_dt = _parse_iso_z(ra_raw) if isinstance(ra_raw, str) else ra_raw
             if ra_dt is not None:
-                if ra_dt.tzinfo is None:
-                    ra_dt = ra_dt.replace(tzinfo=timezone.utc)
                 cooldown_until = max(cooldown_until, ra_dt)
             cap = at_dt + timedelta(days=7)
             if cooldown_until > cap:
@@ -1509,6 +1749,28 @@ def validate(root):
                 ttl_s = None
         if ttl_s is not None and ttl_s > ROBOTS_TTL_MAX_SECONDS:
             errors.append("hosts.json %s: robots ttl exceeds 24h" % hk)
+    # pending-gone (two-strike 404/410) state, when present.
+    pending_path = root / "_state" / "pending-gone.json"
+    if pending_path.exists():
+        try:
+            pending_data = read_json(pending_path)
+            if pending_data.get("schema_version") != 1 \
+                    or not isinstance(pending_data.get("sources"), dict):
+                errors.append("pending-gone.json: bad header")
+            else:
+                for _sid, entries in pending_data["sources"].items():
+                    if not isinstance(entries, dict):
+                        errors.append("pending-gone.json %s: bad entries" % _sid)
+                        continue
+                    for _k, _e in entries.items():
+                        if not isinstance(_e, dict) \
+                                or not isinstance(_e.get("count"), int) \
+                                or _e.get("count") < 1 \
+                                or _e.get("status") not in (404, 410):
+                            errors.append("pending-gone.json %s %s: bad strike"
+                                          % (_sid, _k))
+        except Exception as _ex:
+            errors.append("pending-gone.json unreadable: %s" % _ex)
     catalog_path = root / "catalog.json"
     if not catalog_path.exists():
         return errors + ["catalog.json missing"], warnings
@@ -1525,6 +1787,17 @@ def validate(root):
             errors.append("catalog source %s not in allowlist" % sid)
             continue
         cfg = cfgs[sid]
+        if src.get("manifest") != "sources/%s/manifest.json" % sid:
+            errors.append("%s: catalog manifest path mismatch" % sid)
+        spath = root / "sources" / sid / "source.json"
+        if not spath.exists():
+            errors.append("%s: source.json missing" % sid)
+        else:
+            try:
+                if read_json(spath) != cfg:
+                    errors.append("%s: source.json mirror mismatch" % sid)
+            except Exception as _ex:
+                errors.append("%s: source.json unreadable: %s" % (sid, _ex))
         mpath = root / src.get("manifest", "")
         if not mpath.exists():
             errors.append("%s: manifest missing" % sid)
@@ -1534,8 +1807,18 @@ def validate(root):
         man = read_json(mpath)
         if man.get("schema_version") != 1 or man.get("source_id") != sid:
             errors.append("%s: bad manifest header" % sid)
+        _cat_docs = _cat_sections = _cat_skipped = _cat_failed = 0
         for v in man.get("versions", []):
             counts = v.get("counts") or {}
+            _vstats = v.get("stats") or {}
+            _cat_docs += int(_vstats.get("docs", 0))
+            _cat_sections += int(_vstats.get("sections", 0))
+            _cat_skipped += int(counts.get("skipped", 0))
+            _cat_failed += int(counts.get("failed", 0))
+            _ret = v.get("retention")
+            if not isinstance(_ret, dict) \
+                    or any(k not in _ret for k in DEFAULT_RETENTION):
+                errors.append("%s: manifest retention missing/incomplete" % sid)
             skip_sum = sum(e.get("count", 0) for e in v.get("skipped", []))
             fail_sum = sum(e.get("count", 0) for e in v.get("failed", []))
             if skip_sum != counts.get("skipped"):
@@ -1628,9 +1911,15 @@ def validate(root):
                     and counts.get("fetched", 0) == 0 and all_records:
                 ret = v.get("retention") or {}
                 retained_secs = (int(ret.get("retained_transient_sections", 0))
-                                 + int(ret.get("retained_not_attempted_sections", 0)))
+                                 + int(ret.get("retained_not_attempted_sections", 0))
+                                 + int(ret.get("retained_pending_gone_sections", 0)))
                 if retained_secs < len(all_records):
                     errors.append("%s: records present despite robots_unavailable-only crawl" % sid)
+        _expected_counts = {"docs": _cat_docs, "sections": _cat_sections,
+                            "skipped": _cat_skipped, "failed": _cat_failed}
+        if src.get("counts") != _expected_counts:
+            errors.append("%s: catalog counts mismatch %s != manifest %s"
+                          % (sid, src.get("counts"), _expected_counts))
     # secret scan over repo text files (excluding .git/tests/docs history)
     for p in root.rglob("*"):
         if ".git" in p.parts or "tests" in p.parts or p.is_dir():
@@ -1680,8 +1969,12 @@ def validate_record(r, cfg, hosts_norm, removals):
     if r["license"] != cfg["license"]:
         errs.append("license mismatch with allowlist")
     for u in (r["url"], r["canonical_url"]):
+        if not u:
+            continue
         if host_of(u, True) not in hosts_norm:
             errs.append("host not in allowlist: %s" % u)
+        if not url_matches_prefix(u, cfg.get("path_prefixes") or ["/"]):
+            errs.append("path prefix mismatch: %s" % u)
         if matches_removals(page_key(u), removals):
             errs.append("removals match: %s" % u)
     if record_line(r).encode("utf-8").__len__() > MAX_RECORD_BYTES:
@@ -1888,6 +2181,7 @@ def cmd_crawl(args):
             wanted.update(x.strip() for x in s.split(",") if x.strip())
         selected = [c for c in selected if c["id"] in wanted]
     hosts_state = load_hosts_state(root)
+    pending_state = load_pending_gone(root)
     summary = {"sources": {}}
     exit_code = 0
     for cfg in selected:
@@ -1914,7 +2208,14 @@ def cmd_crawl(args):
         # when the shrink gate below rejects this source's data.
         update_hosts_state(hosts_state, cfg, result, run_dt)
         try:
-            combined, retention_info = apply_retention(existing, result)
+            combined, retention_info, new_pending = apply_retention(
+                existing, result,
+                pending_gone=(pending_state.get("sources") or {}).get(sid),
+                now_iso=iso_z(run_dt))
+            # Persisted even when the shrink gate below rejects this
+            # source's data (like host health): the strike was
+            # observed this run and counts toward confirmation.
+            pending_state.setdefault("sources", {})[sid] = new_pending
             merged1, _diff1 = merge_records(existing, combined)
             merged_clean, clean_info = clean_records(merged1)
             merged, diff = merge_records(existing, merged_clean)
@@ -1985,6 +2286,7 @@ def cmd_crawl(args):
         }
     write_catalog(root, allowlist, hosts_state=hosts_state)
     save_hosts_state(root, hosts_state)
+    save_pending_gone(root, pending_state)
     results_dir = root / "results"
     results_dir.mkdir(exist_ok=True)
     (results_dir / "crawl-latest.json").write_text(
@@ -1999,6 +2301,9 @@ def cmd_build(args):
     allowlist = load_allowlist(root)
     removals = load_removals(root)
     hosts_state = load_hosts_state(root)
+    pending_state = load_pending_gone(root)
+    _pending_existed = (root / "_state" / "pending-gone.json").exists()
+    _pending_changed = False
     for cfg in allowlist["sources"]:
         sid = cfg["id"]
         write_source_json(root, cfg)
@@ -2022,6 +2327,8 @@ def cmd_build(args):
             diff = dict(diff)
             diff["removed"] = diff.get("removed", 0) + removed_by_removals
         files, stats = write_shards(root, sid, cfg.get("version", "current"), merged)
+        removed_pages = len({r.get("canonical_url") for r in records} - {
+            r.get("canonical_url") for r in kept}) if removed_by_removals else 0
         for v in man.get("versions", []):
             v["files"] = files
             old_stats = v.get("stats") or {}
@@ -2029,9 +2336,26 @@ def cmd_build(args):
             old_stats["noheadings_fallback"] = old_stats.get("noheadings_fallback", 0)
             v["stats"] = old_stats
             v["snapshot_commit"] = git_head(root)
+            # Consistent retention{} on every manifest: fill defaults,
+            # preserve prior accounting, fold in this build's counts.
+            _ret = dict(DEFAULT_RETENTION)
+            _ret.update(v.get("retention") or {})
+            if transformed:
+                _ret.update(clean_info)
+            if removed_by_removals:
+                _ret["removed_policy_pages"] = \
+                    int(_ret.get("removed_policy_pages", 0)) + removed_pages
+                _ret["removed_policy_sections"] = \
+                    int(_ret.get("removed_policy_sections", 0)) + removed_by_removals
+            v["retention"] = _ret
             if transformed:
                 v["diff"] = diff
                 v["build_transform"] = clean_info
+        _before_pending = (pending_state.get("sources") or {}).get(sid)
+        pending_state["sources"] = prune_pending_gone(
+            pending_state.get("sources") or {}, sid, merged)
+        if pending_state["sources"].get(sid) != _before_pending:
+            _pending_changed = True
         if removed_by_removals:
             man["removals_applied"] = int(man.get("removals_applied", 0)) + removed_by_removals
         write_json(mpath, man)
@@ -2055,6 +2379,8 @@ def cmd_build(args):
             _hosts_changed = True
     if _hosts_changed:
         save_hosts_state(root, hosts_state)
+    if _pending_existed and _pending_changed:
+        save_pending_gone(root, pending_state)
     write_catalog(root, allowlist, hosts_state=hosts_state)
     print(json.dumps({"built": True}, sort_keys=True))
     return 0

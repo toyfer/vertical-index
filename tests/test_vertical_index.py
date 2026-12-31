@@ -489,6 +489,7 @@ class TestHostsStateAndValidator(unittest.TestCase):
                                          "2026-12-31T00:00:00Z",
                                          "2026-12-31T00:00:00Z", None,
                                          result["noheadings_fallback"])
+            crawler.write_source_json(root, cfg)
             crawler.write_json(root / "sources" / "example" / "manifest.json", man)
             crawler.write_catalog(root, allow)
             errors, _warnings = crawler.validate(root)
@@ -520,7 +521,7 @@ class TestRetentionAndGate(unittest.TestCase):
         result = crawler.crawl_source(sample_cfg(), fetcher, now_fn=Clock(),
                                       limit_pages=1)
         self.assertEqual(result["counts"]["fetched"], 1)
-        combined, info = crawler.apply_retention(merged1, result)
+        combined, info, _pending = crawler.apply_retention(merged1, result)
         merged2, _diff = crawler.merge_records(merged1, combined)
         self.assertEqual({r["canonical_url"] for r in merged2},
                          {r["canonical_url"] for r in merged1})
@@ -535,7 +536,7 @@ class TestRetentionAndGate(unittest.TestCase):
             403, "forbidden", {"content-type": "text/html"})
         result = crawler.crawl_source(sample_cfg(), FakeFetcher(pages),
                                       now_fn=Clock())
-        combined, info = crawler.apply_retention(merged1, result)
+        combined, info, _pending = crawler.apply_retention(merged1, result)
         canonicals = {r["canonical_url"] for r in combined}
         self.assertIn("https://docs.example/3/a.html", canonicals)
         self.assertIn("https://docs.example/3/b.html", canonicals)
@@ -553,7 +554,7 @@ class TestRetentionAndGate(unittest.TestCase):
             robots_meta="noindex"), {"content-type": "text/html"})
         result = crawler.crawl_source(sample_cfg(), FakeFetcher(pages),
                                       now_fn=Clock())
-        combined, info = crawler.apply_retention(merged1, result)
+        combined, info, _pending = crawler.apply_retention(merged1, result)
         self.assertNotIn("https://docs.example/3/a.html",
                          {r["canonical_url"] for r in combined})
         self.assertGreaterEqual(info["removed_policy_pages"], 1)
@@ -563,7 +564,7 @@ class TestRetentionAndGate(unittest.TestCase):
         result = crawler.crawl_source(
             sample_cfg(), FakeFetcher(fake_web()), now_fn=Clock(),
             removals=["https://docs.example/3/a.html"])
-        combined, info = crawler.apply_retention(merged1, result)
+        combined, info, _pending = crawler.apply_retention(merged1, result)
         self.assertNotIn("https://docs.example/3/a.html",
                          {r["canonical_url"] for r in combined})
         self.assertGreaterEqual(info["removed_policy_pages"], 1)
@@ -572,10 +573,21 @@ class TestRetentionAndGate(unittest.TestCase):
             404, "gone", {"content-type": "text/html"})
         result2 = crawler.crawl_source(sample_cfg(), FakeFetcher(pages),
                                        now_fn=Clock())
-        combined2, info2 = crawler.apply_retention(merged1, result2)
+        # Two-strike: the first 404 retains prior records (pending
+        # strike); a second consecutive 404 encounter removes them.
+        combined2, info2, pending2 = crawler.apply_retention(merged1, result2)
+        self.assertIn("https://docs.example/3/a.html",
+                      {r["canonical_url"] for r in combined2})
+        self.assertEqual(info2["removed_gone_pages"], 0)
+        self.assertGreaterEqual(info2["retained_pending_gone_pages"], 1)
+        self.assertEqual(info2["pending_gone_pages"], 1)
+        self.assertEqual(len(pending2), 1)
+        combined3, info3, pending3 = crawler.apply_retention(
+            merged1, result2, pending_gone=pending2)
         self.assertNotIn("https://docs.example/3/a.html",
-                         {r["canonical_url"] for r in combined2})
-        self.assertGreaterEqual(info2["removed_gone_pages"], 1)
+                         {r["canonical_url"] for r in combined3})
+        self.assertGreaterEqual(info3["removed_gone_pages"], 1)
+        self.assertEqual(pending3, {})
 
     def test_shrink_gate_triggers(self):
         existing = [_bare_gate_record(i) for i in range(20)]
@@ -632,6 +644,7 @@ class TestRetentionAndGate(unittest.TestCase):
             result["failed_items"], result["stop_reasons"], 0,
             "2026-12-31T00:00:00Z", "2026-12-31T00:00:00Z", None,
             result["noheadings_fallback"])
+        crawler.write_source_json(root, cfg)
         crawler.write_json(root / "sources" / "example" / "manifest.json", man)
         crawler.write_catalog(root, allow)
         return cfg
@@ -1036,6 +1049,484 @@ class TestChromeAndPII(unittest.TestCase):
         bad["snippet_chars"] = len(bad["snippet"])
         errs = crawler.validate_record(bad, cfg, {"docs.example"}, [])
         self.assertTrue(any("email" in e for e in errs))
+
+
+class TestPIIForms(unittest.TestCase):
+    POSITIVES = [
+        "bob [at] example [dot] com",
+        "bob[at]example[dot]com",
+        "bob (at) example (dot) com",
+        "bob(at)example(dot)com",
+        "bob  [at]  example  [dot]  com",
+        "bob [at] example.com",
+        "bob [at] sub.example [dot] co [dot] uk",
+        "bob at example [dot] com",
+        "bob [at] example dot com",
+        "bob at example dot com",
+        "bob at example dot co dot uk",
+        "first.last at example dot org",
+        "bob - at - example - dot - com",
+        "jana@example.com",
+        "contact bob [at] example [dot] com please",
+    ]
+    NEGATIVES = [
+        "look at the dot product of vectors",
+        "look at this dot thing",
+        "meet at noon tomorrow",
+        "meet at noon dot com stuff",
+        "the cat sat at noon",
+        "a at b dot c",
+        "look at example.com for details",
+        "visit us at example dot com",
+        "the dot product of two vectors is a scalar",
+        "state-of-the-art dot product discussion",
+        # Bare-at + literal domain is prose-indistinguishable
+        # ("the resource at example.com/..."); only the bracket-at
+        # literal form (in POSITIVES) is redacted.
+        "bob at example.com",
+        "asks for the resource at example.com/contact:",
+        "served at example.com/{app-name} here",
+    ]
+
+    def test_positives_redacted_and_clean(self):
+        for text in self.POSITIVES:
+            with self.subTest(text=text):
+                self.assertTrue(contains_pii(text), text)
+                out = redact_pii(text)
+                self.assertIn("[redacted]", out)
+                self.assertFalse(contains_pii(out), out)
+                self.assertEqual(redact_pii(out), out)
+
+    def test_negatives_preserved(self):
+        for text in self.NEGATIVES:
+            with self.subTest(text=text):
+                self.assertFalse(contains_pii(text), text)
+                self.assertEqual(redact_pii(text), text)
+
+    def test_all_stored_fields_extraction_build_validate_clean(self):
+        cfg = sample_cfg()
+        spaced = "bob [at] example [dot] com"
+        doc = extract(html_page(
+            "Title %s" % spaced,
+            "<h1>Head %s</h1><p>Body mentions %s here ok fine.</p>" % (spaced, spaced)),
+            "https://docs.example/3/a.html")
+        recs = crawler.build_records(
+            cfg, doc, "https://docs.example/3/a.html",
+            "https://docs.example/3/a.html", "2026-12-31T00:00:00Z",
+            200, "text/html", None)
+        self.assertTrue(recs)
+        for r in recs:
+            for field in ("title", "heading", "snippet"):
+                self.assertFalse(contains_pii(r[field]), (field, r[field]))
+            self.assertFalse(any(contains_pii(p) for p in r["heading_path"]))
+        self.assertIn("[redacted]", recs[0]["title"])
+        self.assertIn("[redacted]", recs[0]["heading"])
+        self.assertIn("[redacted]", recs[0]["snippet"])
+        # Validator hard-errors on a spaced bracket form in any field.
+        for field, value in (
+                ("snippet", "mail %s now" % spaced),
+                ("title", "Title %s" % spaced),
+                ("heading", "Head %s" % spaced)):
+            bad = dict(recs[0])
+            bad[field] = value
+            if field == "snippet":
+                bad["snippet_chars"] = len(value)
+            errs = crawler.validate_record(bad, cfg, {"docs.example"}, [])
+            self.assertTrue(any("email" in e for e in errs), (field, errs))
+        bad_path = dict(recs[0])
+        bad_path["heading_path"] = ["Head %s" % spaced]
+        errs = crawler.validate_record(bad_path, cfg, {"docs.example"}, [])
+        self.assertTrue(any("email" in e for e in errs), errs)
+        # clean_records redacts a stored spaced form.
+        stored = dict(recs[0])
+        stored["snippet"] = "mail %s now" % spaced
+        stored["snippet_chars"] = len(stored["snippet"])
+        cleaned, info = crawler.clean_records([stored])
+        self.assertEqual(info["pii_redacted_records"], 1)
+        self.assertFalse(contains_pii(cleaned[0]["snippet"]))
+
+
+def _mini_schema_errors(inst, schema, path="$"):
+    """Stdlib subset JSON-Schema check (type/required/properties/
+    items/additionalProperties/pattern/length/const/range)."""
+    import re as _re
+    errs = []
+    if "const" in schema and inst != schema["const"]:
+        errs.append("%s: const mismatch" % path)
+    if "enum" in schema and inst not in schema["enum"]:
+        errs.append("%s: enum mismatch" % path)
+    typ = schema.get("type")
+    types = [typ] if isinstance(typ, str) else (typ or [])
+
+    def _type_ok(t):
+        return {"object": isinstance(inst, dict),
+                "array": isinstance(inst, list),
+                "string": isinstance(inst, str),
+                "integer": isinstance(inst, int) and not isinstance(inst, bool),
+                "boolean": isinstance(inst, bool),
+                "null": inst is None}.get(t, True)
+    if types and not any(_type_ok(t) for t in types):
+        return errs + ["%s: type mismatch" % path]
+    if isinstance(inst, dict):
+        for req in schema.get("required", []):
+            if req not in inst:
+                errs.append("%s: missing %s" % (path, req))
+        props = schema.get("properties", {})
+        extra_schema = schema.get("additionalProperties", True)
+        for k, v in inst.items():
+            if k in props:
+                errs += _mini_schema_errors(v, props[k], "%s.%s" % (path, k))
+            elif extra_schema is False:
+                errs.append("%s: additional property %s" % (path, k))
+            elif isinstance(extra_schema, dict):
+                errs += _mini_schema_errors(v, extra_schema, "%s.%s" % (path, k))
+    if isinstance(inst, list) and "items" in schema:
+        if "maxItems" in schema and len(inst) > schema["maxItems"]:
+            errs.append("%s: maxItems exceeded" % path)
+        for i, v in enumerate(inst):
+            errs += _mini_schema_errors(v, schema["items"], "%s[%d]" % (path, i))
+    if isinstance(inst, str):
+        if "maxLength" in schema and len(inst) > schema["maxLength"]:
+            errs.append("%s: maxLength exceeded" % path)
+        if "minLength" in schema and len(inst) < schema["minLength"]:
+            errs.append("%s: minLength" % path)
+        if "pattern" in schema and not _re.search(schema["pattern"], inst):
+            errs.append("%s: pattern mismatch" % path)
+    if isinstance(inst, (int, float)) and not isinstance(inst, bool):
+        if "minimum" in schema and inst < schema["minimum"]:
+            errs.append("%s: below minimum" % path)
+        if "maximum" in schema and inst > schema["maximum"]:
+            errs.append("%s: above maximum" % path)
+    return errs
+
+
+class TestTwoStrikeAndKeyMatching(unittest.TestCase):
+    def _canon_mismatch_existing(self):
+        recs = []
+        for hid, heading in (("m1", "Tutorial"), ("m2", "Tutorial Intro")):
+            r = _search_rec(hid, heading=heading,
+                            snippet="tutorial text here ok")
+            r["canonical_url"] = "https://docs.python.org/3/tutorial/index.html"
+            r["url"] = "https://docs.python.org/3/tutorial"
+            r["heading_path"] = [heading]
+            r["id"] = crawler.make_record_id(
+                "example", r["canonical_url"], r["heading_path"])
+            recs.append(r)
+        return recs
+
+    def test_policy_skip_matches_via_fetched_url_key(self):
+        existing = self._canon_mismatch_existing()
+        result = {"records": [],
+                  "skipped_items": [{"url": "https://docs.python.org/3/tutorial/",
+                                     "reason": "robots_disallowed"}],
+                  "failed_items": [], "counts": {"skipped": 1}, "partial": False}
+        combined, info, pending = crawler.apply_retention(existing, result)
+        self.assertEqual(combined, [])
+        self.assertEqual(info["removed_policy_pages"], 1)
+        self.assertEqual(info["removed_policy_sections"], 2)
+        self.assertEqual(pending, {})
+
+    def test_gone_two_strike_matches_via_final_url_key(self):
+        existing = self._canon_mismatch_existing()
+        first = {"records": [], "skipped_items": [],
+                 "failed_items": [{"url": "https://docs.python.org/3/tutorial",
+                                   "reason": "http_404", "status": 404,
+                                   "final_url": "https://docs.python.org/3/tutorial/index.html"}],
+                 "counts": {"failed": 1}, "partial": False}
+        combined, info, pending = crawler.apply_retention(existing, first)
+        self.assertEqual(len(combined), 2)  # retained on first strike
+        self.assertEqual(info["retained_pending_gone_pages"], 1)
+        self.assertEqual(info["removed_gone_pages"], 0)
+        combined2, info2, pending2 = crawler.apply_retention(
+            existing, first, pending_gone=pending)
+        self.assertEqual(combined2, [])
+        self.assertEqual(info2["removed_gone_pages"], 1)
+        self.assertEqual(pending2, {})
+
+    def test_success_clears_strike_and_transient_does_not_reset(self):
+        existing = self._canon_mismatch_existing()
+        canon = "https://docs.python.org/3/tutorial/index.html"
+        gone = {"records": [], "skipped_items": [],
+                "failed_items": [{"url": "https://docs.python.org/3/tutorial",
+                                  "reason": "http_410", "status": 410,
+                                  "final_url": canon}],
+                "counts": {"failed": 1}, "partial": False}
+        _c1, _i1, pend1 = crawler.apply_retention(existing, gone)
+        self.assertEqual(len(pend1), 1)
+        timeout_run = {"records": [], "skipped_items": [],
+                       "failed_items": [{"url": "https://docs.python.org/3/tutorial",
+                                         "reason": "timeout"}],
+                       "counts": {"failed": 1}, "partial": False}
+        _c2, info2, pend2 = crawler.apply_retention(
+            existing, timeout_run, pending_gone=pend1)
+        self.assertGreaterEqual(info2["retained_transient_pages"], 1)
+        self.assertEqual(list(pend2.values())[0]["count"], 1)
+        success_run = {"records": [dict(existing[0])], "skipped_items": [],
+                       "failed_items": [], "counts": {"fetched": 1},
+                       "partial": False}
+        combined3, _info3, pend3 = crawler.apply_retention(
+            existing, success_run, pending_gone=pend2)
+        self.assertEqual(pend3, {})
+        self.assertIn(canon, {r["canonical_url"] for r in combined3})
+
+    def test_allow_shrink_bypasses_gate(self):
+        existing = [_bare_gate_record(i) for i in range(20)]
+        self.assertEqual(crawler.evaluate_shrink_gate(
+            existing, [], {"counts": {"fetched": 0, "failed": 3}}, {},
+            allow_shrink=True), [])
+
+
+class TestRetryAfterAndRobotsTransport(unittest.TestCase):
+    def test_single_500_retry_after_survives_success_update(self):
+        pages = {
+            "https://docs.example/3": (200, html_page("Home",
+                '<h1>Home</h1><p>home text here ok</p>'
+                '<a href="/3/flaky.html">F</a>'), {"content-type": "text/html"}),
+            "https://docs.example/3/flaky.html": (500, "boom",
+                {"retry-after": "172800", "content-type": "text/html"}),
+        }
+        result = crawler.crawl_source(sample_cfg(), FakeFetcher(pages),
+                                      now_fn=Clock())
+        self.assertEqual(result["failed_counter"].get("http_5xx"), 1)
+        self.assertNotIn("docs.example", result["stopped"])  # single 500
+        state = {"schema_version": 1, "updated_at": None, "hosts": {}}
+        at = datetime(2026, 12, 31, tzinfo=timezone.utc)
+        crawler.update_hosts_state(state, sample_cfg(), result, at)
+        health = state["hosts"]["docs.example"]["health"]
+        cd = datetime.strptime(health["cooldown_until"],
+                               "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        self.assertGreaterEqual(cd, at + timedelta(hours=48))
+        self.assertLess(cd, at + timedelta(hours=48, minutes=5))
+        self.assertGreaterEqual(health["consecutive_failures"], 1)
+        # A later clean success (after expiry) clears the cooldown.
+        clean = {"robots": {"docs.example": {
+                    "available": True, "policy": "allowed", "http_status": 200,
+                    "sha256": "s", "ttl_seconds": 86400,
+                    "fetched_at": "2027-01-03T00:00:00Z",
+                    "expires_at": "2027-01-04T00:00:00Z", "rules": None}},
+                 "stopped": {}, "fingerprints": {}, "retry_after": {}}
+        crawler.update_hosts_state(state, sample_cfg(), clean,
+                                   at + timedelta(days=3))
+        health2 = state["hosts"]["docs.example"]["health"]
+        self.assertIsNone(health2["cooldown_until"])
+        self.assertEqual(health2["consecutive_failures"], 0)
+
+    def test_robots_retry_after_raises_cooldown(self):
+        at = datetime(2026, 12, 31, tzinfo=timezone.utc)
+        ra = crawler.iso_z(at + timedelta(hours=48))
+        result = {"robots": {"docs.example": {"available": False,
+                                              "http_status": 503,
+                                              "sha256": "z",
+                                              "policy": "unavailable"}},
+                  "stopped": {}, "fingerprints": {},
+                  "retry_after": {"docs.example": ra}}
+        state = {"schema_version": 1, "updated_at": None, "hosts": {}}
+        crawler.update_hosts_state(state, sample_cfg(), result, at)
+        cd = datetime.strptime(
+            state["hosts"]["docs.example"]["health"]["cooldown_until"],
+            "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        self.assertGreaterEqual(cd, at + timedelta(hours=48))
+
+    def test_robots_transport_read_is_bounded(self):
+        seen = {}
+
+        class RecordingFetcher:
+            def fetch(self, url, max_bytes=None):
+                seen["max_bytes"] = max_bytes
+                return crawler.FetchResult(
+                    status=200, final_url=url,
+                    headers={"content-type": "text/plain"},
+                    body=b"User-agent: *\nDisallow: /x/\n")
+
+        info = crawler.fetch_robots("https://docs.example/", RecordingFetcher())
+        self.assertTrue(info["available"])
+        self.assertEqual(seen["max_bytes"], crawler.ROBOTS_MAX_BYTES)
+        # Oversize body from a plain fetcher: truncated to cap+1
+        # before hashing/processing, then fail-closed.
+        big = "User-agent: *\n" + "#" * 600000
+        info2 = crawler.fetch_robots("https://docs.example/",
+                                     FakeFetcher({}, robots_text=big))
+        self.assertFalse(info2["available"])
+        expect = hashlib.sha256(
+            big.encode()[:crawler.ROBOTS_MAX_BYTES + 1]).hexdigest()
+        self.assertEqual(info2["sha256"], expect)
+        # RealFetcher actually reads at most cap+1 bytes.
+        reads = []
+
+        class _Resp:
+            status = 200
+            headers = {"content-type": "text/plain"}
+
+            def geturl(self):
+                return "https://docs.example/robots.txt"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n=-1):
+                reads.append(n)
+                return b"User-agent: *\nDisallow: /x/\n"
+
+        class _Opener:
+            def open(self, req, timeout=None):
+                return _Resp()
+
+        real = crawler.RealFetcher()
+        real._opener = _Opener()
+        info3 = crawler.fetch_robots("https://docs.example/", real)
+        self.assertTrue(info3["available"])
+        self.assertEqual(reads, [crawler.ROBOTS_MAX_BYTES + 1])
+
+    def test_trailing_slash_disallow_blocks_slashless_fetch(self):
+        text = "User-agent: *\nDisallow: /3/x/\n"
+        # Parser itself stays RFC prefix-exact...
+        self.assertTrue(Robots9309.parse(text).can_fetch(
+            "*", "https://docs.example/3/x"))
+        # ...but the crawl-level check is conservative about the
+        # trailing-slash edge created by URL normalization.
+        pages = {
+            "https://docs.example/3": (200, html_page("Home",
+                '<h1>Home</h1><p>home text here ok</p>'
+                '<a href="/3/x">X</a>'), {"content-type": "text/html"}),
+            "https://docs.example/3/x": (200, html_page(
+                "X", "<h1>Xray</h1><p>xray text should not be stored</p>"),
+                {"content-type": "text/html"}),
+        }
+        fetcher = FakeFetcher(pages, robots_text=text)
+        result = crawler.crawl_source(sample_cfg(), fetcher, now_fn=Clock())
+        self.assertGreaterEqual(
+            result["skipped_counter"].get("robots_disallowed", 0), 1)
+        self.assertNotIn("https://docs.example/3/x", fetcher.fetched)
+        self.assertFalse(any(r["url"].endswith("/3/x")
+                             for r in result["records"]))
+
+
+class TestManifestCompletenessAndSchema(unittest.TestCase):
+    def test_build_manifest_always_emits_retention(self):
+        cfg = sample_cfg()
+        man = crawler.build_manifest(
+            cfg, [], {"docs": 0, "sections": 0}, {}, 
+            {"added": 0, "changed": 0, "removed": 0, "unchanged": 0},
+            {"fetched": 0, "skipped": 0, "failed": 0}, {}, {}, [], [], [], 0,
+            "2026-12-31T00:00:00Z", "2026-12-31T00:00:00Z", None)
+        ret = man["versions"][0]["retention"]
+        self.assertEqual(set(crawler.DEFAULT_RETENTION), set(ret))
+        self.assertEqual(ret["removed_gone_pages"], 0)
+        self.assertFalse(ret["partial"])
+
+    def test_cmd_build_fills_missing_retention(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            TestRetentionAndGate()._build_temp_repo(root)
+            mpath = root / "sources" / "example" / "manifest.json"
+            man = crawler.read_json(mpath)
+            del man["versions"][0]["retention"]
+            crawler.write_json(mpath, man)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = crawler.main(["--root", str(root), "build"])
+            self.assertEqual(rc, 0)
+            man2 = crawler.read_json(mpath)
+            self.assertEqual(set(crawler.DEFAULT_RETENTION),
+                             set(man2["versions"][0]["retention"]))
+            errors, _w = crawler.validate(root)
+            self.assertEqual(errors, [])
+
+    def test_validator_catalog_counts_source_mirror_and_prefix(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            TestRetentionAndGate()._build_temp_repo(root)
+            errors, _w = crawler.validate(root)
+            self.assertEqual(errors, [])
+            # Catalog counts tamper is caught against the manifest.
+            cat_path = root / "catalog.json"
+            cat = crawler.read_json(cat_path)
+            cat["sources"][0]["counts"]["sections"] += 1
+            crawler.write_json(cat_path, cat)
+            errors, _w = crawler.validate(root)
+            self.assertTrue(any("catalog counts mismatch" in e for e in errors),
+                            errors)
+            cat["sources"][0]["counts"]["sections"] -= 1
+            crawler.write_json(cat_path, cat)
+            # source.json mirror tamper is caught.
+            spath = root / "sources" / "example" / "source.json"
+            sj = crawler.read_json(spath)
+            sj["name"] = "Tampered"
+            crawler.write_json(spath, sj)
+            errors, _w = crawler.validate(root)
+            self.assertTrue(any("source.json mirror mismatch" in e
+                                for e in errors), errors)
+        # Path-prefix check (host-only before) in validate_record.
+        cfg = sample_cfg()
+        doc = extract(html_page("T", "<h1>H</h1><p>body text here ok fine</p>"),
+                      "https://docs.example/3/a.html")
+        recs = crawler.build_records(
+            cfg, doc, "https://docs.example/3/a.html",
+            "https://docs.example/3/a.html", "2026-12-31T00:00:00Z",
+            200, "text/html", None)
+        bad = dict(recs[0])
+        bad["url"] = "https://docs.example/other/a.html"
+        bad["canonical_url"] = "https://docs.example/other/a.html"
+        errs = crawler.validate_record(bad, cfg, {"docs.example"}, [])
+        self.assertTrue(any("path prefix" in e for e in errs), errs)
+
+    def test_cmd_crawl_allow_shrink_writes_despite_anomaly(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            TestRetentionAndGate()._build_temp_repo(root)
+            before = crawler.load_existing_records(root, "example")
+            orig = crawler.RealFetcher
+            try:
+                crawler.RealFetcher = lambda **kw: FakeFetcher(
+                    fake_web(), robots_status=503)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rc = crawler.main(["--root", str(root), "crawl",
+                                       "--allow-shrink"])
+            finally:
+                crawler.RealFetcher = orig
+            self.assertEqual(rc, 0)
+            after = crawler.load_existing_records(root, "example")
+            self.assertEqual({r["canonical_url"] for r in after},
+                             {r["canonical_url"] for r in before})
+            man = crawler.read_json(root / "sources" / "example" / "manifest.json")
+            self.assertEqual(man["versions"][0]["counts"]["fetched"], 0)
+
+    def test_json_schema_hand_validation(self):
+        repo = Path(__file__).resolve().parent.parent
+        schemas = {name: json.loads((repo / "schema" / name).read_text())
+                   for name in ("index-record.schema.json",
+                                "catalog.schema.json",
+                                "manifest.schema.json")}
+        # Live catalog/manifests/sample records satisfy the schemas.
+        cat = json.loads((repo / "catalog.json").read_text())
+        self.assertEqual(_mini_schema_errors(cat, schemas["catalog.schema.json"]), [])
+        for src in cat["sources"]:
+            man = json.loads((repo / src["manifest"]).read_text())
+            self.assertEqual(
+                _mini_schema_errors(man, schemas["manifest.schema.json"]), [],
+                src["id"])
+            recs = crawler.load_existing_records(repo, src["id"])[:1]
+            for r in recs:
+                self.assertEqual(_mini_schema_errors(
+                    r, schemas["index-record.schema.json"]), [])
+        # Negative controls: extra field / overlong snippet fail.
+        cfg = sample_cfg()
+        doc = extract(html_page("T", "<h1>H</h1><p>body text here ok fine</p>"),
+                      "https://docs.example/3/a.html")
+        good = crawler.build_records(
+            cfg, doc, "https://docs.example/3/a.html",
+            "https://docs.example/3/a.html", "2026-12-31T00:00:00Z",
+            200, "text/html", None)[0]
+        self.assertEqual(_mini_schema_errors(
+            good, schemas["index-record.schema.json"]), [])
+        bad = dict(good)
+        bad["body"] = "full text"
+        self.assertTrue(_mini_schema_errors(bad, schemas["index-record.schema.json"]))
+        bad2 = dict(good)
+        bad2["snippet"] = "x" * 241
+        self.assertTrue(_mini_schema_errors(bad2, schemas["index-record.schema.json"]))
 
 
 if __name__ == "__main__":
