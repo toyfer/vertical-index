@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-31T14:47:00Z",
+  "built_at": "2026-12-31T15:54:01Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -82,15 +82,15 @@
   "snippet_max_chars": 240,
   "source_id": "python",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T14:47:00Z",
+  "updated_at": "2026-12-31T15:54:01Z",
   "versions": [
     {
-      "built_at": "2026-12-31T14:47:00Z",
+      "built_at": "2026-12-31T15:54:01Z",
       "counts": {
         "failed": 0,
         "fetched": 70,
-        "not_modified": 69,
-        "skipped": 662
+        "not_modified": 136,
+        "skipped": 614
       },
       "crawl": {
         "discovery": {
@@ -124,28 +124,28 @@
           "sitemap_truncated": false,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2026-12-31T14:44:38Z",
-        "fetched_to": "2026-12-31T14:47:00Z",
+        "fetched_from": "2026-12-31T15:50:31Z",
+        "fetched_to": "2026-12-31T15:54:00Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "4ba099bbf27464e8012d32b55788840a",
-        "requests": 145
+        "requests": 212
       },
       "diff": {
-        "added": 539,
+        "added": 443,
         "changed": 0,
         "removed": 0,
-        "unchanged": 590
+        "unchanged": 1129
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 225480,
+          "bytes": 324450,
           "path": "sources/python/versions/current/docs.jsonl.gz",
-          "records": 1129,
-          "sha256": "fa5dccbd14c1e67d63423300f2d237eaebe18cbe3e14bdbce67d1734d9840ffc"
+          "records": 1572,
+          "sha256": "2ccc71d3f24216091bbb600f053962b037b007b2748df8669ad54fc85de9c306"
         }
       ],
       "index_schema": 2,
@@ -162,8 +162,8 @@
         "removed_policy_sections": 0,
         "retained_not_attempted_pages": 1,
         "retained_not_attempted_sections": 1,
-        "retained_not_modified_pages": 67,
-        "retained_not_modified_sections": 577,
+        "retained_not_modified_pages": 134,
+        "retained_not_modified_sections": 1116,
         "retained_pending_gone_pages": 0,
         "retained_pending_gone_sections": 0,
         "retained_transient_pages": 1,
@@ -171,7 +171,7 @@
       },
       "skipped": [
         {
-          "count": 298,
+          "count": 287,
           "reason": "allowlist_out"
         },
         {
@@ -179,7 +179,7 @@
           "reason": "disallowed_path"
         },
         {
-          "count": 357,
+          "count": 320,
           "reason": "max_pages_exceeded"
         },
         {
@@ -222,139 +222,55 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/numbers.py"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/threading.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://peps.python.org/pep-3141"
+          "url": "https://en.wikipedia.org/wiki/Thread_(computing)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Error_function"
+          "url": "https://peps.python.org/pep-0703"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Gamma_function"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/multiprocessing"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://peps.python.org/pep-0485"
+          "url": "https://github.com/python/cpython/issues/155717"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Loss_of_significance"
+          "url": "https://bugs.python.org/issue?%40action=redirect&bpo=33725"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://code.activestate.com/recipes/393090-binary-floating-point-summation-accurate-to-full-p"
+          "url": "https://github.com/python/cpython/issues/84559"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Hyperbolic_functions"
+          "url": "https://github.com/python/cpython/issues/132898"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Cumulative_distribution_function"
+          "url": "https://bugs.python.org/issue?%40action=redirect&bpo=3770"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://vimeo.com/147792667"
+          "url": "https://bugs.python.org/issue?%40action=redirect&bpo=5155"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://tauday.com/"
+          "url": "https://bugs.python.org/issue?%40action=redirect&bpo=5313"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/IEEE_754"
+          "url": "https://bugs.python.org/issue?%40action=redirect&bpo=5331"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/decimal.py"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://speleotrove.com/decimal/damodel.html"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://speleotrove.com/decimal/decarith.html"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.bytereef.org/mpdecimal/doc/libmpdec/index.html"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Karatsuba_algorithm"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Discrete_Fourier_transform_(general)"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/fractions.py"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://peps.python.org/pep-0515"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/random.py"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://code.activestate.com/recipes/576707-long-period-random-number-generator"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://mathworld.wolfram.com/BinomialDistribution.html"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Resampling_(statistics)"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/P-value"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.youtube.com/watch?v=Iq9DzN6mvYA"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://us.pycon.org/2016/speaker/profile/295"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://nbviewer.org/url/norvig.com/ipython/Economics.ipynb"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://norvig.com/bio.html"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://nbviewer.org/url/norvig.com/ipython/Probability.ipynb"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://pypi.org/project/more-itertools"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://allendowney.com/research/rand/downey07randfloat.pdf"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/statistics.py"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/multiprocessing/shared_memory.py"
         },
         {
           "reason": "allowlist_out",
@@ -362,231 +278,315 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://scipy.org/"
+          "url": "https://github.com/python/cpython/issues/106939"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Outlier"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/concurrent/futures/thread.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Central_tendency"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/concurrent/futures/process.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.itm-conferences.org/articles/itmconf/pdf/2018/08/itmconf_sam2018_00037.pdf"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/concurrent/futures/interpreter.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Kernel_(statistics)"
+          "url": "https://peps.python.org/pep-0734"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Kernel_density_estimation"
+          "url": "https://github.com/python/cpython/issues/115634"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Data_binning"
+          "url": "https://peps.python.org/pep-3148"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Pearson_correlation_coefficient"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/concurrent/interpreters"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient"
+          "url": "https://peps.python.org/pep-0554"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Kepler's_laws_of_planetary_motion"
+          "url": "https://peps.python.org/pep-0684"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Simple_linear_regression"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/subprocess.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Monty_Python"
+          "url": "https://peps.python.org/pep-0324"
         },
         {
           "reason": "allowlist_out",
-          "url": "http://www.stat.yale.edu/Courses/1997-98/101/ranvar.htm"
+          "url": "https://en.wikipedia.org/wiki/Shell_injection"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Central_limit_theorem"
+          "url": "https://github.com/python/cpython/issues/114539"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Arithmetic_mean"
+          "url": "https://msdn.microsoft.com/en-us/library/ms686331(v=vs.85).aspx"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Standard_deviation"
+          "url": "https://msdn.microsoft.com/en-us/library/ms633548(v=vs.85).aspx"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Median"
+          "url": "https://msdn.microsoft.com/en-us/library/windows/desktop/ms686880(v=vs.85).aspx"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Mode_(statistics)"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/sched.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Variance"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/queue.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Probability_density_function"
+          "url": "https://peps.python.org/pep-0567"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Quantile_function"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/asyncio"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://web.archive.org/web/20190203145224/https:/www.statisticshowto.datasciencecentral.com/inverse-distribution-function"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/socket.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.rasch.org/rmt/rmt101r.htm"
+          "url": "https://peps.python.org/pep-0383"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.statisticshowto.com/probability-and-statistics/z-score"
+          "url": "https://manpages.debian.org/vsock(7)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Sum_of_normally_distributed_random_variables"
+          "url": "https://peps.python.org/pep-3151"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://nces.ed.gov/programs/digest/d17/tables/dt17_226.40.asp"
+          "url": "https://udrepper.livejournal.com/20407.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Quartile"
+          "url": "https://manpages.debian.org/packet(7)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Decile"
+          "url": "https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.txt"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Monte_Carlo_method"
+          "url": "https://en.wikipedia.org/wiki/Happy_Eyeballs"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Naive_Bayes_classifier"
+          "url": "https://manpages.debian.org/getnameinfo(3)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Prior_probability"
+          "url": "https://manpages.debian.org/inet(3)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Maximum_a_posteriori_estimation"
+          "url": "https://datatracker.ietf.org/doc/html/rfc3542.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.ramseysolutions.com/real-estate/amortization-schedule"
+          "url": "https://peps.python.org/pep-0475"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.britannica.com/science/permutation"
+          "url": "https://manpages.debian.org/getsockopt(2)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Cartesian_product"
+          "url": "https://msdn.microsoft.com/en-us/library/ms741621%28VS.85%29.aspx"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://more-itertools.readthedocs.io/en/stable/api.html"
+          "url": "https://manpages.debian.org/recv(2)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cs.kent.ac.uk/people/staff/dat/miranda/whyfp90.pdf"
+          "url": "https://manpages.debian.org/setsockopt(2)"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/functools.py"
+          "url": "https://datatracker.ietf.org/doc/html/rfc3493.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Memoization"
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/ssl.py"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://peps.python.org/pep-0412"
+          "url": "https://peps.python.org/pep-0644"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies"
+          "url": "https://datatracker.ietf.org/doc/html/rfc5280.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Fibonacci_number"
+          "url": "https://en.wikipedia.org/wiki/POODLE"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+          "url": "https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://bugs.python.org/issue?%40action=redirect&bpo=17482"
+          "url": "https://datatracker.ietf.org/doc/html/rfc1750.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/operator.py"
+          "url": "https://datatracker.ietf.org/doc/html/rfc7301.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/pathlib"
+          "url": "https://datatracker.ietf.org/doc/html/rfc6066.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://peps.python.org/pep-0428"
+          "url": "https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://en.wikipedia.org/wiki/Path_(computing)"
+          "url": "https://datatracker.ietf.org/doc/html/rfc9258.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://pubs.opengroup.org/onlinepubs/009695399/basedefs/xbd_chap04.html"
+          "url": "https://datatracker.ietf.org/doc/html/rfc5246.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://datatracker.ietf.org/doc/html/rfc8089.html"
+          "url": "https://www.iana.org/assignments/tls-parameters/tls-parameters.xml"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/genericpath.py"
+          "url": "https://datatracker.ietf.org/doc/html/rfc3280.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/posixpath.py"
+          "url": "https://datatracker.ietf.org/doc/html/rfc5929.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/ntpath.py"
+          "url": "https://docs.openssl.org/master/man3/SSL_CTX_load_verify_locations"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://learn.microsoft.com/windows/dev-drive"
+          "url": "https://docs.openssl.org/master/man1/openssl-ciphers"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html"
+          "url": "https://docs.openssl.org/master/man3/SSL_CTX_set1_groups_list"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/python/cpython/tree/3.15/Lib/stat.py"
+          "url": "https://docs.openssl.org/master/man3/SSL_CTX_set1_client_sigalgs_list"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://manpages.debian.org/chflags(2)"
+          "url": "https://docs.openssl.org/master/man3/SSL_CTX_set1_sigalgs_list"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://vincent.bernat.ch/en/blog/2011-ssl-perfect-forward-secrecy"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.openssl.org/1.1.1/man3/SSL_CTX_sess_number"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.openssl.org/master/man3/SSL_CTX_get_security_level"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc1422.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.openssl.org/1.1.1/man1/ciphers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://httpd.apache.org/docs/trunk/en/ssl/ssl_intro.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc4086.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc7525.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://wiki.mozilla.org/Security/Server_Side_TLS"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/epoll_create1(2)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://linux.die.net/man/4/epoll"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://man.freebsd.org/cgi/man.cgi?query=kqueue&sektion=2"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/selectors.py"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/tree/3.15/Lib/signal.py"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/sigprocmask(2)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/pthread_sigmask(3)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/abort(3)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/alarm(2)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/signal(7)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/signal(2)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://manpages.debian.org/pidfd_send_signal(2)"
         },
         {
           "reason": "disallowed_path",
@@ -611,274 +611,6 @@
         {
           "reason": "disallowed_path",
           "url": "https://docs.python.org/3.16"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/concurrency.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/threading.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/multiprocessing.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/multiprocessing.shared_memory.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/concurrent.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/concurrent.futures.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/concurrent.interpreters.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/subprocess.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/sched.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/queue.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/contextvars.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/_thread.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/ipc.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/asyncio.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/socket.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/ssl.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/select.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/selectors.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/signal.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/mmap.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/netdata.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/email.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/json.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/mailbox.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/mimetypes.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/base64.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/binascii.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/quopri.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/markup.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/html.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/html.parser.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/html.entities.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.etree.elementtree.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.dom.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.dom.minidom.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.dom.pulldom.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.sax.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.sax.handler.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.sax.utils.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xml.sax.reader.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/pyexpat.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/internet.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/webbrowser.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/wsgiref.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/urllib.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/urllib.request.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/urllib.parse.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/urllib.error.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/urllib.robotparser.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/http.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/http.client.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/ftplib.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/poplib.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/imaplib.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/smtplib.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/uuid.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/socketserver.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/http.server.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/http.cookies.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/http.cookiejar.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xmlrpc.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xmlrpc.client.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/xmlrpc.server.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/ipaddress.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/mm.html"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.python.org/3/library/wave.html"
         },
         {
           "reason": "max_pages_exceeded",
@@ -1013,6 +745,274 @@
           "url": "https://docs.python.org/3/library/trace.html"
         },
         {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/tracemalloc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/distribution.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/ensurepip.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/venv.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/zipapp.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/python.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/sys.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/sys.monitoring.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/sysconfig.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/builtins.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/__main__.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/warnings.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/dataclasses.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/contextlib.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/abc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/atexit.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/traceback.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/__future__.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/gc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/inspect.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/annotationlib.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/site.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/custominterp.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/code.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/codeop.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/modules.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/zipimport.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/pkgutil.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/modulefinder.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/runpy.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/importlib.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/importlib.resources.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/importlib.resources.abc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/importlib.metadata.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/sys_path_init.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/language.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/ast.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/symtable.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/token.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/keyword.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/tokenize.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/tabnanny.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/pyclbr.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/py_compile.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/compileall.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/dis.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/pickletools.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/windows.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/msvcrt.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/winreg.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/winsound.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/unix.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/shlex.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/posix.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/pwd.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/grp.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/termios.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/tty.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/pty.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/fcntl.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/resource.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/syslog.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/cmdline.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/superseded.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/getopt.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/profile.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.python.org/3/library/removed.html"
+        },
+        {
           "canonical_url": "https://docs.python.org/3/search.html",
           "final_url": "https://docs.python.org/3/search.html",
           "reason": "noindex",
@@ -1020,13 +1020,13 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "f0240a6381fc2da245bf964711b2d5013a576323",
+      "snapshot_commit": "3075f18bc9f107e96c36e1c661e79fcaf1846ed5",
       "stats": {
-        "docs": 139,
-        "gzip_bytes": 225480,
+        "docs": 206,
+        "gzip_bytes": 324450,
         "noheadings_fallback": 0,
-        "sections": 1129,
-        "uncompressed_bytes": 1267528
+        "sections": 1572,
+        "uncompressed_bytes": 1766187
       },
       "version": "current"
     }
