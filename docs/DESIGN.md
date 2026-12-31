@@ -637,3 +637,17 @@ vertical-index/
 - サイズ試算: `official-docs-mcp/data/raw/*.jsonl.gz` 6,190 ページ・本文 58.4MB。320 字 snippet + メタデータで約 1.1KB/レコード（非圧縮）。節単位（240 字、平均 4 節/ページ想定）では約 25,000 レコード・非圧縮 ~22MB / gzip ~7〜9MB と試算（PoC で実測）。
 - 旧 `data/host_state.json`（現行 PoC）は新構成の `_state/hosts.json`（§5.5）へ移行する。`scripts/e2_common.py` の `url_dedup_key` は §3.10 の URL 正規化規則へ発展させる。
 - GitHub 制約（ユーザー提供の前提）: 6h/job、同時 20（Free）、cache 10GB、artifact 500MB、100MB 超ファイルブロック（50MB 超警告）、repo 推奨 <1GB / 強く <5GB、60 日 inactivity で scheduled workflow 無効化、GitHub を CDN として使わない。
+
+---
+
+## 10. P1 実装付記（2026-12-31、schema v2）
+
+本節は P1 で実装した範囲と、設計からの意図的な簡略化を記録する（詳細は `SCHEMA.md` / `docs/IMPLEMENTATION.md`）。ランタイム依存は引き続き **Python 標準ライブラリのみ**（新規依存なし、新規サービスなし）。
+
+- **プロファイル設定**: `config/allowlist.json` に大域デフォルト（`defaults`）とソース別 `profile` 上書き（discovery / scope / budget / extraction / metadata）を追加。有効プロファイルの正規化 JSON の sha256（先頭32hex）を `profile_id` として manifest（全文）と全レコードに記録。ガードレール: 未知キーは拒否、robots/noindex/noarchive/nosnippet・allowlist・license・removals・PII はプロファイルから上書き不可、数値上限は大域デフォルトとレガシー上限の両方に対して「締める方向のみ」（ページ数・試行数・バイト数・タイムアウト・リダイレクト・snippet ≤240字・sitemap/llms上限・depth は減少方向、遅延は増加方向、rps は減少方向）、scope の include は狭めるのみ、sitemap/llms URL は allowlist ホストのみ、`llms-full.txt` は設定自体を拒否。スキーマは v2（catalog/manifest/record の `schema_version`/`index_schema`）へ移行し、マイグレーションは `profile_id` 刻印のみで ID・件数は不変。
+- **発見（discovery）**: seeds → sitemap 候補（lastmod 降順）→ llms.txt リンク → リンクBFS（`max_depth` 制限）の順。sitemap は robots.txt の `Sitemap:` と設定 URL の双方に対応し、index の1段子追跡（≤10）、gzip 圧縮 sitemap（上限付き展開）、DOCTYPE/ENTITY 拒否、5MB/2,000件の上限（超過は `crawl.discovery` に真の総数と truncate として計上）を行う。llms.txt はリンク抽出のみ（`llms-full.txt` は絶対に取得しない）。全候補は分類・計上され、黙って落とす経路はない。実測: python の sitemap は7件（範囲内0件）、MDN は gzip 子 sitemap 群（総68,334件、上限で切詰）、Cloudflare/Digital Agency/RFC は大規模 sitemap、Cloudflare の llms.txt は113リンク。
+- **条件付きGET**: ページ別 ETag/Last-Modified と保存済みアウトリンク（URLのみ、範囲内≤50件/ページ）を `_state/conditional.json` に永続化し、`If-None-Match`/`If-Modified-Since` を送信。304 は `not_modified` として計上し抽出を省略、既存レコードを保持（`retained_not_modified_*`）、保存済みリンクでBFSフロンティアを再シードする。検証子を送らないホスト（Cloudflare docs 等）では自然に無効化される（実測で確認）のみで、動作は変わらない。
+- **抽出プロファイル**: セレクタは単純形（`tag`/`.class`/`#id`/`tag.class`/`tag#id`）のみとし、CSSエンジン依存を持ち込まない。`content_selectors` はマッチしたページでのみ本文を制限し、無ければ全体にフォールバック。`table_mode`、`snippet_strategy_order`、ソース別 `snippet_max_chars` を実装。ついでに発見した実障害の修正: MDN の現行レイアウト `layout__2-sidebars-inline` を旧来の部分一致クラス判定（"sidebar"）がスキップし本文全体を落としていたため、トークン境界マッチに修正（回帰テスト追加）。
+- **検索の多様化**: 結果リストは1ページ1節に潰す（P1）。節単位索引では1ページが top-k を洪水する問題（MDN Cascade layers 等の実測）への対策で、recall@5 はスナップショット増大後も 30/37 ≈ 0.81 を維持。
+- **配布**: 主配布を GitHub Pages（`/.github/workflows/pages.yml`、push main / 手動実行）にし、raw GitHub をミラーとした。`distribution.base_url`/`mirrors[]` は catalog と全 manifest に同値を記録し、`VERTICAL_INDEX_BASE_URL` の解決順序（ビルダー側・リーダー側）を SCHEMA.md に明記。MCP リーダーの契約（catalog→manifest→shard の取得と sha 検証、FTS5 trigram、read は live 取得）は文書化のみで、リポジトリはまだ作らない。crawl ワークフローも含め全アクションをフルSHAピン留め・`ubuntu-24.04`・最小権限（jobスコープ）に統一。GITHUB_TOKEN の push は他ワークフローを起動しないため、crawl 側から pages を明示dispatchする。
+- **保持の帰結**: 実行あたりのページ上限は据え置きだが、保持（retention）連合により公開スナップショットは312ページ/4,241節から658ページ/9,137節へ拡大した（追跡サイズ約3.6MB）。P2項目（埋め込み・R2・zstd・PDF等）は対象外のままである。

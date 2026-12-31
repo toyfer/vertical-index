@@ -180,6 +180,51 @@ def trunc(text, limit):
     return text[:limit].rstrip()
 
 
+def parse_simple_selector(sel):
+    """Parse a deliberately tiny selector subset (no combinators):
+    ``tag``, ``.class``, ``#id``, ``tag.class``, ``tag#id``,
+    ``tag.class1.class2``. Returns (tag|None, classes tuple, id|None)
+    with tag/id/classes lower-cased. Raises ValueError otherwise."""
+    s = (sel or "").strip()
+    if not s or any(c in s for c in " \t\r\n>+~[]():,\"'"):
+        raise ValueError("unsupported selector %r (simple selectors only)" % sel)
+    tag = None
+    classes = []
+    ident = None
+    i = 0
+    m = re.match(r"[A-Za-z][\w\-]*", s)
+    if m:
+        tag = m.group(0).lower()
+        i = m.end()
+    while i < len(s):
+        m = re.match(r"([.#])([\w\-]+)", s[i:])
+        if not m:
+            raise ValueError("unsupported selector %r" % sel)
+        if m.group(1) == ".":
+            classes.append(m.group(2).lower())
+        elif ident is None:
+            ident = m.group(2).lower()
+        else:
+            raise ValueError("unsupported selector %r (multiple ids)" % sel)
+        i += m.end()
+    if tag is None and not classes and ident is None:
+        raise ValueError("unsupported selector %r" % sel)
+    return (tag, tuple(classes), ident)
+
+
+def selector_matches(parsed, tag, attrs):
+    stag, classes, ident = parsed
+    if stag is not None and (tag or "").lower() != stag:
+        return False
+    if ident is not None and (attrs.get("id") or "").lower() != ident:
+        return False
+    if classes:
+        have = set((attrs.get("class") or "").lower().split())
+        if not set(classes) <= have:
+            return False
+    return True
+
+
 def make_snippet(text, limit=MAX_SNIPPET):
     """Cut to <=limit chars at a sentence/word boundary when possible."""
     text = collapse_ws(text)
@@ -231,9 +276,38 @@ class Section:
         return self.prose()
 
 
-class _Extractor(HTMLParser):
-    def __init__(self):
+class _SelectorProbe(HTMLParser):
+    """First pass: does any content selector match any element?"""
+
+    def __init__(self, selectors):
         super().__init__(convert_charrefs=True)
+        self._selectors = selectors
+        self.found = False
+
+    def handle_starttag(self, tag, attrs):
+        if self.found:
+            return
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        if any(selector_matches(s, tag.lower(), ad) for s in self._selectors):
+            self.found = True
+
+
+class _Extractor(HTMLParser):
+    def __init__(self, extraction_profile=None, restrict_to_content=False):
+        super().__init__(convert_charrefs=True)
+        profile = extraction_profile or {}
+        self._content_selectors = [
+            parse_simple_selector(s) for s in profile.get("content_selectors", [])]
+        self._exclude_selectors = [
+            parse_simple_selector(s) for s in profile.get("exclude_selectors", [])]
+        self._exclude_roles = {str(r).strip().lower()
+                               for r in profile.get("exclude_roles", [])}
+        self._exclude_class_tokens = {
+            str(t).strip().lower() for t in profile.get("exclude_class_tokens", [])}
+        self._table_mode = str(profile.get("table_mode") or "text").lower()
+        self._restrict_content = bool(restrict_to_content)
+        self._elem_stack = []       # (tag, is_content_match)
+        self._content_depth = 0
         self.title_parts = []
         self.in_title = False
         self.meta_description = ""
@@ -288,11 +362,16 @@ class _Extractor(HTMLParser):
         self.sections.append(sec)
         self._cur = sec
 
+    def _in_content(self):
+        return not self._restrict_content or self._content_depth > 0
+
     def _is_skip_elem(self, tag, ad):
         if tag in SKIP_TAGS:
             return True
+        if self._table_mode == "skip" and tag == "table":
+            return True
         role = (ad.get("role") or "").strip().lower()
-        if role in SKIP_ROLES:
+        if role in SKIP_ROLES or role in self._exclude_roles:
             return True
         if "hidden" in ad:
             return True
@@ -300,7 +379,23 @@ class _Extractor(HTMLParser):
             return True
         class_attr = (ad.get("class") or "").lower()
         combined = class_attr + " " + (ad.get("id") or "").lower()
-        if any(m in combined for m in SKIP_CLASS_MARKERS):
+        # Token-boundary marker match (not raw substring): the
+        # marker must be the whole token, its suffix segment
+        # ("sphinxsidebar", "page-layout__footer") or its leading
+        # segment ("sidebar-wrapper"). A substring test wrongly
+        # skipped MDN's current layout container
+        # "layout__2-sidebars-inline", dropping the main content.
+        for _tok in combined.split():
+            for _marker in SKIP_CLASS_MARKERS:
+                if _tok == _marker or _tok.endswith(_marker) or \
+                        _tok.startswith(_marker + "-") or \
+                        _tok.startswith(_marker + "_"):
+                    return True
+        if self._exclude_class_tokens and (
+                set(class_attr.split()) & self._exclude_class_tokens):
+            return True
+        if self._exclude_selectors and any(
+                selector_matches(s, tag, ad) for s in self._exclude_selectors):
             return True
         # Sphinx relbar: <div class="related" role="navigation">.
         # Exact class token only, so e.g. "related-products" content
@@ -330,6 +425,15 @@ class _Extractor(HTMLParser):
             if tag not in VOID_TAGS:
                 self._skip_stack.append(tag)
             return
+        # Content-restriction tracking applies to ordinary (non-skip,
+        # non-void) elements. Title/meta/link handling below is
+        # exempt (head metadata is always collected).
+        if tag not in VOID_TAGS:
+            is_content = bool(self._content_selectors) and any(
+                selector_matches(s, tag, ad) for s in self._content_selectors)
+            self._elem_stack.append((tag, is_content))
+            if is_content:
+                self._content_depth += 1
         if tag == "title":
             self.in_title = True
         elif tag == "meta":
@@ -348,7 +452,8 @@ class _Extractor(HTMLParser):
                     self.canonical_href = ad.get("href") or ""
         elif tag == "a":
             href = ad.get("href") or ""
-            if href and not (self._cur is not None and self._cur.discarded):
+            if href and self._in_content() and not (
+                    self._cur is not None and self._cur.discarded):
                 self.links.append(href)
             # anchor candidate while inside a heading
             if self._heading is not None:
@@ -356,27 +461,30 @@ class _Extractor(HTMLParser):
                 if cand:
                     self._heading[1].append(cand)
         elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-            self._finish_heading()
-            if self._para_parts is not None:
-                self._flush_para()
-            level = int(tag[1])
-            anchors = []
-            if ad.get("id"):
-                anchors.append(ad["id"])
-            self._heading = [level, anchors, []]
+            if self._in_content():
+                self._finish_heading()
+                if self._para_parts is not None:
+                    self._flush_para()
+                level = int(tag[1])
+                anchors = []
+                if ad.get("id"):
+                    anchors.append(ad["id"])
+                self._heading = [level, anchors, []]
         elif tag == "pre":
-            self._pre_depth += 1
+            if self._in_content():
+                self._pre_depth += 1
         elif tag == "br":
             if self._heading is not None:
                 self._heading[2].append(" ")
             elif self._para_parts is not None:
                 self._para_parts.append(" ")
-            elif not self._pre_depth:
+            elif not self._pre_depth and self._in_content():
                 self._ensure_lead().chunks.append(" ")
         elif tag in _PARA_TAGS:
-            self._para_parts = []
+            if self._in_content():
+                self._para_parts = []
         elif tag in _BLOCK_TAGS:
-            if not self._pre_depth and self._heading is None:
+            if not self._pre_depth and self._heading is None and self._in_content():
                 self._ensure_lead().chunks.append(" ")
 
     def handle_endtag(self, tag):
@@ -388,6 +496,16 @@ class _Extractor(HTMLParser):
                     if top == tag:
                         break
             return
+        # Pop the element stack up to and including this tag,
+        # unwinding any content-match depth it carried.
+        if tag not in VOID_TAGS and self._elem_stack:
+            for idx in range(len(self._elem_stack) - 1, -1, -1):
+                if self._elem_stack[idx][0] == tag:
+                    for _t, _c in self._elem_stack[idx:]:
+                        if _c and self._content_depth > 0:
+                            self._content_depth -= 1
+                    del self._elem_stack[idx:]
+                    break
         if tag == "title":
             self.in_title = False
         elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
@@ -398,7 +516,7 @@ class _Extractor(HTMLParser):
         elif tag in _PARA_TAGS:
             self._flush_para()
         elif tag in _BLOCK_TAGS:
-            if not self._pre_depth and self._heading is None:
+            if not self._pre_depth and self._heading is None and self._in_content():
                 self._ensure_lead().chunks.append(" ")
 
     def handle_data(self, data):
@@ -409,6 +527,8 @@ class _Extractor(HTMLParser):
             return
         if self._heading is not None:
             self._heading[2].append(data)
+            return
+        if not self._in_content():
             return
         if self._pre_depth:
             self._ensure_lead().code_chunks.append(data)
@@ -478,12 +598,28 @@ def expand_robots_directives(directives):
     return out
 
 
-def extract(html_text, page_url):
+def extract(html_text, page_url, extraction_profile=None):
     """Parse HTML -> dict(title, meta_description, meta_robots(list),
     canonical_href, lang, links, sections[list[Section]], noheadings_fallback).
     Sections have lead/heading rules applied (lead dropped if empty prose and
-    other sections exist; no-heading page -> single lead section)."""
-    parser = _Extractor()
+    other sections exist; no-heading page -> single lead section).
+    `extraction_profile` (P1, optional) may set content_selectors
+    (simple selectors; restriction applies only when at least one
+    matches, else the whole document is used), exclude_selectors,
+    exclude_roles, exclude_class_tokens and table_mode
+    ("text"|"skip"). Defaults preserve the P0 behaviour exactly."""
+    profile = extraction_profile or {}
+    restrict = False
+    selectors = profile.get("content_selectors") or []
+    if selectors:
+        probe = _SelectorProbe([parse_simple_selector(s) for s in selectors])
+        try:
+            probe.feed(html_text or "")
+            probe.close()
+        except Exception:
+            pass
+        restrict = probe.found
+    parser = _Extractor(profile, restrict_to_content=restrict)
     try:
         parser.feed(html_text or "")
         parser.close()
@@ -540,13 +676,25 @@ def extract(html_text, page_url):
     }
 
 
-def section_snippet(sec, is_first, meta_description):
-    """Return (snippet, strategy)."""
-    if is_first and meta_description:
-        return make_snippet(meta_description), "meta_description"
-    fp = sec.first_paragraph()
-    if fp:
-        return make_snippet(fp), "first_paragraph"
-    if sec.prose():
-        return make_snippet(sec.prose()), "lead"
-    return "", "lead"
+SNIPPET_STRATEGIES = ("meta_description", "first_paragraph", "lead")
+
+
+def section_snippet(sec, is_first, meta_description, strategy_order=None,
+                    max_chars=MAX_SNIPPET):
+    """Return (snippet, strategy). `strategy_order` (P1 profile) is
+    tried in order; meta_description only applies to the first
+    emitted section. The default order reproduces P0 behaviour."""
+    order = list(strategy_order or SNIPPET_STRATEGIES)
+    limit = max(0, min(int(max_chars or MAX_SNIPPET), MAX_SNIPPET))
+    for name in order:
+        if name == "meta_description":
+            if is_first and meta_description:
+                return make_snippet(meta_description, limit), "meta_description"
+        elif name == "first_paragraph":
+            fp = sec.first_paragraph()
+            if fp:
+                return make_snippet(fp, limit), "first_paragraph"
+        elif name == "lead":
+            if sec.prose():
+                return make_snippet(sec.prose(), limit), "lead"
+    return "", (order[0] if order else "lead")

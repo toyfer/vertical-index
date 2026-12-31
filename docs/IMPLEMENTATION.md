@@ -159,3 +159,107 @@ following pragmatic simplifications, all covered by tests:
   pending-gone strikes, saved under the same rule) when the index
   commit did not run. Fingerprints still only move on per-host
   success.
+
+## P1 (schema v2, profiles, discovery, conditional GET, Pages)
+
+Runtime remains **Python standard library only** — no new
+dependencies (no lxml/protego/jsonschema; schema checks in tests
+are a hand-rolled stdlib subset, as in P0). New module
+`scripts/discovery.py` (sitemap/llms parsing). Deviations and
+decisions vs DESIGN/SCHEMA:
+
+- **Profiles (schema v2)**: `config/allowlist.json` gained a
+  `defaults` layer and per-source `profile` overrides; the
+  normalised effective profile (defaults ← legacy budget fields ←
+  profile) is hashed (`profile_id`, 32 hex) into every manifest
+  (full profile included) and every record. Guardrails in
+  `effective_profile()`/`validate()`: unknown keys rejected;
+  robots/noindex/noarchive/nosnippet/allowlist/license/removals/
+  PII are not profile keys at all; numeric caps only tighten
+  (vs defaults and vs legacy caps; snippet ≤240 hard; delay only
+  grows, rps only shrinks); include prefixes may only narrow;
+  metadata echoes must match the source. Legacy fields exceeding
+  global caps are clamped in derivation and flagged by `validate`
+  (a legacy `delay_seconds: 0` means "unset" → global 1 s).
+  Migration v1→v2 is stamp-only (`migrate_records` in
+  `build`/`crawl`): ids/URLs/hashes/counts unchanged.
+- **Discovery**: order seeds → sitemap (lastmod-desc) → llms.txt
+  links → BFS (depth ≤ profile `max_depth`). Sitemap: robots
+  entries + configured URLs, one-level index following
+  (≤10 children), gzipped children supported (bounded
+  decompression), DOCTYPE/ENTITY refused, transport byte-bound,
+  2,000 stored entries/run (true totals + truncation counted in
+  `crawl.discovery`). Auto mode probes `https://<host>/sitemap.xml`
+  when neither robots nor config lists one. llms.txt: links only,
+  `llms-full.txt` never fetched (skipped links counted),
+  ≤500 KiB/≤500 links. Every candidate is classified
+  (allowlist-out/disallowed/profile-excluded counted once);
+  discovery failures degrade to seeds+BFS visibly in the
+  manifest, never silently. Live outcomes: python sitemap lists
+  7 pages (0 in-scope — BFS still does the work), MDN's gzipped
+  index children parse (68k entries seen, capped), Cloudflare/
+  Digital Agency/RFC sitemaps are large urlsets/indexes truncated
+  at the cap with newest-first candidates fetched; Cloudflare
+  llms.txt yielded 113 links.
+- **Conditional GET**: per-page `etag`/`last_modified` (+ stored
+  in-scope outlinks ≤50/page, URLs only) persisted in
+  `_state/conditional.json`, aliased by fetched/final/canonical
+  keys, written only on gate-pass snapshots and pruned to kept
+  pages. 304 ⇒ `not_modified` accounting, no extraction, prior
+  records retained (`retained_not_modified_*`), pending-gone
+  strike cleared, stored outlinks re-seed BFS (a 304 has no links
+  of its own — without this, conditional pages would starve their
+  subtree). Fetchers gained an optional `headers` kwarg threaded
+  through `RealFetcher`/`RateLimitedFetcher` via signature
+  inspection, so plain test fakes keep working. Hosts that send
+  no validators (Cloudflare docs: no ETag/Last-Modified on
+  pages) simply never store entries — conditional GET is a no-op
+  there, verified live.
+- **Extraction profiles**: simple selectors only (`tag`, `.class`,
+  `#id`, `tag.class`, `tag#id` — implemented in `extract.py`, no
+  CSS engine dependency); `content_selectors` restrict extraction
+  only when a selector actually matches the page (else whole-
+  document fallback, P0 behaviour). Plus `exclude_selectors`/
+  `exclude_roles`/`exclude_class_tokens`, `table_mode`
+  (`text`|`skip`), `snippet_strategy_order`, per-source
+  `snippet_max_chars`. Live finding fixed en route: MDN's current
+  layout container `layout__2-sidebars-inline` was being skipped
+  by the P0 substring class-marker test ("sidebar" ⊂
+  "sidebars-inline"), dropping the entire main content (a crawl
+  fetched only the 4 seeds). Marker matching is now
+  token-boundary (exact / suffix-segment / leading-segment),
+  regression-tested; Sphinx `sphinxsidebar` behaviour unchanged.
+- **Search diversification (P1)**: result lists collapse to one
+  section per page (FTS over-fetches ×10 for backfill). Without
+  it, section-level flooding measurably hurt recall as the
+  sitemap-grown snapshot added long pages (MDN Cascade layers;
+  RFC `/info/rfc*` title-token near-ties). With it, recall@5
+  holds at 30/37 ≈ 0.81 on the grown 9,137-record snapshot
+  (same score as P0's 4,241-record snapshot) — composition of
+  misses changed (weak-references and WebSocket-RFC now hit;
+  CSS-cascade and JSON-RFC miss on near-tied BM25 scores).
+- **Distribution/Pages**: `distribution.base_url` is now GitHub
+  Pages, `mirrors[]` = [Pages, raw]. Builder resolution:
+  `VERTICAL_INDEX_BASE_URL` env → allowlist → built-in (reader
+  order documented in SCHEMA.md; the MCP reader itself is still
+  a separate, not-yet-created repository). `.github/workflows/
+  pages.yml` (push main + workflow_dispatch) publishes
+  `catalog.json` + `sources/**` + `schema/**` via
+  configure-pages (enablement on) / upload-pages-artifact /
+  deploy-pages, all pinned to full SHAs (verified by
+  `git ls-remote` against the upstream tags). `crawl.yml` is
+  likewise SHA-pinned on `ubuntu-24.04` with job-scoped
+  `contents: write` (+ `actions: write` to dispatch pages.yml
+  after its own GITHUB_TOKEN pushes, which cannot trigger push
+  workflows). One pre-existing YAML fix: a step name containing
+  `: ` is now quoted so strict parsers accept the file.
+- **Live-crawl consequence (retention union)**: per-run page caps
+  are unchanged, but sitemap-newest candidates plus retained
+  prior pages grew the published snapshot (312 → 658 pages,
+  4,241 → 9,137 sections; tracked repo ~3.6 MB incl. ~0.9 MB
+  conditional state). This is the P0 retention model working as
+  designed across a discovery-order change; flags for operators:
+  MDN `/info/`-style obscure pages can enter via sitemap
+  freshness ordering, and BFS-only sources (python) keep
+  expanding coverage run over run until the attempts cap binds.
+  No P2 items (embedding/R2/zstd/PDF) were touched.

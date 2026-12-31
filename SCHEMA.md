@@ -1,16 +1,34 @@
-# Schema (vertical-index PoC)
+# Schema (vertical-index, schema v2 since P1)
 
-Constants: `schema_version = 1` (catalog, manifest, record), `index_schema = 1`,
-`snippet_max_chars = 240`. Machine-readable definitions:
+Constants: `schema_version = 2` (catalog, manifest, record), `index_schema = 2`,
+`snippet_max_chars = 240` (hard cap; a profile may lower it per
+source but never raise it). Machine-readable definitions:
 `schema/index-record.schema.json`, `schema/catalog.schema.json`,
 `schema/manifest.schema.json` (manifest versions require
-`retention`). The `validate` command enforces the same rules
-in code (including ones JSON Schema cannot express, e.g. `manifest_sha256`,
-accounting sums, id recomputation, catalog↔manifest counts/sha,
-`source.json` mirror equality, per-record path-prefix checks, and
-complete `retention{}` presence); the test suite additionally runs
-a stdlib hand JSON-Schema check over the live catalog/manifests/
-records and negative controls.
+`retention` and `profile_id`). The `validate` command enforces the
+same rules in code (including ones JSON Schema cannot express, e.g.
+`manifest_sha256`, accounting sums, id recomputation,
+catalog↔manifest counts/sha, `source.json` mirror equality,
+per-record path-prefix checks, complete `retention{}` presence,
+`profile_id` recomputation from the allowlist effective profile,
+and catalog/manifest `distribution` equality); the test suite
+additionally runs a stdlib hand JSON-Schema check over the live
+catalog/manifests/records and negative controls.
+
+**Compatibility (v1 → v2).** v2 is a breaking change for record
+consumers: records gain `profile_id`, and catalog/manifest/
+record `schema_version`/`index_schema` move 1 → 2. Migration is a
+pure function of the stored records plus the allowlist effective
+profile (`build` and `crawl` stamp `profile_id`, set
+`schema_version = 2`, and truncate snippets to the source's
+profile cap): record `id`s, URLs, hashes and counts are unchanged
+by migration itself. Readers must reject (or explicitly handle)
+`schema_version != 2` rather than guessing. `_state/hosts.json`,
+`_state/pending-gone.json` and `removals.json` keep their own
+`schema_version = 1` (operational state, not published schema);
+`_state/conditional.json` is version 1. The allowlist file itself
+is `schema_version = 2` (a v1 allowlist with only the legacy fields
+still loads: missing defaults/profiles fall back to built-ins).
 
 ## Record (`docs.jsonl.gz`, one JSON object per line, `id` ascending)
 
@@ -35,8 +53,9 @@ Key order is fixed (see `RECORD_FIELDS` in `scripts/crawler.py`):
 | `page_hash` | sha256 of normalized whole-page prose (headings + prose) |
 | `lastmod` | Last-Modified header as ISO-8601 UTC, or `null` |
 | `snippet_chars` | `len(snippet)` |
-| `snippet_strategy` | `meta_description` / `first_paragraph` / `lead` |
-| `schema_version` | `1` |
+| `snippet_strategy` | `meta_description` / `first_paragraph` / `lead` (per the source profile's strategy order) |
+| `profile_id` | first 32 hex of sha256 of the canonical JSON of the source's *effective profile* (see Profiles below); identical for every record of a source under one config |
+| `schema_version` | `2` |
 
 Forbidden fields: `text`, `body`, `content`, `html`, `raw`, `markdown`,
 `full_text`, `paragraphs` (and any field outside the table). Record JSON
@@ -70,26 +89,127 @@ dropped for page identity (kept only as a section anchor in `url`), tracking
 query params (`utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `_ga`, `ref`,
 `msclkid`, `igshid`) removed and the rest sorted. Idempotent; golden-tested.
 
+## Profiles (`config/allowlist.json`, schema v2)
+
+The allowlist carries **global defaults** (`defaults`, profile-shaped)
+plus per-source `profile` overrides. The *effective profile* of a
+source is defaults ← legacy source budget fields (`max_pages`,
+`max_response_bytes`, `rate_limit{...}`) ← `profile`, normalised to:
+
+- `discovery`: `seeds` (subset of the source seeds), `sitemap`
+  (`auto` = robots entries + configured URLs (+ `/sitemap.xml`
+  probe when neither exists) | `urls` = configured only | `off`),
+  `sitemap_urls`, `llms_txt` (`off`|`links`), `llms_txt_urls`,
+  `follow_links`, `max_depth`, `sitemap_max_bytes`,
+  `sitemap_max_urls`, `sitemap_max_children`, `llms_max_bytes`,
+  `llms_max_links`.
+- `scope`: `hosts` + `path_prefixes` (from the source entry, not
+  overridable), `include_path_prefixes` (may only narrow the
+  source prefixes), `exclude_path_patterns` (fnmatch on
+  path[/query]; counted as `profile_excluded`), `strip_www`,
+  `trailing_slash` (source settings, echoed).
+- `budget`: `max_pages`, `max_attempts` (effective value is also
+  bounded by 4×`max_pages`), `max_response_bytes`,
+  `timeout_seconds`, `max_redirects`, `delay_seconds`,
+  `requests_per_second` (effective rps ≤ 1/delay).
+- `extraction`: `content_selectors` / `exclude_selectors` (simple
+  selectors only: `tag`, `.class`, `#id`, `tag.class`, `tag#id`),
+  `exclude_roles`, `exclude_class_tokens`, `table_mode`
+  (`text`|`skip` tables), `snippet_strategy_order`,
+  `snippet_max_chars` (≤240 hard cap).
+- `metadata`: `license`/`attribution`/`version`/`languages`
+  (echoes of the source entry; a profile may repeat them only
+  identically, and languages only as a subset).
+
+Guardrails (enforced by `effective_profile()` and `validate`;
+unknown keys are rejected at every level): profiles **cannot**
+override robots/`noindex`/`noarchive`/`nosnippet` handling,
+allowlist hosts or prefix widening, license, removals, or PII —
+those keys do not exist in the profile schema. Numeric caps may
+only tighten vs the global defaults *and* vs the source's legacy
+caps (smaller pages/attempts/bytes/timeout/redirects/snippet,
+larger delay, smaller rps, smaller discovery caps/depth);
+sitemap/llms URLs must be on an allowlisted host, and an
+`llms-full.txt` URL is refused. Legacy budget fields that exceed
+the global caps are clamped in the effective profile and flagged
+by `validate`. `profile_id` = first 32 hex of
+`sha256(canonical_json(effective_profile))` (sorted keys, compact
+separators); it is stored in the manifest (`profile_id` +
+full `profile`) and in every record, and `validate` recomputes it
+from the current allowlist.
+
+## Discovery + conditional GET (P1 crawl)
+
+Candidate order per run: **seeds** (depth 0) → **sitemap**
+candidates (depth 0, lastmod descending, unknown lastmod last,
+URL tie-break) → **llms.txt** links (depth 0) → **link BFS**
+(depth+1 per hop, ≤ `max_depth`, unless `follow_links` is off or
+the page says `nofollow`). Every candidate is classified before
+queueing (`allowlist_out` / `disallowed_path` / `profile_excluded`
+are counted immediately, per-item audit lists stay bounded by the
+existing 100-per-reason manifest cap) and every queued candidate
+is accounted exactly once in the run (fetched / not_modified /
+skipped / failed).
+
+Sitemap handling (`scripts/discovery.py`, stdlib XML only):
+robots.txt `Sitemap:` entries and/or profile `sitemap_urls`;
+index files are followed one level (≤ `sitemap_max_children`
+children — bounded by the same byte/entry caps); gzipped sitemaps
+are decompressed with a hard output bound; DOCTYPE/ENTITY
+declarations are rejected outright (no external entities ever);
+transport reads are byte-bounded (`sitemap_max_bytes`); each hop
+is allowlist-host + robots checked before fetching; entry counts
+beyond `sitemap_max_urls` are counted in `discovery` as truncated
+with the true total. llms.txt handling fetches only `llms.txt`
+documents (≤ `llms_max_bytes`), extracts links only
+(markdown/bare/href; relative links resolved), caps at
+`llms_max_links`, and **never fetches `llms-full.txt`** (links to
+it are skipped and counted as `llms_full_skipped` — its content is
+never fetched or stored). All discovery counters (fetches,
+entries, in/out-of-scope, duplicates, truncations, per-reason
+errors) land in the manifest version's `crawl.discovery` — a
+failed/huge/disallowed sitemap degrades to seeds+BFS, visibly.
+
+Conditional GET: for each queued page the crawler looks up
+validators in `_state/conditional.json` (keyed by page key, with
+fetched/final/canonical aliases; entries hold `etag`,
+`last_modified`, `final_url`, `canonical_url`, stored outlinks
+(URLs only, in-scope, ≤50/page) and `updated_at` — **never a body
+or HTML**) and sends `If-None-Match`/`If-Modified-Since`. A `304`
+is accounted as `not_modified` (no extraction; the page's records
+are retained as `retained_not_modified_*` and any pending-gone
+strike is cleared), and the stored outlinks re-seed the BFS
+frontier. An `ETag` change (or absent validators — e.g. hosts
+that send neither, such as Cloudflare's docs) simply refetches
+normally. Validators persist only when the source's snapshot is
+written (gate-pass) — fingerprint semantics — and are pruned at
+build/crawl to pages still in the snapshot.
+
 ## Manifest (`sources/<id>/manifest.json`)
 
-`schema_version`, `source_id`, `updated_at`, `ua`, `robots_policy`
+`schema_version` (2), `source_id`, `profile_id`, `profile` (the full
+effective profile), `distribution` (`base_url` + `mirrors[]`, identical
+to the catalog's), `updated_at`, `ua`, `robots_policy`
 (`RFC9309`), `removals_applied`, and `versions[]` each with `version`,
-`snapshot_commit` (git HEAD at build time, may be `null`), `built_at`,
-`index_schema`, `stats` (`docs`, `sections`, `uncompressed_bytes`,
+`profile_id`, `snapshot_commit` (git HEAD at build time, may be `null`),
+`built_at`, `index_schema` (2), `stats` (`docs`, `sections`, `uncompressed_bytes`,
 `gzip_bytes`, `noheadings_fallback`), `files[]` (`path`, `sha256`, `bytes`,
-`records`), `crawl` (`fetched_from`, `fetched_to`, `requests` incl. robots),
+`records`), `crawl` (`fetched_from`, `fetched_to`, `requests` incl. robots
+and discovery fetches, `profile_id`, and `discovery{}` — sitemap/llms
+fetches, entries, in-scope/truncated/error tallies, seeds, max_depth),
 `diff` (`added`/`changed`/`removed`/`unchanged` by record id/core fields),
-`counts` (`fetched`/`skipped`/`failed` pages), reason tallies `skipped[]` /
-`failed[]` (failed entries may carry `stopped_host: true`), and bounded
-audit lists `skipped_items` / `failed_items` (≤100 per reason +
-`*_items_truncated` flags), and `retention` (P0 accounting, below).
+`counts` (`fetched`/`not_modified`/`skipped`/`failed` pages), reason
+tallies `skipped[]` / `failed[]` (failed entries may carry
+`stopped_host: true`), bounded audit lists `skipped_items` / `failed_items`
+(≤100 per reason + `*_items_truncated` flags), and `retention`
+(P0/P1 accounting, below).
 
-Accounting invariant: `fetched + skipped + failed` equals the number of
-unique candidate URLs considered **in that run** (seeds + discovered
-links, external ones counted once as `allowlist_out`). `max_pages` caps
-*fetched* pages; a hard safety cap of 4× attempts bounds
-non-contributing fetches; everything left in the queue is counted
-`max_pages_exceeded`.
+Accounting invariant: `fetched + not_modified + skipped + failed` equals
+the number of unique candidate URLs considered **in that run** (seeds +
+sitemap/llms candidates + discovered links, external ones counted once
+as `allowlist_out`). `max_pages` caps *fetched* pages; the profile
+`max_attempts` cap (≤4×max_pages) bounds total fetches; everything
+left in the queue is counted `max_pages_exceeded`.
 
 **Retention + shrink gate (P0).** A page that was not successfully
 fetched in a run never loses its published records merely for that
@@ -111,7 +231,8 @@ reset it. The manifest `retention` object — present on **every**
 version (zero/default where no run accounting applies; `build`
 fills and folds in its own removal/cleaning counters) — explains
 the outcome per snapshot: `retained_transient_*`,
-`retained_not_attempted_*`, and `retained_pending_gone_*` (plus
+`retained_not_attempted_*`, `retained_not_modified_*` (conditional-GET
+304 confirmations, P1), and `retained_pending_gone_*` (plus
 `pending_gone_pages`, strikes outstanding after the run) vs
 `removed_policy_*` and `removed_gone_*` (pages and sections), plus
 `partial` and the cleaning counters (`pii_redacted_records`,
@@ -120,10 +241,10 @@ the outcome per snapshot: `retained_transient_*`,
 when known so retention matching does not depend on the fetched
 URL alone. In addition the **shrink gate** fails the source
 (exit 3, no shards/manifest written, host health and pending-gone
-strikes still persisted) on: `fetched=0`, >30% record or page drop
-vs the prior snapshot, fetched below 20% of prior docs
-(per-source minimum; skipped for explicit `--limit-pages` partial
-crawls, which rely on retention), failure-rate >50% (≥5 attempts),
+strikes still persisted) on: `fetched + not_modified = 0`, >30% record
+or page drop vs the prior snapshot, fetched+not_modified below 20% of
+prior docs (per-source minimum; skipped for explicit `--limit-pages`
+partial crawls, which rely on retention), failure-rate >50% (≥5 attempts),
 or >30% of prior sections removed by policy/confirmed-gone
 outcomes (first-strike 404/410 pages are retained, so they do not
 count). `--allow-shrink` is the operator override after review
@@ -132,20 +253,61 @@ count). `--allow-shrink` is the operator override after review
 Skip reasons: `robots_disallowed`, `robots_unavailable`, `noindex`,
 `noarchive`, `nosnippet`, `allowlist_out`, `disallowed_path`, `host_stopped`,
 `host_paused`, `host_cooldown`, `too_large`, `not_html`, `duplicate`,
-`removed_by_removals`, `max_pages_exceeded`, `extract_error`.
+`removed_by_removals`, `max_pages_exceeded`, `extract_error`,
+`profile_excluded`, `max_depth_exceeded`, `discovery_cap_exceeded`
+(reserved for bounded discovery excess; in practice excess sitemap
+entries are represented by the `discovery` truncation counters plus
+`max_pages_exceeded` for queued candidates).
 Fail reasons: `http_401`, `http_403`, `http_404`, `http_410`, `http_429`,
 `http_5xx`, `captcha_challenge`, `timeout`, `network_error`,
 `too_many_redirects`, `extract_error`.
 
 ## Catalog (`catalog.json`)
 
-Single entry point: `schema_version`, `updated_at` (max manifest
-`updated_at`), `snippet_max_chars`, `distribution.base_url`, `sources[]`
+Single entry point: `schema_version` (2), `updated_at` (max manifest
+`updated_at`), `snippet_max_chars`, `distribution`
+(`base_url` + ordered `mirrors[]`), `sources[]`
 sorted by id with `id`, `name`, `hosts`, `languages`, `status`
-(`active`/`paused`), `license`, `manifest` (relative path),
+(`active`/`paused`), `license`, `profile_id`, `manifest` (relative path),
 `manifest_sha256` (sha256 of the manifest file bytes), `updated_at`,
-`counts` (`docs`, `sections`, `skipped`, `failed`), `versions[]`
-(`version`, `sections`, `docs`, `docs_path` = first shard).
+`counts` (`docs`, `sections`, `skipped`, `failed`, `not_modified`),
+`versions[]` (`version`, `sections`, `docs`, `docs_path` = first shard).
+
+## Distribution + MCP reader contract (P1)
+
+Primary distribution is **GitHub Pages**
+(`https://toyfer.github.io/vertical-index/`, published by
+`.github/workflows/pages.yml` from `catalog.json` + `sources/**` +
+`schema/**`); the **raw GitHub** URLs
+(`https://raw.githubusercontent.com/toyfer/vertical-index/main/...`)
+are the fallback mirror. All in-repo paths stay relative;
+`distribution.base_url`/`mirrors[]` (identical in catalog and every
+manifest) is the only place the endpoints are named, so a future
+R2/Worker mirror is a config change, not a schema change.
+
+Builder-side resolution of `distribution` (in `resolve_distribution`):
+`VERTICAL_INDEX_BASE_URL` env override → allowlist
+`distribution.base_url` → built-in Pages primary; `mirrors` is then
+[resolved base_url, configured mirrors…, Pages, raw] deduplicated.
+
+Reader-side resolution (the thin MCP reader, a separate repo — not
+implemented here): (1) if `VERTICAL_INDEX_BASE_URL` is set, bootstrap
+`catalog.json` from `<env>catalog.json` and resolve every relative
+path against the env value; (2) otherwise bootstrap from the
+reader's built-in well-known URLs in order (Pages, then raw), then
+resolve manifest/shard paths against the fetched catalog's
+`distribution.base_url`, falling back through its `mirrors[]` on
+fetch failure. The reader then: fetches `catalog.json` (verifying
+nothing — it is the entry point), fetches each needed manifest and
+**verifies `manifest_sha256`** from the catalog, fetches shards and
+**verifies `files[].sha256`/`bytes`** from the manifest, builds a
+local disposable FTS5-trigram index from the verified records
+(never writes back), and serves `search` per the contract below.
+`read` fetches the original page live at query time (with its own
+robots/rate safety) and never consults a stored body — there is
+none. Cache reality: raw GitHub serves `text/plain` with ~300 s
+caching, Pages ~10 min; sha verification makes stale-cache reads
+safe (a mismatch fails closed to the next mirror/refresh).
 
 ## `_state/hosts.json`
 
@@ -193,7 +355,30 @@ pages removed from the snapshot, and validated when present.
 Pages never previously published are not tracked (nothing to
 retain or delete).
 
-## Local search contract (P0)
+## `_state/conditional.json`
+
+Per-page conditional-GET state (P1): `schema_version` (1),
+`updated_at`, and `sources.<source_id>.<page_key>` entries with
+`etag` and/or `last_modified` (response validators as observed),
+`final_url`, `canonical_url`, `links` (the page's in-scope
+outlinks, absolute display URLs, ≤50 — used to re-seed BFS after a
+304, since a 304 carries no links), and `updated_at`. Fetched,
+final and canonical URL keys alias to the same entry. **No body,
+HTML or full text is ever stored here** (validate rejects unknown
+fields and validator-less entries). Written by `crawl` only for
+sources whose snapshot passed the shrink gate; pruned by
+`build`/`crawl` to pages still in the snapshot. Sites that send no
+validators simply have no entries (conditional GET is then a
+no-op for their pages).
+
+## Local search contract (P0 + P1 diversification)
+
+Results also carry `profile_id` (or `null` for pre-v2 in-memory
+records). Since P1, a result list holds **at most one section per
+page** (URL without fragment, best-ranked section kept; FTS
+over-fetches so distinct pages backfill): one long page can no
+longer flood the top-k with near-duplicate sections. Ordering
+within that rule is unchanged.
 
 `search_records` / `crawler.py search` (and `search_eval.py`):
 

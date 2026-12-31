@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "vertical-index catalog",
   "type": "object",
-  "required": ["schema_version", "updated_at", "snippet_max_chars", "sources"],
+  "required": ["schema_version", "updated_at", "snippet_max_chars", "distribution", "sources"],
   "properties": {
-    "schema_version": {"type": "integer", "const": 1},
+    "schema_version": {"type": "integer", "const": 2},
     "updated_at": {"type": "string"},
     "snippet_max_chars": {"type": "integer", "const": 240},
-    "distribution": {"type": "object", "properties": {"base_url": {"type": "string"}}},
-    "sources": {"type": "array", "items": {"type": "object", "required": ["id", "name", "hosts", "languages", "status", "license", "manifest", "manifest_sha256", "updated_at", "counts", "versions"]}}
+    "distribution": {"type": "object", "required": ["base_url", "mirrors"], "properties": {"base_url": {"type": "string"}, "mirrors": {"type": "array", "items": {"type": "string"}}}},
+    "sources": {"type": "array", "items": {"type": "object", "required": ["id", "name", "hosts", "languages", "status", "license", "profile_id", "manifest", "manifest_sha256", "updated_at", "counts", "versions"]}}
   }
 }

@@ -9,11 +9,14 @@ byte-identically by merge_records, including fetched_at.
 """
 import argparse
 import collections
+import copy
+import fnmatch
 import gzip
 import hashlib
 import inspect
 import io
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -27,9 +30,11 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from extract import (CHROME_HEADINGS, EMAIL_RE, MAX_HEADING_PATH, collapse_ws,
-                     contains_pii, expand_robots_directives, extract,
-                     parse_robots_directives, redact_pii, section_snippet)
+from discovery import is_llms_full_url, parse_llms_links, parse_sitemap
+from extract import (CHROME_HEADINGS, EMAIL_RE, MAX_HEADING_PATH,
+                     SNIPPET_STRATEGIES, collapse_ws, contains_pii,
+                     expand_robots_directives, extract, parse_robots_directives,
+                     parse_simple_selector, redact_pii, section_snippet)
 from extract import trunc as _extract_trunc
 from robots9309 import Robots9309
 from urlnorm import (display_url, host_of, normalize_host, normalize_url,
@@ -37,10 +42,11 @@ from urlnorm import (display_url, host_of, normalize_host, normalize_url,
 
 UA = "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)"
 UA_TOKEN = "vertical-index-crawler"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SNIPPET_MAX = 240
-INDEX_SCHEMA = 1
+INDEX_SCHEMA = 2
 DEFAULT_BASE_URL = "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+PAGES_BASE_URL = "https://toyfer.github.io/vertical-index/"
 MAX_RECORD_BYTES = 4096
 SHARD_UNCOMPRESSED_LIMIT = 20 * 1024 * 1024
 ITEMS_PER_REASON_CAP = 100
@@ -50,14 +56,15 @@ RECORD_FIELDS = ["id", "url", "canonical_url", "title", "heading",
                  "fetched_at", "content_type", "status", "license",
                  "robots_allowed", "noindex", "noarchive", "hash",
                  "page_hash", "lastmod", "snippet_chars", "snippet_strategy",
-                 "schema_version"]
+                 "profile_id", "schema_version"]
 PROHIBITED_FIELDS = {"text", "body", "content", "html", "raw", "markdown",
                      "full_text", "paragraphs"}
 ALLOWED_SKIPPED = {"robots_disallowed", "robots_unavailable", "noindex",
                    "noarchive", "nosnippet", "allowlist_out", "disallowed_path",
                    "host_stopped", "host_paused", "host_cooldown", "too_large",
                    "not_html", "duplicate", "removed_by_removals",
-                   "max_pages_exceeded", "extract_error"}
+                   "max_pages_exceeded", "extract_error", "profile_excluded",
+                   "max_depth_exceeded", "discovery_cap_exceeded"}
 ALLOWED_FAILED = {"http_401", "http_403", "http_429", "http_404", "http_410",
                   "http_5xx", "captcha_challenge", "timeout", "network_error",
                   "too_many_redirects", "extract_error"}
@@ -81,6 +88,7 @@ DEFAULT_RETENTION = {
     "retained_transient_pages": 0, "retained_transient_sections": 0,
     "retained_not_attempted_pages": 0, "retained_not_attempted_sections": 0,
     "retained_pending_gone_pages": 0, "retained_pending_gone_sections": 0,
+    "retained_not_modified_pages": 0, "retained_not_modified_sections": 0,
     "pending_gone_pages": 0,
     "removed_policy_pages": 0, "removed_policy_sections": 0,
     "removed_gone_pages": 0, "removed_gone_sections": 0,
@@ -247,6 +255,650 @@ def matches_removals(url_key, removals):
 
 
 # --------------------------------------------------------------------------
+# P1 profiles: global defaults + per-source overrides (schema v2)
+#
+# An *effective profile* is the normalized merge of (a) built-in /
+# allowlist global defaults, (b) a source's legacy budget fields
+# (max_pages, max_response_bytes, rate_limit{...}), and (c) the
+# source's optional `profile` overrides. `profile_id` is the first
+# 32 hex chars of sha256 over the canonical JSON of the effective
+# profile; it is recorded in every manifest and every record.
+#
+# Guardrails (enforced here / in validate()):
+# - unknown keys anywhere in defaults/profile are rejected;
+# - profiles cannot override robots/noindex/noarchive/nosnippet,
+#   allowlist hosts/path-prefix widening, license (unless identical),
+#   removals or PII behaviour -- those keys simply do not exist in
+#   the profile schema, and metadata.license/version/languages must
+#   match (resp. be a subset of) the source entry;
+# - numeric caps only tighten vs the global defaults (and vs the
+#   source's legacy caps): lower/equal max_pages, attempts, bytes,
+#   timeout, redirects, sitemap/llms caps, snippet chars; delay only
+#   grows, rps only shrinks; snippet chars never exceed the hard
+#   240 cap; sitemap/llms URLs must be on an allowlisted host and
+#   llms-full.txt is refused outright.
+# Legacy budget fields, by contrast, are *clamped* to the global
+# caps when deriving the effective profile (a fixture delay of 0
+# means "unset" -> the global 1s delay); validate() flags a live
+# allowlist.json whose legacy values exceed the global caps.
+# --------------------------------------------------------------------------
+CODE_DEFAULT_PROFILE = {
+    "discovery": {
+        "seeds": [],
+        "sitemap": "auto",
+        "sitemap_urls": [],
+        "llms_txt": "off",
+        "llms_txt_urls": [],
+        "follow_links": True,
+        "max_depth": 4,
+        "sitemap_max_bytes": 5000000,
+        "sitemap_max_urls": 2000,
+        "sitemap_max_children": 10,
+        "llms_max_bytes": 500000,
+        "llms_max_links": 500,
+    },
+    "scope": {
+        "hosts": [],
+        "path_prefixes": [],
+        "include_path_prefixes": [],
+        "exclude_path_patterns": [],
+        "strip_www": True,
+        "trailing_slash": "strip",
+    },
+    "budget": {
+        "max_pages": 70,
+        "max_attempts": 280,
+        "max_response_bytes": 2000000,
+        "timeout_seconds": 18,
+        "max_redirects": 5,
+        "delay_seconds": 1.0,
+        "requests_per_second": 1.0,
+    },
+    "extraction": {
+        "content_selectors": [],
+        "exclude_selectors": [],
+        "exclude_roles": [],
+        "exclude_class_tokens": [],
+        "table_mode": "text",
+        "snippet_strategy_order": list(SNIPPET_STRATEGIES),
+        "snippet_max_chars": SNIPPET_MAX,
+    },
+    "metadata": {
+        "license": None,
+        "attribution": "",
+        "version": "current",
+        "languages": [],
+    },
+}
+_HARD_CAPS = {
+    "max_pages": 500,
+    "max_attempts": 5000,
+    "max_response_bytes": 10000000,
+    "timeout_seconds": 60,
+    "max_redirects": 10,
+    "max_depth": 10,
+    "sitemap_max_bytes": 10000000,
+    "sitemap_max_urls": 10000,
+    "sitemap_max_children": 50,
+    "llms_max_bytes": 2000000,
+    "llms_max_links": 5000,
+}
+_PROFILE_SECTIONS = {
+    "discovery": {"seeds", "sitemap", "sitemap_urls", "llms_txt",
+                  "llms_txt_urls", "follow_links", "max_depth",
+                  "sitemap_max_bytes", "sitemap_max_urls",
+                  "sitemap_max_children", "llms_max_bytes", "llms_max_links"},
+    "scope": {"include_path_prefixes", "exclude_path_patterns",
+              "strip_www", "trailing_slash"},
+    "budget": {"max_pages", "max_attempts", "max_response_bytes",
+               "timeout_seconds", "max_redirects", "delay_seconds",
+               "requests_per_second"},
+    "extraction": {"content_selectors", "exclude_selectors", "exclude_roles",
+                   "exclude_class_tokens", "table_mode",
+                   "snippet_strategy_order", "snippet_max_chars"},
+    "metadata": {"license", "attribution", "version", "languages", "language"},
+}
+FORBIDDEN_PROFILE_KEYS = {"robots", "robots_allowed", "noindex", "noarchive",
+                          "nosnippet", "nofollow", "hosts", "path_prefixes",
+                          "allowlist", "removals", "pii", "license_id"}
+
+
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _norm_num(v):
+    if isinstance(v, float) and float(v).is_integer():
+        return int(v)
+    return v
+
+
+def _check_unknown(mapping, allowed, where):
+    if not isinstance(mapping, dict):
+        raise ValueError("%s: must be an object" % where)
+    extra = sorted(set(mapping) - set(allowed))
+    if extra:
+        raise ValueError("%s: unknown key(s) %s" % (where, ",".join(extra)))
+
+
+def _str_list(value, where, allow_empty=True):
+    if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+        raise ValueError("%s: must be a list of strings" % where)
+    if not allow_empty and not value:
+        raise ValueError("%s: must not be empty" % where)
+    return list(value)
+
+
+def _dedup_preserve(items):
+    out, seen = [], set()
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out
+
+
+def _validate_url_list(value, where, cfg_hosts_norm=None):
+    urls = _str_list(value, where)
+    out = []
+    for u in urls:
+        u = u.strip()
+        parts = urlsplit(u)
+        if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
+            raise ValueError("%s: not an http(s) URL: %r" % (where, u))
+        if cfg_hosts_norm is not None and \
+                normalize_host(parts.hostname, True) not in cfg_hosts_norm:
+            raise ValueError("%s: URL host not in source allowlist: %r"
+                             % (where, u))
+        out.append(u)
+    return _dedup_preserve(out)
+
+
+def _budget_cap_check(name, value, cap, where, hard=None):
+    if not _is_int(value):
+        raise ValueError("%s.%s: must be an integer" % (where, name))
+    if value < 1:
+        raise ValueError("%s.%s: must be >= 1" % (where, name))
+    if cap is not None and value > cap:
+        raise ValueError("%s.%s=%r exceeds global cap %r (profiles may "
+                         "only tighten)" % (where, name, value, cap))
+    if hard is not None and value > hard:
+        raise ValueError("%s.%s=%r exceeds hard cap %r" % (where, name, value, hard))
+    return int(value)
+
+
+def _validate_profile_partial(raw, cfg, caps, where):
+    """Validate one defaults/profile layer and return its normalized
+    partial dict. `caps` maps budget/discovery numeric fields to the
+    maximum allowed value (global defaults for a profile layer; hard
+    caps for the defaults layer). Raises ValueError on any violation."""
+    if raw is None:
+        return {}
+    _check_unknown(raw, set(_PROFILE_SECTIONS), where)
+    for key in raw:
+        if key in FORBIDDEN_PROFILE_KEYS:
+            raise ValueError("%s: %r may not be overridden by a profile"
+                             % (where, key))
+    cfg_hosts_norm = None
+    cfg_prefixes = []
+    if cfg:
+        cfg_hosts_norm = {normalize_host(h, True) for h in cfg.get("hosts", [])}
+        cfg_prefixes = cfg.get("path_prefixes") or ["/"]
+    out = {}
+    # -- discovery -----------------------------------------------------
+    if "discovery" in raw:
+        d = raw["discovery"]
+        _check_unknown(d, _PROFILE_SECTIONS["discovery"], "%s.discovery" % where)
+        dd = {}
+        if "seeds" in d:
+            seeds = _validate_url_list(d["seeds"], "%s.discovery.seeds" % where,
+                                       cfg_hosts_norm)
+            if cfg:
+                allowed = {page_key(s) for s in cfg.get("seeds", [])}
+                for s in seeds:
+                    if page_key(s) not in allowed:
+                        raise ValueError(
+                            "%s.discovery.seeds: %r is not one of the source "
+                            "seeds (profiles may only narrow seeds)" % (where, s))
+            dd["seeds"] = seeds
+        if "sitemap" in d:
+            if d["sitemap"] not in ("auto", "off", "urls"):
+                raise ValueError("%s.discovery.sitemap: must be auto|off|urls" % where)
+            dd["sitemap"] = d["sitemap"]
+        if "sitemap_urls" in d:
+            dd["sitemap_urls"] = _validate_url_list(
+                d["sitemap_urls"], "%s.discovery.sitemap_urls" % where, cfg_hosts_norm)
+        if "llms_txt" in d:
+            if d["llms_txt"] not in ("off", "links"):
+                raise ValueError("%s.discovery.llms_txt: must be off|links" % where)
+            dd["llms_txt"] = d["llms_txt"]
+        if "llms_txt_urls" in d:
+            urls = _validate_url_list(d["llms_txt_urls"],
+                                      "%s.discovery.llms_txt_urls" % where,
+                                      cfg_hosts_norm)
+            for u in urls:
+                if is_llms_full_url(u):
+                    raise ValueError("%s.discovery.llms_txt_urls: llms-full.txt "
+                                     "may never be configured/fetched" % where)
+            dd["llms_txt_urls"] = urls
+        if "follow_links" in d:
+            if not isinstance(d["follow_links"], bool):
+                raise ValueError("%s.discovery.follow_links: must be a boolean" % where)
+            dd["follow_links"] = d["follow_links"]
+        for name in ("max_depth", "sitemap_max_bytes", "sitemap_max_urls",
+                     "sitemap_max_children", "llms_max_bytes", "llms_max_links"):
+            if name in d:
+                dd[name] = _budget_cap_check(
+                    name, d[name], caps.get(name), "%s.discovery" % where,
+                    hard=_HARD_CAPS.get(name))
+        out["discovery"] = dd
+    # -- scope ---------------------------------------------------------
+    if "scope" in raw:
+        s = raw["scope"]
+        _check_unknown(s, _PROFILE_SECTIONS["scope"], "%s.scope" % where)
+        ss = {}
+        if "include_path_prefixes" in s:
+            incs = _str_list(s["include_path_prefixes"],
+                             "%s.scope.include_path_prefixes" % where)
+            for inc in incs:
+                if not inc.startswith("/") or len(inc) > 200:
+                    raise ValueError("%s.scope.include_path_prefixes: bad "
+                                     "prefix %r" % (where, inc))
+                if cfg:
+                    ok = any(inc == pre.rstrip("/") or inc.startswith(pre)
+                             or pre == "/" for pre in cfg_prefixes)
+                    # "/" as an include under a narrower allowlist (pre != "/")
+                    # would widen scope and must be rejected.
+                    if "/" in cfg_prefixes:
+                        ok = True
+                    elif inc == "/":
+                        ok = False
+                    if not ok:
+                        raise ValueError(
+                            "%s.scope.include_path_prefixes: %r widens beyond "
+                            "the source path_prefixes (profiles may only "
+                            "narrow scope)" % (where, inc))
+            ss["include_path_prefixes"] = _dedup_preserve(incs)
+        if "exclude_path_patterns" in s:
+            pats = _str_list(s["exclude_path_patterns"],
+                             "%s.scope.exclude_path_patterns" % where)
+            for p in pats:
+                if not p or len(p) > 300 or any(c in p for c in " \t\r\n"):
+                    raise ValueError("%s.scope.exclude_path_patterns: bad "
+                                     "pattern %r" % (where, p))
+            ss["exclude_path_patterns"] = sorted(set(pats))
+        if "strip_www" in s:
+            if not isinstance(s["strip_www"], bool):
+                raise ValueError("%s.scope.strip_www: must be a boolean" % where)
+            if cfg and cfg.get("strip_www", True) != s["strip_www"]:
+                raise ValueError("%s.scope.strip_www may not override the "
+                                 "source URL-normalization setting" % where)
+            ss["strip_www"] = s["strip_www"]
+        if "trailing_slash" in s:
+            if s["trailing_slash"] not in ("strip", "keep"):
+                raise ValueError("%s.scope.trailing_slash: must be strip|keep" % where)
+            if cfg and cfg.get("trailing_slash", "strip") != s["trailing_slash"]:
+                raise ValueError("%s.scope.trailing_slash may not override "
+                                 "the source setting" % where)
+            ss["trailing_slash"] = s["trailing_slash"]
+        out["scope"] = ss
+    # -- budget --------------------------------------------------------
+    if "budget" in raw:
+        b = raw["budget"]
+        _check_unknown(b, _PROFILE_SECTIONS["budget"], "%s.budget" % where)
+        bb = {}
+        for name in ("max_pages", "max_attempts", "max_response_bytes",
+                     "max_redirects"):
+            if name in b:
+                bb[name] = _budget_cap_check(
+                    name, b[name], caps.get(name), "%s.budget" % where,
+                    hard=_HARD_CAPS.get(name))
+        if "timeout_seconds" in b:
+            tv = b["timeout_seconds"]
+            if not _is_num(tv) or tv <= 0:
+                raise ValueError("%s.budget.timeout_seconds: must be > 0" % where)
+            if caps.get("timeout_seconds") is not None and tv > caps["timeout_seconds"]:
+                raise ValueError("%s.budget.timeout_seconds=%r exceeds global "
+                                 "cap %r" % (where, tv, caps["timeout_seconds"]))
+            if _HARD_CAPS["timeout_seconds"] < tv:
+                raise ValueError("%s.budget.timeout_seconds exceeds hard cap" % where)
+            bb["timeout_seconds"] = _norm_num(tv)
+        if "delay_seconds" in b:
+            dv = b["delay_seconds"]
+            if not _is_num(dv) or dv < 0:
+                raise ValueError("%s.budget.delay_seconds: must be >= 0" % where)
+            min_delay = caps.get("delay_seconds") or 0
+            if dv < min_delay:
+                raise ValueError("%s.budget.delay_seconds=%r is faster than "
+                                 "the global minimum %r (profiles may only "
+                                 "tighten)" % (where, dv, min_delay))
+            bb["delay_seconds"] = float(dv)
+        if "requests_per_second" in b:
+            rv = b["requests_per_second"]
+            if not _is_num(rv) or rv <= 0:
+                raise ValueError("%s.budget.requests_per_second: must be > 0" % where)
+            if caps.get("requests_per_second") is not None and \
+                    rv > caps["requests_per_second"]:
+                raise ValueError("%s.budget.requests_per_second=%r exceeds "
+                                 "global cap %r" % (where, rv,
+                                                    caps["requests_per_second"]))
+            bb["requests_per_second"] = float(rv)
+        out["budget"] = bb
+    # -- extraction ----------------------------------------------------
+    if "extraction" in raw:
+        e = raw["extraction"]
+        _check_unknown(e, _PROFILE_SECTIONS["extraction"], "%s.extraction" % where)
+        ee = {}
+        for name in ("content_selectors", "exclude_selectors"):
+            if name in e:
+                sels = _str_list(e[name], "%s.extraction.%s" % (where, name))
+                for sel in sels:
+                    parse_simple_selector(sel)  # ValueError on unsupported
+                ee[name] = _dedup_preserve([s.strip() for s in sels])
+        if "exclude_roles" in e:
+            roles = _str_list(e["exclude_roles"], "%s.extraction.exclude_roles" % where)
+            ee["exclude_roles"] = sorted({r.strip().lower() for r in roles if r.strip()})
+        if "exclude_class_tokens" in e:
+            toks = _str_list(e["exclude_class_tokens"],
+                             "%s.extraction.exclude_class_tokens" % where)
+            ee["exclude_class_tokens"] = sorted(
+                {t.strip().lower() for t in toks if t.strip()})
+        if "table_mode" in e:
+            if e["table_mode"] not in ("text", "skip"):
+                raise ValueError("%s.extraction.table_mode: must be text|skip" % where)
+            ee["table_mode"] = e["table_mode"]
+        if "snippet_strategy_order" in e:
+            order = _str_list(e["snippet_strategy_order"],
+                              "%s.extraction.snippet_strategy_order" % where,
+                              allow_empty=False)
+            if len(set(order)) != len(order) or \
+                    any(o not in SNIPPET_STRATEGIES for o in order):
+                raise ValueError("%s.extraction.snippet_strategy_order: must "
+                                 "be a duplicate-free subset of %s"
+                                 % (where, list(SNIPPET_STRATEGIES)))
+            ee["snippet_strategy_order"] = list(order)
+        if "snippet_max_chars" in e:
+            mv = e["snippet_max_chars"]
+            if not _is_int(mv) or mv < 1:
+                raise ValueError("%s.extraction.snippet_max_chars: must be "
+                                 "a positive integer" % where)
+            if mv > SNIPPET_MAX:
+                raise ValueError("%s.extraction.snippet_max_chars=%d exceeds "
+                                 "the hard %d cap" % (where, mv, SNIPPET_MAX))
+            cap = (caps.get("extraction") or {}).get("snippet_max_chars") \
+                if isinstance(caps.get("extraction"), dict) else None
+            if where != "defaults" and cap is not None and mv > cap:
+                raise ValueError("%s.extraction.snippet_max_chars=%d exceeds "
+                                 "global cap %d" % (where, mv, cap))
+            ee["snippet_max_chars"] = int(mv)
+        out["extraction"] = ee
+    # -- metadata ------------------------------------------------------
+    if "metadata" in raw:
+        md = raw["metadata"]
+        _check_unknown(md, _PROFILE_SECTIONS["metadata"], "%s.metadata" % where)
+        mm = {}
+        if cfg is None and any(k in md for k in ("license", "attribution", "version")):
+            raise ValueError("%s.metadata: license/attribution/version are "
+                             "per-source and may not appear in global defaults"
+                             % where)
+        if "license" in md:
+            lic = md["license"]
+            _check_unknown(lic, {"id", "url", "attribution"},
+                           "%s.metadata.license" % where)
+            if cfg and lic != cfg.get("license"):
+                raise ValueError("%s.metadata.license may not override the "
+                                 "source license" % where)
+            mm["license"] = copy.deepcopy(lic)
+        if "attribution" in md:
+            if cfg and md["attribution"] != (cfg.get("license") or {}).get("attribution"):
+                raise ValueError("%s.metadata.attribution may not override "
+                                 "the source attribution" % where)
+            mm["attribution"] = md["attribution"]
+        if "version" in md:
+            if cfg and md["version"] != cfg.get("version", "current"):
+                raise ValueError("%s.metadata.version may not override the "
+                                 "source version" % where)
+            mm["version"] = md["version"]
+        langs = None
+        if "languages" in md:
+            langs = _str_list(md["languages"], "%s.metadata.languages" % where)
+            if cfg and not set(langs) <= set(cfg.get("languages", [])):
+                raise ValueError("%s.metadata.languages must be a subset of "
+                                 "the source languages" % where)
+        if "language" in md:
+            one = md["language"]
+            if not isinstance(one, str) or not one:
+                raise ValueError("%s.metadata.language: must be a string" % where)
+            if cfg and one not in cfg.get("languages", []):
+                raise ValueError("%s.metadata.language must be one of the "
+                                 "source languages" % where)
+            langs = [one] if langs is None else langs
+            if one not in langs:
+                langs = list(langs) + [one]
+        if langs is not None:
+            mm["languages"] = list(langs)
+        out["metadata"] = mm
+    return out
+
+
+def _defaults_caps(defaults_eff):
+    caps = {}
+    caps.update(defaults_eff.get("budget") or {})
+    caps.update(defaults_eff.get("discovery") or {})
+    caps["extraction"] = defaults_eff.get("extraction") or {}
+    return caps
+
+
+def normalized_defaults(defaults_raw=None):
+    """Built-in defaults merged with an allowlist `defaults` layer
+    (validated against the hard caps)."""
+    eff = copy.deepcopy(CODE_DEFAULT_PROFILE)
+    if defaults_raw:
+        partial = _validate_profile_partial(defaults_raw, None, {}, "defaults")
+        for section, values in partial.items():
+            if section == "metadata":
+                for k, v in values.items():
+                    if k == "languages":
+                        eff["metadata"]["languages"] = v
+                continue
+            eff[section].update(values)
+    return eff
+
+
+def _legacy_budget(cfg):
+    rl = cfg.get("rate_limit") or {}
+    leg = {}
+    if _is_int(cfg.get("max_pages")):
+        leg["max_pages"] = cfg["max_pages"]
+    ma = cfg.get("max_attempts") or rl.get("max_attempts")
+    if _is_int(ma):
+        leg["max_attempts"] = ma
+    if _is_int(cfg.get("max_response_bytes")):
+        leg["max_response_bytes"] = cfg["max_response_bytes"]
+    if _is_num(rl.get("timeout_seconds")):
+        leg["timeout_seconds"] = rl["timeout_seconds"]
+    if _is_int(rl.get("max_redirects")):
+        leg["max_redirects"] = rl["max_redirects"]
+    if _is_num(rl.get("delay_seconds")):
+        leg["delay_seconds"] = rl["delay_seconds"]
+    if _is_num(rl.get("requests_per_second")):
+        leg["requests_per_second"] = rl["requests_per_second"]
+    return leg
+
+
+def legacy_guardrail_errors(cfg, defaults_eff):
+    """Live-file checks on legacy budget fields (effective derivation
+    clamps them; validate() surfaces them as errors). A legacy delay
+    of 0 is the historical fixture spelling of 'unset' and is exempt
+    (the effective delay then falls back to the global minimum)."""
+    errs = []
+    b = defaults_eff.get("budget") or {}
+    leg = _legacy_budget(cfg)
+    for name in ("max_pages", "max_attempts", "max_response_bytes",
+                 "timeout_seconds", "max_redirects", "requests_per_second"):
+        if name in leg and _is_num(b.get(name)) and leg[name] > b[name]:
+            errs.append("legacy %s=%r exceeds global cap %r" % (name, leg[name], b[name]))
+    if leg.get("delay_seconds") and _is_num(b.get("delay_seconds")) and \
+            leg["delay_seconds"] < b["delay_seconds"]:
+        errs.append("legacy delay_seconds=%r is faster than the global "
+                    "minimum %r" % (leg["delay_seconds"], b["delay_seconds"]))
+    return errs
+
+
+def effective_profile(cfg, allowlist=None, defaults=None):
+    """Normalized effective profile for one source cfg (see the
+    section banner above). Raises ValueError on guardrail violations
+    in the cfg's `profile` (or an allowlist `defaults` layer).
+    `defaults` is a raw partial profile layer, a full allowlist
+    dict, or None (built-in defaults / the allowlist's own layer)."""
+    if defaults is None:
+        defaults_eff = _defaults_for(allowlist, None)
+    elif isinstance(defaults, dict) and "sources" in defaults:
+        defaults_eff = normalized_defaults(defaults.get("defaults"))
+    else:
+        defaults_eff = normalized_defaults(defaults)
+    return _effective_with_defaults(cfg, defaults_eff)
+
+
+def _effective_with_defaults(cfg, defaults):
+    eff = copy.deepcopy(defaults)
+    leg = _legacy_budget(cfg)
+    db = defaults.get("budget") or {}
+    # Legacy layer: clamp to global caps (never loosen).
+    if "max_pages" in leg:
+        eff["budget"]["max_pages"] = max(1, min(leg["max_pages"], db.get("max_pages", 10 ** 9)))
+    if "max_attempts" in leg:
+        eff["budget"]["max_attempts"] = max(1, min(leg["max_attempts"], db.get("max_attempts", 10 ** 9)))
+    if "max_response_bytes" in leg:
+        eff["budget"]["max_response_bytes"] = max(1, min(leg["max_response_bytes"], db.get("max_response_bytes", 10 ** 9)))
+    if "timeout_seconds" in leg:
+        eff["budget"]["timeout_seconds"] = _norm_num(min(leg["timeout_seconds"], db.get("timeout_seconds", 10 ** 9)))
+    if "max_redirects" in leg:
+        eff["budget"]["max_redirects"] = max(0, min(leg["max_redirects"], db.get("max_redirects", 10 ** 9)))
+    if "delay_seconds" in leg:
+        eff["budget"]["delay_seconds"] = float(max(leg["delay_seconds"] or 0, db.get("delay_seconds", 0)))
+    if "requests_per_second" in leg and leg["requests_per_second"] > 0:
+        eff["budget"]["requests_per_second"] = float(min(leg["requests_per_second"], db.get("requests_per_second", 10 ** 9)))
+    # Profile caps: global defaults further tightened by legacy values.
+    caps = _defaults_caps(defaults)
+    for name in ("max_pages", "max_attempts", "max_response_bytes",
+                 "max_redirects", "timeout_seconds"):
+        if name in leg and _is_num(caps.get(name)):
+            caps[name] = min(caps[name], leg[name]) if name != "timeout_seconds" else min(caps[name], leg[name])
+    if "delay_seconds" in leg:
+        caps["delay_seconds"] = max(caps.get("delay_seconds") or 0, leg["delay_seconds"] or 0)
+    if "requests_per_second" in leg and leg["requests_per_second"] > 0:
+        caps["requests_per_second"] = min(caps.get("requests_per_second", 10 ** 9),
+                                           leg["requests_per_second"])
+    partial = _validate_profile_partial(cfg.get("profile") or {}, cfg, caps, "profile")
+    for section, values in partial.items():
+        if section == "metadata":
+            for k, v in values.items():
+                if k == "languages":
+                    eff["metadata"]["languages"] = v
+            continue
+        eff[section].update(values)
+    # Effective attempts are additionally bounded by 4x fetched pages
+    # (P0 budget semantics), independent of which layer set them.
+    eff["budget"]["max_attempts"] = min(
+        int(eff["budget"]["max_attempts"]), 4 * int(eff["budget"]["max_pages"]))
+    delay = float(eff["budget"].get("delay_seconds") or 0)
+    if delay > 0:
+        eff["budget"]["requests_per_second"] = round(
+            min(float(eff["budget"].get("requests_per_second") or 1.0), 1.0 / delay), 6)
+    # Scope / metadata canonical fields come from the source entry.
+    eff["scope"]["hosts"] = _dedup_preserve(list(cfg.get("hosts", [])))
+    eff["scope"]["path_prefixes"] = list(cfg.get("path_prefixes") or ["/"])
+    if not eff["scope"].get("include_path_prefixes"):
+        eff["scope"]["include_path_prefixes"] = list(eff["scope"]["path_prefixes"])
+    eff["scope"]["strip_www"] = bool(cfg.get("strip_www", True))
+    eff["scope"]["trailing_slash"] = cfg.get("trailing_slash", "strip")
+    seeds = eff["discovery"].get("seeds") or list(cfg.get("seeds", []))
+    eff["discovery"]["seeds"] = _dedup_preserve(
+        [normalize_url(s, strip_www=False) for s in seeds if s])
+    eff["metadata"]["license"] = copy.deepcopy(cfg.get("license"))
+    eff["metadata"]["attribution"] = (cfg.get("license") or {}).get("attribution", "")
+    eff["metadata"]["version"] = cfg.get("version", "current")
+    if not eff["metadata"].get("languages"):
+        eff["metadata"]["languages"] = list(cfg.get("languages", []))
+    return eff
+
+
+def compute_profile_id(eff):
+    canon = json.dumps(eff, ensure_ascii=False, sort_keys=True,
+                       separators=(",", ":"))
+    return sha256_hex(canon)[:32]
+
+
+def profile_and_id(cfg, allowlist=None, defaults=None):
+    eff = effective_profile(cfg, allowlist=allowlist, defaults=defaults)
+    return eff, compute_profile_id(eff)
+
+
+def _defaults_for(allowlist, defaults):
+    if defaults is not None:
+        return defaults
+    if isinstance(allowlist, dict):
+        return normalized_defaults(allowlist.get("defaults"))
+    return normalized_defaults(None)
+
+
+def resolve_distribution(allowlist=None, environ=None):
+    """Distribution resolution order (builder side; see SCHEMA.md for
+    the reader side): VERTICAL_INDEX_BASE_URL environment override,
+    then allowlist distribution.base_url, then the built-in Pages
+    primary. `mirrors` always lists the resolved base_url first,
+    then configured mirrors, then the well-known Pages/raw pair,
+    deduplicated, each with a trailing slash."""
+    env = os.environ if environ is None else environ
+    cfg_dist = {}
+    if isinstance(allowlist, dict):
+        cfg_dist = allowlist.get("distribution") or {}
+    base = (env.get("VERTICAL_INDEX_BASE_URL") or "").strip() \
+        or cfg_dist.get("base_url") or PAGES_BASE_URL
+    if not base.endswith("/"):
+        base += "/"
+    mirrors = []
+    for m in [base] + list(cfg_dist.get("mirrors") or []) + \
+            [PAGES_BASE_URL, DEFAULT_BASE_URL]:
+        m = str(m).strip()
+        if not m:
+            continue
+        if not m.endswith("/"):
+            m += "/"
+        if m not in mirrors:
+            mirrors.append(m)
+    return {"base_url": base, "mirrors": mirrors}
+
+
+def migrate_records(records, eff, profile_id):
+    """Stamp stored records onto schema v2 (profile_id + snippet cap
+    of their source's effective extraction profile). Returns
+    (records_sorted, changed_count). Idempotent."""
+    max_chars = int(((eff or {}).get("extraction") or {}).get(
+        "snippet_max_chars") or SNIPPET_MAX)
+    max_chars = min(max_chars, SNIPPET_MAX)
+    out, changed = [], 0
+    for rec in records:
+        new = ordered_record(dict(rec))
+        before = record_line(new)
+        new["profile_id"] = profile_id
+        new["schema_version"] = SCHEMA_VERSION
+        if len(new.get("snippet") or "") > max_chars:
+            new["snippet"] = (new.get("snippet") or "")[:max_chars]
+            new["snippet_chars"] = len(new["snippet"])
+        if record_line(new) != before:
+            changed += 1
+        out.append(new)
+    out.sort(key=lambda r: r["id"])
+    return out, changed
+
+
+# --------------------------------------------------------------------------
 # fetching
 # --------------------------------------------------------------------------
 class FetchResult:
@@ -276,13 +928,19 @@ class RealFetcher:
         self.ua = ua
         self._opener = urllib.request.build_opener(_NoRedirect)
 
-    def fetch(self, url, max_bytes=None):
+    def fetch(self, url, max_bytes=None, headers=None):
         # max_bytes optionally bounds this read (transport-level, not
         # just post-fetch): at most max_bytes+1 bytes are read so an
         # over-cap body is detectable without buffering it whole.
+        # `headers` carries conditional-GET validators
+        # (If-None-Match / If-Modified-Since) when known.
         limit = self.max_bytes if max_bytes is None else int(max_bytes)
-        req = urllib.request.Request(url, headers={"User-Agent": self.ua,
-                                                    "Accept": "text/html,application/xhtml+xml"})
+        req_headers = {"User-Agent": self.ua,
+                       "Accept": "text/html,application/xhtml+xml"}
+        for k, v in (headers or {}).items():
+            if v:
+                req_headers[str(k)] = str(v)
+        req = urllib.request.Request(url, headers=req_headers)
         try:
             with self._opener.open(req, timeout=self.timeout) as resp:
                 body = resp.read(limit + 1)
@@ -323,7 +981,7 @@ class RateLimitedFetcher:
         cur = self._delays.get(h, self.default_delay)
         self._delays[h] = max(cur, float(delay))
 
-    def fetch(self, url, max_bytes=None):
+    def fetch(self, url, max_bytes=None, headers=None):
         host = (urlsplit(url).hostname or "").lower()
         delay = self._delays.get(host, self.default_delay)
         if host in self._last and delay > 0:
@@ -331,26 +989,35 @@ class RateLimitedFetcher:
             if wait > 0:
                 self.sleep_fn(wait)
         self._last[host] = self.clock()
-        if max_bytes is None:
-            return self.base.fetch(url)
-        return _fetch_with_limit(self.base, url, int(max_bytes))
+        return _fetch(self.base, url, max_bytes=max_bytes, headers=headers)
 
 
-def _fetch_with_limit(fetcher, url, max_bytes):
-    """Fetch with a transport-level byte bound when the fetcher
-    supports it (RealFetcher/RateLimitedFetcher); plain fetchers
-    without the parameter are called the old way and the caller
-    truncates the body. Keeps test fakes working unchanged."""
+def _fetch(fetcher, url, max_bytes=None, headers=None):
+    """Call fetcher.fetch passing only the optional kwargs it
+    accepts (max_bytes transport bound, conditional-GET headers).
+    Plain test fakes with a bare fetch(url) keep working unchanged;
+    callers enforce the byte cap on the returned body regardless."""
     try:
         sig = inspect.signature(fetcher.fetch)
         params = sig.parameters
-        accepts = ("max_bytes" in params or any(
-            p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()))
+        has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD
+                         for p in params.values())
+        accepts_max = "max_bytes" in params or has_var_kw
+        accepts_headers = "headers" in params or has_var_kw
     except (TypeError, ValueError):
-        accepts = False
-    if accepts:
-        return fetcher.fetch(url, max_bytes=max_bytes)
-    return fetcher.fetch(url)
+        accepts_max = accepts_headers = False
+    kwargs = {}
+    if accepts_max and max_bytes is not None:
+        kwargs["max_bytes"] = int(max_bytes)
+    if accepts_headers and headers:
+        kwargs["headers"] = dict(headers)
+    return fetcher.fetch(url, **kwargs)
+
+
+def _fetch_with_limit(fetcher, url, max_bytes):
+    """Backward-compatible alias (transport-level bound when the
+    fetcher supports it)."""
+    return _fetch(fetcher, url, max_bytes=max_bytes)
 
 
 def robots_can_fetch(parser, token, url, raw_url=None):
@@ -574,9 +1241,20 @@ def make_record_id(source_id, canonical_url, heading_path, occurrence=1):
 
 
 def build_records(cfg, extraction, final_display_url, canonical_key,
-                  fetched_at, status, content_type, lastmod):
+                  fetched_at, status, content_type, lastmod,
+                  effective=None, profile_id=None):
     source_id = cfg["id"]
     version = cfg.get("version", "current")
+    if effective is None or profile_id is None:
+        eff_calc, pid_calc = profile_and_id(cfg)
+        if effective is None:
+            effective = eff_calc
+        if profile_id is None:
+            profile_id = pid_calc
+    extr_cfg = effective.get("extraction") or {}
+    snippet_max = min(int(extr_cfg.get("snippet_max_chars") or SNIPPET_MAX),
+                      SNIPPET_MAX)
+    strategy_order = extr_cfg.get("snippet_strategy_order") or None
     title = _extract_trunc(redact_pii(extraction["title"]), 300)
     page_hash = sha256_hex(redact_pii(extraction["whole_text"]))
     license_obj = {"id": cfg["license"]["id"], "url": cfg["license"]["url"],
@@ -592,8 +1270,10 @@ def build_records(cfg, extraction, final_display_url, canonical_key,
         key = (canonical_key, tuple(path))
         seen_paths[key] += 1
         rid = make_record_id(source_id, canonical_key, path, seen_paths[key])
-        snippet, strategy = section_snippet(sec, idx == 0, meta_desc)
-        snippet = redact_pii(snippet)[:SNIPPET_MAX]
+        snippet, strategy = section_snippet(sec, idx == 0, meta_desc,
+                                            strategy_order=strategy_order,
+                                            max_chars=snippet_max)
+        snippet = redact_pii(snippet)[:snippet_max]
         sec_hash = sha256_hex(collapse_ws(redact_pii(sec.heading + " " + sec.prose())))
         url = with_fragment(final_display_url, sec.anchor) if sec.anchor else final_display_url
         rec = {
@@ -619,6 +1299,7 @@ def build_records(cfg, extraction, final_display_url, canonical_key,
             "lastmod": lastmod,
             "snippet_chars": len(snippet),
             "snippet_strategy": strategy,
+            "profile_id": profile_id,
             "schema_version": SCHEMA_VERSION,
         }
         records.append(ordered_record(rec))
@@ -817,6 +1498,14 @@ def apply_retention(existing_records, crawl_result, pending_gone=None,
     fetched_keys = set()
     for r in new_records:
         fetched_keys |= _record_page_keys([r])
+    # Conditional-GET 304s confirm the stored page unchanged: they
+    # retain prior records (counted separately, below) and clear any
+    # pending-gone strike like a successful fetch.
+    notmod_items = list(crawl_result.get("not_modified_items") or [])
+    notmod_keys = set()
+    for it in notmod_items:
+        notmod_keys |= _item_keys(it)
+    fetched_keys |= notmod_keys
 
     def _keyset(items, reasons):
         out = set()
@@ -888,6 +1577,12 @@ def apply_retention(existing_records, crawl_result, pending_gone=None,
         if page_keys & transient_keys:
             info["retained_transient_pages"] += 1
             info["retained_transient_sections"] += len(recs)
+        elif page_keys & notmod_keys:
+            info["retained_not_modified_pages"] += 1
+            info["retained_not_modified_sections"] += len(recs)
+            # 304 confirmation clears any strike (like a fetch):
+            # the pending entry is not carried forward.
+            continue
         else:
             info["retained_not_attempted_pages"] += 1
             info["retained_not_attempted_sections"] += len(recs)
@@ -920,6 +1615,9 @@ def evaluate_shrink_gate(existing_records, merged_records, crawl_result,
     errors = []
     counts = crawl_result.get("counts") or {}
     fetched = int(counts.get("fetched", 0))
+    # Conditional-GET 304s confirm pages unchanged without an
+    # extraction; they count toward the gate's fetched minimum.
+    fetched = fetched + int(counts.get("not_modified", 0))
     failed = int(counts.get("failed", 0))
     partial = bool((retention_info or {}).get("partial")
                    or crawl_result.get("partial"))
@@ -961,15 +1659,33 @@ def evaluate_shrink_gate(existing_records, merged_records, crawl_result,
 # crawl one source
 # --------------------------------------------------------------------------
 def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
-                 hosts_state=None, force_unpause=False):
+                 hosts_state=None, force_unpause=False, conditional_state=None,
+                 allowlist=None, allowlist_defaults=None):
     source_id = cfg["id"]
+    # Effective P1 profile (defaults + legacy + profile overrides).
+    _defaults_eff = _defaults_for(allowlist, allowlist_defaults)
+    eff = _effective_with_defaults(cfg, _defaults_eff)
+    profile_id = compute_profile_id(eff)
+    _budget = eff["budget"]
+    _discovery_cfg = eff["discovery"]
+    _extraction_cfg = eff["extraction"]
     hosts_set = {normalize_host(h, True) for h in cfg.get("hosts", [])}
-    prefixes = cfg.get("path_prefixes") or ["/"]
+    prefixes = eff["scope"].get("include_path_prefixes") or \
+        (cfg.get("path_prefixes") or ["/"])
+    allow_prefixes = cfg.get("path_prefixes") or ["/"]
     strip_www = cfg.get("strip_www", True)
-    max_bytes = int(cfg.get("max_response_bytes", 2000000))
+    max_bytes = int(_budget.get("max_response_bytes", 2000000))
     max_pages = int(limit_pages if limit_pages is not None
-                    else cfg.get("max_pages", 300))
-    cfg_delay = float((cfg.get("rate_limit") or {}).get("delay_seconds", 1.0))
+                    else _budget.get("max_pages", 300))
+    attempts_cap = int(_budget.get("max_attempts", 4 * max_pages))
+    if limit_pages is not None:
+        attempts_cap = min(attempts_cap, 4 * int(limit_pages))
+    cfg_delay = float(_budget.get("delay_seconds", 1.0))
+    max_redirects_eff = int(_budget.get("max_redirects", MAX_REDIRECTS))
+    max_depth = int(_discovery_cfg.get("max_depth", 4))
+    follow_links = bool(_discovery_cfg.get("follow_links", True))
+    exclude_patterns = list(eff["scope"].get("exclude_path_patterns") or [])
+    conditional_state = conditional_state or {}
 
     def key_of(u):
         return normalize_url(u, strip_www=strip_www)
@@ -985,11 +1701,32 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
     def out_reason(disp):
         return "allowlist_out" if host_of(disp, True) not in hosts_set else "disallowed_path"
 
+    def profile_excluded(disp):
+        if not exclude_patterns:
+            return False
+        parts = urlsplit(disp)
+        path = parts.path or "/"
+        pathq = path + (("?" + parts.query) if parts.query else "")
+        return any(fnmatch.fnmatchcase(path, p) or fnmatch.fnmatchcase(pathq, p)
+                   for p in exclude_patterns)
+
+    def classify(disp):
+        """None = in-scope candidate; else the skip reason to count."""
+        if host_of(disp, True) not in hosts_set:
+            return "allowlist_out"
+        if not url_matches_prefix(disp, prefixes):
+            return "disallowed_path"
+        if profile_excluded(disp):
+            return "profile_excluded"
+        return None
+
     seen = {}
     counted = set()
     skipped_counter = collections.Counter()
     failed_counter = collections.Counter()
-    skipped_items, failed_items = [], []
+    notmod_counter = collections.Counter()
+    skipped_items, failed_items, not_modified_items = [], [], []
+    conditional_updates = {}
     stop_reasons = set()
 
     def record_skip(key, reason, url, final_url=None, canonical_url=None):
@@ -1021,13 +1758,38 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             item["canonical_url"] = canonical_url
         failed_items.append(item)
 
+    def record_not_modified(key, url, final_url=None, canonical_url=None):
+        if key in counted:
+            return
+        counted.add(key)
+        seen[key] = "not_modified"
+        notmod_counter["not_modified"] += 1
+        item = {"url": url, "reason": "not_modified"}
+        if final_url:
+            item["final_url"] = final_url
+        if canonical_url:
+            item["canonical_url"] = canonical_url
+        not_modified_items.append(item)
+
     queue = collections.deque()
     queued = set()
-    for seed in cfg.get("seeds", []):
-        k = key_of(seed)
-        if k and k not in queued and k not in counted:
-            queue.append((k, disp_of(seed)))
-            queued.add(k)
+
+    def enqueue_candidate(raw_url, depth):
+        """Classify + queue one candidate. Returns "queued",
+        "duplicate", or the skip reason that was counted."""
+        if not raw_url:
+            return "duplicate"
+        k = key_of(raw_url)
+        if not k or k in seen or k in queued or k in counted:
+            return "duplicate"
+        disp = disp_of(raw_url)
+        reason = classify(disp)
+        if reason is not None:
+            record_skip(k, reason, disp)
+            return reason
+        queue.append((k, disp, depth))
+        queued.add(k)
+        return "queued"
 
     robots_cache = {}
     robots_requests = 0
@@ -1077,6 +1839,236 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             if cd_until is not None and start_dt < cd_until:
                 cooldown_hosts.add(nhk)
 
+    # -- P1 discovery pre-pass: seeds, then sitemap candidates
+    # (lastmod-descending), then llms.txt links; BFS links follow
+    # during the main loop (depth-guarded). Every discovered
+    # candidate is classified/counted through enqueue_candidate;
+    # discovery-document failures are tallied in discovery_info
+    # (never silent). Paused/cooldown hosts are skipped entirely.
+    discovery_info = {
+        "profile_id": profile_id,
+        "seeds": 0,
+        "sitemap_mode": _discovery_cfg.get("sitemap", "auto"),
+        "sitemap_urls_considered": 0, "sitemap_fetches": 0,
+        "sitemap_entries": 0, "sitemap_in_scope": 0,
+        "sitemap_out_of_scope": 0, "sitemap_duplicates": 0,
+        "sitemap_truncated": False, "sitemap_errors": {},
+        "sitemap_hosts_skipped": 0,
+        "llms_txt_mode": _discovery_cfg.get("llms_txt", "off"),
+        "llms_fetches": 0, "llms_links": 0, "llms_full_skipped": 0,
+        "llms_in_scope": 0, "llms_out_of_scope": 0, "llms_duplicates": 0,
+        "llms_truncated": False, "llms_errors": {},
+        "llms_hosts_skipped": 0,
+        "discovered_in_scope": 0, "discovered_out_of_scope": 0,
+        "profile_excluded": 0,
+        "links_not_followed": 0, "max_depth": max_depth,
+    }
+    discovery_requests = 0
+
+    def _tally(errors, reason):
+        errors[reason] = errors.get(reason, 0) + 1
+
+    def _tally_enqueue(raw_url, in_key, out_key, dup_key):
+        status = enqueue_candidate(raw_url, 0)
+        if status == "queued":
+            discovery_info[in_key] += 1
+            discovery_info["discovered_in_scope"] += 1
+        elif status == "duplicate":
+            discovery_info[dup_key] += 1
+        elif status == "profile_excluded":
+            # Counted in the manifest reason tallies; discovery keeps
+            # it separate from allowlist-out summarisation.
+            discovery_info["profile_excluded"] += 1
+        else:
+            discovery_info[out_key] += 1
+            discovery_info["discovered_out_of_scope"] += 1
+        return status
+
+    def _fetch_discovery(url, cap_bytes, counter_key, errors):
+        """Fetch one discovery document (sitemap/llms.txt) with
+        manual redirects (profile cap), allowlist-host and robots
+        checks on every hop, and a transport byte bound. Returns
+        (FetchResult|None, error_reason|None)."""
+        nonlocal discovery_requests
+        if host_of(url, True) not in hosts_set:
+            _tally(errors, "allowlist_out")
+            return None, "allowlist_out"
+        hk0 = host_of(url, True)
+        if hk0 in paused_hosts or hk0 in cooldown_hosts:
+            return None, "host_skipped"
+        current = url
+        visited = {url}
+        res = None
+        for hop in range(max_redirects_eff + 1):
+            rinfo = robots_for(current)
+            if not rinfo["available"]:
+                _note_retry_after(host_of(current, True),
+                                  rinfo.get("retry_after_dt"))
+                _tally(errors, "robots_unavailable")
+                return None, "robots_unavailable"
+            if not robots_can_fetch(rinfo["parser"], UA_TOKEN, current):
+                _tally(errors, "robots_disallowed")
+                return None, "robots_disallowed"
+            res = _fetch(fetcher, current, max_bytes=int(cap_bytes))
+            discovery_requests += 1
+            discovery_info[counter_key] += 1
+            if res.error:
+                _tally(errors, res.error)
+                return None, res.error
+            if res.status in REDIRECT_STATUSES and res.headers.get("location"):
+                if hop >= max_redirects_eff:
+                    _tally(errors, "too_many_redirects")
+                    return None, "too_many_redirects"
+                nxt = urljoin(res.final_url or current,
+                              res.headers["location"])
+                if host_of(nxt, True) not in hosts_set:
+                    _tally(errors, "allowlist_out")
+                    return None, "allowlist_out"
+                if nxt in visited:
+                    _tally(errors, "too_many_redirects")
+                    return None, "too_many_redirects"
+                visited.add(nxt)
+                current = nxt
+                continue
+            break
+        if res is None:
+            _tally(errors, "network_error")
+            return None, "network_error"
+        if host_of(res.final_url or current, True) not in hosts_set:
+            _tally(errors, "allowlist_out")
+            return None, "allowlist_out"
+        if res.status != 200:
+            reason = "http_%d" % (res.status or 0)
+            _tally(errors, reason)
+            return None, reason
+        if len(res.body or b"") > int(cap_bytes):
+            _tally(errors, "too_large")
+            return None, "too_large"
+        return res, None
+
+    for seed in _discovery_cfg.get("seeds") or []:
+        discovery_info["seeds"] += 1
+        enqueue_candidate(seed, 0)
+
+    _sitemap_mode = _discovery_cfg.get("sitemap", "auto")
+    if _sitemap_mode != "off":
+        _cfg_hosts = _dedup_preserve([h for h in cfg.get("hosts", []) if h])
+        _robots_sitemaps = []
+        if _sitemap_mode == "auto":
+            for _h in _cfg_hosts:
+                if normalize_host(_h, True) in paused_hosts or \
+                        normalize_host(_h, True) in cooldown_hosts:
+                    discovery_info["sitemap_hosts_skipped"] += 1
+                    continue
+                _ri = robots_for("https://%s/" % _h)
+                if not _ri["available"]:
+                    _note_retry_after(normalize_host(_h, True),
+                                      _ri.get("retry_after_dt"))
+                    _tally(discovery_info["sitemap_errors"],
+                           "robots_unavailable")
+                else:
+                    _robots_sitemaps.extend(
+                        getattr(_ri["parser"], "sitemaps", []) or [])
+        _sm_candidates = []
+        if _sitemap_mode == "auto":
+            _sm_candidates.extend(_robots_sitemaps)
+        _sm_candidates.extend(_discovery_cfg.get("sitemap_urls") or [])
+        _sm_candidates = _dedup_preserve(
+            [u.strip() for u in _sm_candidates if u and u.strip()])
+        if _sitemap_mode == "auto" and not _sm_candidates:
+            for _h in _cfg_hosts:
+                if normalize_host(_h, True) in paused_hosts or \
+                        normalize_host(_h, True) in cooldown_hosts:
+                    discovery_info["sitemap_hosts_skipped"] += 1
+                    continue
+                _sm_candidates.append("https://%s/sitemap.xml" % _h)
+            _sm_candidates = _dedup_preserve(_sm_candidates)
+        discovery_info["sitemap_urls_considered"] = len(_sm_candidates)
+        _sm_entries = []
+        _sm_cap = int(_discovery_cfg.get("sitemap_max_bytes", 5000000))
+        _sm_max_urls = int(_discovery_cfg.get("sitemap_max_urls", 2000))
+        _sm_max_children = int(_discovery_cfg.get("sitemap_max_children", 10))
+
+        def _handle_sitemap_body(body, depth):
+            remaining = max(0, _sm_max_urls - len(_sm_entries))
+            parsed = parse_sitemap(
+                body, max_bytes=_sm_cap,
+                max_urls=max(remaining, _sm_max_children, 1))
+            if parsed["error"]:
+                _tally(discovery_info["sitemap_errors"], parsed["error"])
+                return
+            if parsed["kind"] != "index":
+                # sitemap_entries counts page candidates; child
+                # sitemap locs of an index are not page entries.
+                discovery_info["sitemap_entries"] += int(parsed["total"])
+            if parsed["truncated"]:
+                discovery_info["sitemap_truncated"] = True
+            if parsed["kind"] == "index":
+                if depth > 0:
+                    _tally(discovery_info["sitemap_errors"], "nested_index")
+                    discovery_info["sitemap_truncated"] = True
+                    return
+                children = parsed["entries"][:_sm_max_children]
+                if int(parsed["total"]) > len(children):
+                    discovery_info["sitemap_truncated"] = True
+                for child in children:
+                    _cres, _cerr = _fetch_discovery(
+                        child["loc"], _sm_cap, "sitemap_fetches",
+                        discovery_info["sitemap_errors"])
+                    if _cerr is None and _cres is not None:
+                        _handle_sitemap_body(_cres.body, depth + 1)
+            else:
+                _sm_entries.extend(parsed["entries"][:remaining])
+                if discovery_info["sitemap_entries"] > len(_sm_entries):
+                    discovery_info["sitemap_truncated"] = True
+
+        for _sm_url in _sm_candidates:
+            _hk = host_of(_sm_url, True)
+            if _hk in paused_hosts or _hk in cooldown_hosts:
+                discovery_info["sitemap_hosts_skipped"] += 1
+                continue
+            _res, _err = _fetch_discovery(
+                _sm_url, _sm_cap, "sitemap_fetches",
+                discovery_info["sitemap_errors"])
+            if _err is None and _res is not None:
+                _handle_sitemap_body(_res.body, 0)
+        # Prefer freshest candidates: lastmod descending (unknown
+        # lastmod last), then URL ascending for determinism.
+        _sm_entries.sort(key=lambda e: (
+            -(e.get("lastmod_ts") or 0) if e.get("lastmod_ts") is not None
+            else float("inf"), e.get("loc") or ""))
+        for _entry in _sm_entries:
+            _tally_enqueue(_entry.get("loc"), "sitemap_in_scope",
+                           "sitemap_out_of_scope", "sitemap_duplicates")
+
+    if _discovery_cfg.get("llms_txt") == "links":
+        _llms_cap = int(_discovery_cfg.get("llms_max_bytes", 500000))
+        _llms_urls = list(_discovery_cfg.get("llms_txt_urls") or [])
+        if not _llms_urls:
+            _llms_urls = ["https://%s/llms.txt" % h
+                          for h in _dedup_preserve(
+                              [h for h in cfg.get("hosts", []) if h])]
+        for _lu in _dedup_preserve(_llms_urls):
+            _hk = host_of(_lu, True)
+            if _hk in paused_hosts or _hk in cooldown_hosts:
+                discovery_info["llms_hosts_skipped"] += 1
+                continue
+            _res, _err = _fetch_discovery(
+                _lu, _llms_cap, "llms_fetches", discovery_info["llms_errors"])
+            if _err is not None or _res is None:
+                continue
+            _text = (_res.body or b"").decode("utf-8", "replace")
+            _links, _full_skipped, _ltrunc = parse_llms_links(
+                _text, _res.final_url or _lu,
+                max_links=int(_discovery_cfg.get("llms_max_links", 500)))
+            discovery_info["llms_links"] += len(_links)
+            discovery_info["llms_full_skipped"] += int(_full_skipped)
+            if _ltrunc:
+                discovery_info["llms_truncated"] = True
+            for _link in _links:
+                _tally_enqueue(_link, "llms_in_scope",
+                               "llms_out_of_scope", "llms_duplicates")
+
     records = []
     processed_canonical = {}
     stopped = {}
@@ -1088,16 +2080,17 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
     fetched_from = fetched_to = None
 
     while queue:
-        key, disp = queue.popleft()
+        key, disp, depth = queue.popleft()
         queued.discard(key)
-        if key in counted or seen.get(key) == "fetched":
+        if key in counted or seen.get(key) in ("fetched", "not_modified"):
             continue
         # Budget semantics: max_pages caps *fetched* (record-contributing)
-        # pages; non-contributing attempts (redirect-out, too_large,
-        # not_html, errors) do not consume it, but a hard safety cap of
-        # 4x attempts prevents unbounded fetching. Remaining queued URLs
-        # are all accounted as max_pages_exceeded.
-        if fetched_pages >= max_pages or fetch_attempts >= max_pages * 4:
+        # pages; conditional-GET 304s and non-contributing attempts
+        # (redirect-out, too_large, not_html, errors) do not consume
+        # it, but the profile max_attempts cap (<= 4x max_pages)
+        # bounds total fetches. Remaining queued URLs are all
+        # accounted as max_pages_exceeded.
+        if fetched_pages >= max_pages or fetch_attempts >= attempts_cap:
             record_skip(key, "max_pages_exceeded", disp)
             continue
         hk = host_of(disp, True)
@@ -1121,7 +2114,25 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
         if matches_removals(key, list(removals)):
             record_skip(key, "removed_by_removals", disp)
             continue
-        res = fetcher.fetch(disp)
+        if profile_excluded(disp):
+            record_skip(key, "profile_excluded", disp)
+            continue
+        # Conditional GET: validators stored per page in
+        # _state/conditional.json (never any body/html). A 304 is
+        # handled below as not_modified without extraction.
+        _cond_entry = None
+        for _ck in (key, page_key(disp)):
+            _cand = conditional_state.get(_ck)
+            if isinstance(_cand, dict) and (_cand.get("etag") or _cand.get("last_modified")):
+                _cond_entry = _cand
+                break
+        _cond_headers = {}
+        if _cond_entry:
+            if _cond_entry.get("etag"):
+                _cond_headers["If-None-Match"] = _cond_entry["etag"]
+            if _cond_entry.get("last_modified"):
+                _cond_headers["If-Modified-Since"] = _cond_entry["last_modified"]
+        res = _fetch(fetcher, disp, headers=_cond_headers or None)
         fetch_attempts += 1
         now_dt = now_fn()
         fetched_at = iso_z(now_dt)
@@ -1137,7 +2148,7 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
         _visited = {disp}
         while not res.error and res.status in REDIRECT_STATUSES \
                 and res.headers.get("location"):
-            if _redirects >= MAX_REDIRECTS:
+            if _redirects >= max_redirects_eff:
                 record_fail(key, "too_many_redirects", disp, res.status)
                 aborted = True
                 break
@@ -1156,6 +2167,11 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             _visited.add(_next_raw)
             if not in_scope(_next_disp):
                 record_skip(key, out_reason(_next_disp), disp)
+                aborted = True
+                break
+            if profile_excluded(_next_disp):
+                record_skip(key, "profile_excluded", disp,
+                            final_url=_next_disp, canonical_url=_next_key)
                 aborted = True
                 break
             _nhk = host_of(_next_disp, True)
@@ -1190,7 +2206,7 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                 aborted = True
                 break
             _redirects += 1
-            res = fetcher.fetch(_next_raw)
+            res = _fetch(fetcher, _next_raw)
             fetch_attempts += 1
             now_dt = now_fn()
             fetched_at = iso_z(now_dt)
@@ -1208,8 +2224,10 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
         resolution_base = res.final_url or disp
         final_disp = disp_of(resolution_base)
         final_key = key_of(final_disp)
-        if host_of(final_disp, True) not in hosts_set or not url_matches_prefix(final_disp, prefixes):
-            record_skip(key, out_reason(final_disp), disp)
+        _final_reason = classify(final_disp)
+        if _final_reason is not None:
+            record_skip(key, _final_reason, disp,
+                        final_url=final_disp, canonical_url=final_key)
             seen.setdefault(final_key, "fetched")
             continue
         # Redirect-final URL robots check (covers fetchers/transports
@@ -1227,6 +2245,40 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                                 resolution_base):
             record_skip(key, "robots_disallowed", disp,
                         final_url=final_disp, canonical_url=final_key)
+            continue
+        if status == 304:
+            # Unchanged per the stored validators: skip extraction,
+            # keep prior records (retention counts them via
+            # not_modified_items), refresh the validator aliases.
+            _canon304 = final_key
+            if _cond_entry and _cond_entry.get("canonical_url"):
+                _canon304 = key_of(_cond_entry["canonical_url"])
+            record_not_modified(key, disp, final_url=final_disp,
+                                canonical_url=_canon304)
+            seen[key] = "not_modified"
+            seen.setdefault(final_key, "not_modified")
+            processed_canonical.setdefault(_canon304, key)
+            if _cond_entry:
+                _upd = {"etag": _cond_entry.get("etag"),
+                        "last_modified": _cond_entry.get("last_modified"),
+                        "final_url": final_disp,
+                        "canonical_url": _canon304,
+                        "links": list(_cond_entry.get("links") or [])}
+                for _alias in {key, final_key, _canon304}:
+                    conditional_updates[_alias] = dict(_upd)
+            consec_5xx[hk] = 0
+            # A 304 carries no links; re-seed the BFS frontier from
+            # the outlinks stored with the validators (URLs only).
+            if follow_links and _cond_entry:
+                for _slink in _cond_entry.get("links") or []:
+                    _sk = key_of(_slink)
+                    if not _sk or _sk in seen or _sk in queued or _sk in counted:
+                        continue
+                    if depth + 1 > max_depth:
+                        record_skip(_sk, "max_depth_exceeded",
+                                    disp_of(_slink))
+                        continue
+                    enqueue_candidate(_slink, depth + 1)
             continue
         if status in (401, 403, 429):
             _note_retry_after(hk, parse_retry_after(
@@ -1299,7 +2351,7 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                         final_url=final_disp, canonical_url=final_key)
             continue
         try:
-            extraction = extract(text, final_disp)
+            extraction = extract(text, final_disp, _extraction_cfg)
             directives = expand_robots_directives(
                 parse_robots_directives(extraction["meta_robots"])
                 | parse_robots_directives([res.headers.get("x-robots-tag", "")]))
@@ -1334,7 +2386,8 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             lastmod = http_date_to_iso(res.headers.get("last-modified"))
             page_records = build_records(cfg, extraction, final_disp,
                                          canonical_key, fetched_at, status,
-                                         ctype or "text/html", lastmod)
+                                         ctype or "text/html", lastmod,
+                                         effective=eff, profile_id=profile_id)
         except Exception:
             record_fail(key, "extract_error", disp, status,
                         final_url=final_disp, canonical_url=final_key)
@@ -1345,7 +2398,47 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             noheadings += 1
         seen[key] = "fetched"
         seen.setdefault(final_key, "fetched")
-        if "nofollow" not in directives:
+        # Persist per-page validators for the next conditional GET
+        # (state only; aliases cover fetched/final/canonical keys),
+        # plus the page's resolved outlinks (URLs only, capped) so
+        # a later 304 can re-seed the BFS frontier.
+        _stored_links = []
+        if follow_links and "nofollow" not in directives:
+            _seen_link_keys = set()
+            for _href in extraction["links"]:
+                _h = (_href or "").strip()
+                if not _h or _h.startswith(("#", "mailto:", "tel:",
+                                            "javascript:", "data:")):
+                    continue
+                _abs = urljoin(resolution_base, _h)
+                if urlsplit(_abs).scheme.lower() not in ("http", "https"):
+                    continue
+                _lk = key_of(_abs)
+                if _lk in _seen_link_keys:
+                    continue
+                _seen_link_keys.add(_lk)
+                _ldisp = disp_of(_abs)
+                # Only in-scope outlinks are worth persisting for
+                # frontier re-seeding (bounded state size); other
+                # links are re-counted whenever the page is fetched.
+                if classify(_ldisp) is not None:
+                    continue
+                _stored_links.append(_ldisp)
+                if len(_stored_links) >= 50:
+                    break
+        _upd = {"etag": res.headers.get("etag"),
+                "last_modified": res.headers.get("last-modified"),
+                "final_url": final_disp,
+                "canonical_url": canonical_key,
+                "links": _stored_links}
+        for _alias in {key, final_key, canonical_key}:
+            conditional_updates[_alias] = dict(_upd)
+        if "nofollow" in directives:
+            pass
+        elif not follow_links:
+            discovery_info["links_not_followed"] += len(
+                [h for h in extraction["links"] if h])
+        else:
             for href in extraction["links"]:
                 h = (href or "").strip()
                 if not h or h.startswith(("#", "mailto:", "tel:", "javascript:", "data:")):
@@ -1357,24 +2450,37 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                 if not lk or lk in seen or lk in queued or lk in counted:
                     continue
                 ldisp = disp_of(abs_url)
-                if not in_scope(ldisp):
-                    record_skip(lk, out_reason(ldisp), ldisp)
+                _lreason = classify(ldisp)
+                if _lreason is not None:
+                    record_skip(lk, _lreason, ldisp)
                     continue
-                queue.append((lk, ldisp))
+                if depth + 1 > max_depth:
+                    record_skip(lk, "max_depth_exceeded", ldisp)
+                    continue
+                queue.append((lk, ldisp, depth + 1))
                 queued.add(lk)
 
-    accounted = fetched_pages + sum(skipped_counter.values()) + sum(failed_counter.values())
+    accounted = (fetched_pages + sum(skipped_counter.values())
+                 + sum(failed_counter.values())
+                 + sum(notmod_counter.values()))
     return {
         "records": records,
         "counts": {"fetched": fetched_pages,
                    "skipped": sum(skipped_counter.values()),
-                   "failed": sum(failed_counter.values())},
+                   "failed": sum(failed_counter.values()),
+                   "not_modified": sum(notmod_counter.values())},
         "accounted": accounted,
         "skipped_counter": dict(skipped_counter),
         "failed_counter": dict(failed_counter),
+        "not_modified_counter": dict(notmod_counter),
         "skipped_items": skipped_items,
         "failed_items": failed_items,
-        "requests": robots_requests + fetch_attempts,
+        "not_modified_items": not_modified_items,
+        "conditional": conditional_updates,
+        "discovery": discovery_info,
+        "profile": eff,
+        "profile_id": profile_id,
+        "requests": robots_requests + fetch_attempts + discovery_requests,
         "fetch_attempts": fetch_attempts,
         "fetched_from": fetched_from,
         "fetched_to": fetched_to,
@@ -1411,7 +2517,23 @@ def build_manifest(cfg, files, stats, crawl_info, diff, counts,
                    skipped_counter, failed_counter, skipped_items,
                    failed_items, stop_reasons, removals_applied,
                    built_at, updated_at, snapshot_commit, noheadings=0,
-                   retention=None):
+                   retention=None, profile=None, profile_id=None,
+                   distribution=None):
+    if profile is None or profile_id is None:
+        _eff_calc, _pid_calc = profile_and_id(cfg)
+        if profile is None:
+            profile = _eff_calc
+        if profile_id is None:
+            profile_id = _pid_calc
+    if distribution is None:
+        distribution = resolve_distribution({})
+    counts = {"fetched": int(counts.get("fetched", 0)),
+              "skipped": int(counts.get("skipped", 0)),
+              "failed": int(counts.get("failed", 0)),
+              "not_modified": int(counts.get("not_modified", 0))}
+    crawl_info = dict(crawl_info or {})
+    crawl_info.setdefault("discovery", {})
+    crawl_info["profile_id"] = profile_id
     stats = dict(stats)
     stats["noheadings_fallback"] = int(noheadings)
     skip_items, skip_trunc = cap_items(skipped_items)
@@ -1424,6 +2546,7 @@ def build_manifest(cfg, files, stats, crawl_info, diff, counts,
         failed_list.append(entry)
     version_obj = {
         "version": cfg.get("version", "current"),
+        "profile_id": profile_id,
         "snapshot_commit": snapshot_commit,
         "built_at": built_at,
         "index_schema": INDEX_SCHEMA,
@@ -1449,6 +2572,9 @@ def build_manifest(cfg, files, stats, crawl_info, diff, counts,
     return {
         "schema_version": SCHEMA_VERSION,
         "source_id": cfg["id"],
+        "profile_id": profile_id,
+        "profile": profile,
+        "distribution": distribution,
         "updated_at": updated_at,
         "built_at": built_at,
         "snippet_max_chars": SNIPPET_MAX,
@@ -1483,7 +2609,7 @@ def load_existing_records(root, source_id):
 
 
 def build_catalog(root, allowlist, fallback_now=None, hosts_state=None):
-    base_url = (allowlist.get("distribution") or {}).get("base_url", DEFAULT_BASE_URL)
+    distribution = resolve_distribution(allowlist)
     sources = []
     updated_candidates = []
     paused_hosts = set()
@@ -1498,7 +2624,7 @@ def build_catalog(root, allowlist, fallback_now=None, hosts_state=None):
             continue
         man = read_json(mpath)
         updated_candidates.append(man.get("updated_at") or "")
-        docs = sections = skipped = failed = 0
+        docs = sections = skipped = failed = not_modified = 0
         versions = []
         for v in man.get("versions", []):
             st = v.get("stats") or {}
@@ -1507,6 +2633,7 @@ def build_catalog(root, allowlist, fallback_now=None, hosts_state=None):
             sections += int(st.get("sections", 0))
             skipped += int(ct.get("skipped", 0))
             failed += int(ct.get("failed", 0))
+            not_modified += int(ct.get("not_modified", 0))
             first_file = (v.get("files") or [{}])[0].get("path", "")
             versions.append({"version": v.get("version", "current"),
                              "sections": int(st.get("sections", 0)),
@@ -1521,11 +2648,13 @@ def build_catalog(root, allowlist, fallback_now=None, hosts_state=None):
             "languages": cfg.get("languages", []),
             "status": status,
             "license": cfg["license"],
+            "profile_id": man.get("profile_id"),
             "manifest": "sources/%s/manifest.json" % sid,
             "manifest_sha256": sha256_hex(mpath.read_bytes()),
             "updated_at": man.get("updated_at"),
             "counts": {"docs": docs, "sections": sections,
-                       "skipped": skipped, "failed": failed},
+                       "skipped": skipped, "failed": failed,
+                       "not_modified": not_modified},
             "versions": versions,
         })
     updated = max([u for u in updated_candidates if u], default=None) \
@@ -1534,7 +2663,7 @@ def build_catalog(root, allowlist, fallback_now=None, hosts_state=None):
         "schema_version": SCHEMA_VERSION,
         "updated_at": updated,
         "snippet_max_chars": SNIPPET_MAX,
-        "distribution": {"base_url": base_url},
+        "distribution": distribution,
         "sources": sources,
     }
 
@@ -1601,6 +2730,88 @@ def prune_pending_gone(pending_by_source, source_id, kept_records):
     out = dict(pending_by_source)
     out[source_id] = kept
     return out
+
+
+def load_conditional_state(root):
+    """Per-page conditional-GET validators: {_state/conditional.json
+    shape} sources.<sid>.<page_key> -> {etag, last_modified,
+    final_url, canonical_url, updated_at}. Validators only -- never
+    a body, HTML, or full text. Missing/unreadable = no state."""
+    p = Path(root) / "_state" / "conditional.json"
+    if p.exists():
+        try:
+            data = read_json(p)
+            if isinstance(data, dict) and isinstance(data.get("sources"), dict):
+                return data
+        except Exception:
+            pass
+    return {"schema_version": 1, "updated_at": None, "sources": {}}
+
+
+def save_conditional_state(root, state, at=None):
+    state["schema_version"] = 1
+    state["updated_at"] = iso_z(at or now_utc())
+    state.setdefault("sources", {})
+    write_json(Path(root) / "_state" / "conditional.json", state)
+
+
+def _conditional_link_filter(cfg, eff):
+    """Predicate for persisting outlinks in conditional state:
+    in-scope (allowlist host + profile include prefixes, not
+    profile-excluded) absolute URLs only."""
+    hosts_set = {normalize_host(h, True) for h in cfg.get("hosts", [])}
+    inc = (eff.get("scope") or {}).get("include_path_prefixes") or \
+        (cfg.get("path_prefixes") or ["/"])
+    pats = (eff.get("scope") or {}).get("exclude_path_patterns") or []
+
+    def _ok(u):
+        p = urlsplit(u)
+        if host_of(u, True) not in hosts_set:
+            return False
+        if not url_matches_prefix(u, inc):
+            return False
+        path = p.path or "/"
+        return not any(fnmatch.fnmatchcase(path, pat) for pat in pats)
+    return _ok
+
+
+def merge_conditional_updates(existing, updates, kept_records, at_iso,
+                              link_filter=None):
+    """Fold one source's conditional updates into its stored state
+    and prune entries whose page is no longer in the kept snapshot.
+    Entries with neither validator are dropped (the server stopped
+    sending validators; there is nothing to condition on). When a
+    link_filter is given, stored outlinks are normalised to
+    in-scope URLs, capped at 50 per page."""
+    merged_keys = set()
+    for r in kept_records or []:
+        merged_keys |= _record_page_keys([r])
+
+    def _norm_entry(v):
+        nv = dict(v)
+        if link_filter is not None and nv.get("links") is not None:
+            nv["links"] = [u for u in nv.get("links") or []
+                           if link_filter(u)][:50]
+        return nv
+
+    out = {}
+    for k, v in (existing or {}).items():
+        if isinstance(v, dict):
+            out[k] = _norm_entry(v)
+    for k, v in (updates or {}).items():
+        if isinstance(v, dict) and (v.get("etag") or v.get("last_modified")):
+            nv = _norm_entry(v)
+            nv["updated_at"] = at_iso
+            out[k] = nv
+        else:
+            out.pop(k, None)
+    pruned = {}
+    for k, v in out.items():
+        canon = page_key(str(v.get("canonical_url"))) if v.get("canonical_url") else ""
+        final = page_key(str(v.get("final_url"))) if v.get("final_url") else ""
+        if k in merged_keys or canon in merged_keys or final in merged_keys:
+            pruned[k] = v
+    return pruned
 
 
 _COOLDOWN_HOURS = [6, 24, 72, 168]
@@ -1720,6 +2931,30 @@ def validate(root):
     except Exception as e:
         return ["allowlist unreadable: %s" % e], warnings
     cfgs = {c["id"]: c for c in allowlist.get("sources", [])}
+    # P1 profiles: resolve every source's effective profile and
+    # surface guardrail violations (unknown keys, loosened caps,
+    # allowlist/license overrides, legacy caps above global).
+    if allowlist.get("schema_version") not in (1, 2):
+        errors.append("allowlist schema_version not in (1, 2): %r"
+                      % (allowlist.get("schema_version"),))
+    if allowlist.get("snippet_max_chars", SNIPPET_MAX) != SNIPPET_MAX:
+        errors.append("allowlist snippet_max_chars != 240 (hard cap)")
+    _expected_profiles = {}
+    try:
+        _defaults_eff = normalized_defaults(allowlist.get("defaults"))
+    except Exception as _ex:
+        _defaults_eff = normalized_defaults(None)
+        errors.append("allowlist defaults invalid: %s" % _ex)
+    for _sid, _cfg in cfgs.items():
+        try:
+            _eff = _effective_with_defaults(_cfg, _defaults_eff)
+            _pid = compute_profile_id(_eff)
+            _expected_profiles[_sid] = (_eff, _pid)
+            for _le in legacy_guardrail_errors(_cfg, _defaults_eff):
+                errors.append("%s: %s" % (_sid, _le))
+        except Exception as _ex:
+            errors.append("%s: invalid profile: %s" % (_sid, _ex))
+    _expected_distribution = resolve_distribution(allowlist)
     removals = load_removals(root)
     hosts_state = load_hosts_state(root)
     # hosts state checks
@@ -1771,14 +3006,48 @@ def validate(root):
                                           % (_sid, _k))
         except Exception as _ex:
             errors.append("pending-gone.json unreadable: %s" % _ex)
+    # conditional-GET state (validators only), when present.
+    conditional_path = root / "_state" / "conditional.json"
+    if conditional_path.exists():
+        try:
+            _cond_data = read_json(conditional_path)
+            if _cond_data.get("schema_version") != 1 \
+                    or not isinstance(_cond_data.get("sources"), dict):
+                errors.append("conditional.json: bad header")
+            else:
+                for _sid2, _entries in _cond_data["sources"].items():
+                    if not isinstance(_entries, dict):
+                        errors.append("conditional.json %s: bad entries" % _sid2)
+                        continue
+                    for _k2, _e2 in _entries.items():
+                        if not isinstance(_e2, dict) \
+                                or set(_e2) & PROHIBITED_FIELDS \
+                                or set(_e2) - {"etag", "last_modified",
+                                               "final_url", "canonical_url",
+                                               "links", "updated_at"} \
+                                or not (_e2.get("etag") or _e2.get("last_modified")) \
+                                or len(str(_e2.get("etag") or "")) > 512 \
+                                or len(str(_e2.get("last_modified") or "")) > 128 \
+                                or ("links" in _e2 and (
+                                    not isinstance(_e2.get("links"), list)
+                                    or len(_e2["links"]) > 256
+                                    or any(not isinstance(x, str) or len(x) > 2048
+                                           for x in _e2["links"]))):
+                            errors.append("conditional.json %s %s: bad entry"
+                                          % (_sid2, _k2))
+        except Exception as _ex:
+            errors.append("conditional.json unreadable: %s" % _ex)
     catalog_path = root / "catalog.json"
     if not catalog_path.exists():
         return errors + ["catalog.json missing"], warnings
     catalog = read_json(catalog_path)
-    if catalog.get("schema_version") != 1:
-        errors.append("catalog schema_version != 1")
+    if catalog.get("schema_version") != SCHEMA_VERSION:
+        errors.append("catalog schema_version != %d" % SCHEMA_VERSION)
     if catalog.get("snippet_max_chars") != SNIPPET_MAX:
         errors.append("catalog snippet_max_chars != 240")
+    if catalog.get("distribution") != _expected_distribution:
+        errors.append("catalog distribution mismatch: %r != %r"
+                      % (catalog.get("distribution"), _expected_distribution))
     cat_ids = set()
     for src in catalog.get("sources", []):
         sid = src.get("id")
@@ -1805,9 +3074,18 @@ def validate(root):
         if sha256_hex(mpath.read_bytes()) != src.get("manifest_sha256"):
             errors.append("%s: manifest_sha256 mismatch" % sid)
         man = read_json(mpath)
-        if man.get("schema_version") != 1 or man.get("source_id") != sid:
+        if man.get("schema_version") != SCHEMA_VERSION or man.get("source_id") != sid:
             errors.append("%s: bad manifest header" % sid)
-        _cat_docs = _cat_sections = _cat_skipped = _cat_failed = 0
+        _exp_prof = _expected_profiles.get(sid)
+        if _exp_prof is not None:
+            _eeff, _epid = _exp_prof
+            if man.get("profile_id") != _epid or man.get("profile") != _eeff:
+                errors.append("%s: manifest profile/profile_id mismatch" % sid)
+            if src.get("profile_id") != _epid:
+                errors.append("%s: catalog profile_id mismatch" % sid)
+        if man.get("distribution") != _expected_distribution:
+            errors.append("%s: manifest distribution mismatch" % sid)
+        _cat_docs = _cat_sections = _cat_skipped = _cat_failed = _cat_notmod = 0
         for v in man.get("versions", []):
             counts = v.get("counts") or {}
             _vstats = v.get("stats") or {}
@@ -1815,6 +3093,12 @@ def validate(root):
             _cat_sections += int(_vstats.get("sections", 0))
             _cat_skipped += int(counts.get("skipped", 0))
             _cat_failed += int(counts.get("failed", 0))
+            _cat_notmod += int(counts.get("not_modified", 0))
+            if _exp_prof is not None and v.get("profile_id") != _exp_prof[1]:
+                errors.append("%s: version profile_id mismatch" % sid)
+            if v.get("index_schema") != INDEX_SCHEMA:
+                errors.append("%s: version index_schema != %d"
+                              % (sid, INDEX_SCHEMA))
             _ret = v.get("retention")
             if not isinstance(_ret, dict) \
                     or any(k not in _ret for k in DEFAULT_RETENTION):
@@ -1884,7 +3168,8 @@ def validate(root):
                 errors.append("%s: stats.sections mismatch" % sid)
             hosts_norm = {normalize_host(h, True) for h in cfg.get("hosts", [])}
             for r in all_records:
-                errs = validate_record(r, cfg, hosts_norm, removals)
+                errs = validate_record(r, cfg, hosts_norm, removals,
+                                       expected_profile=_exp_prof)
                 for e in errs:
                     errors.append("%s id=%s: %s" % (sid, r.get("id"), e))
                 # PII gate (P0): any email/contact pattern in stored
@@ -1912,11 +3197,13 @@ def validate(root):
                 ret = v.get("retention") or {}
                 retained_secs = (int(ret.get("retained_transient_sections", 0))
                                  + int(ret.get("retained_not_attempted_sections", 0))
+                                 + int(ret.get("retained_not_modified_sections", 0))
                                  + int(ret.get("retained_pending_gone_sections", 0)))
                 if retained_secs < len(all_records):
                     errors.append("%s: records present despite robots_unavailable-only crawl" % sid)
         _expected_counts = {"docs": _cat_docs, "sections": _cat_sections,
-                            "skipped": _cat_skipped, "failed": _cat_failed}
+                            "skipped": _cat_skipped, "failed": _cat_failed,
+                            "not_modified": _cat_notmod}
         if src.get("counts") != _expected_counts:
             errors.append("%s: catalog counts mismatch %s != manifest %s"
                           % (sid, src.get("counts"), _expected_counts))
@@ -1938,7 +3225,7 @@ def validate(root):
     return errors, warnings
 
 
-def validate_record(r, cfg, hosts_norm, removals):
+def validate_record(r, cfg, hosts_norm, removals, expected_profile=None):
     errs = []
     extra = set(r.keys()) - set(RECORD_FIELDS)
     if extra:
@@ -1952,7 +3239,22 @@ def validate_record(r, cfg, hosts_norm, removals):
         return errs
     if r["source"] != cfg["id"] or r["version"] != cfg.get("version", "current"):
         errs.append("source/version mismatch")
-    if len(r["snippet"]) > SNIPPET_MAX or r["snippet_chars"] != len(r["snippet"]):
+    if r.get("schema_version") != SCHEMA_VERSION:
+        errs.append("schema_version != %d" % SCHEMA_VERSION)
+    if expected_profile is None:
+        try:
+            expected_profile = profile_and_id(cfg)
+        except Exception as _ex:
+            errs.append("profile unresolvable: %s" % _ex)
+            expected_profile = (None, None)
+    _eff_exp, _pid_exp = expected_profile
+    if _pid_exp is not None and r.get("profile_id") != _pid_exp:
+        errs.append("profile_id mismatch (expected %s)" % _pid_exp)
+    _snip_cap = SNIPPET_MAX
+    if _eff_exp:
+        _snip_cap = min(int(((_eff_exp.get("extraction") or {}).get(
+            "snippet_max_chars") or SNIPPET_MAX)), SNIPPET_MAX)
+    if len(r["snippet"]) > _snip_cap or r["snippet_chars"] != len(r["snippet"]):
         errs.append("snippet bound/chars mismatch")
     if len(r["title"]) > 300:
         errs.append("title >300")
@@ -2043,6 +3345,27 @@ def _like_escape(token):
                  .replace("_", "\\_"))
 
 
+def _diversify_results(results, limit, per_page=1):
+    """Collapse sections per page (URL without fragment) in a
+    ranked result list (P1 search refinement): a section index
+    otherwise lets one long page flood the whole top-k (observed
+    live on MDN's Cascade layers page for "CSS cascade" and on
+    RFC info pages for "<topic> RFC" queries). Order is preserved;
+    at most `per_page` sections per page are kept, so a top-k
+    list spans up to k distinct pages. Deeper sections of a page
+    remain available via `read` on the page URL."""
+    out, counts = [], collections.Counter()
+    for res in results:
+        page = (res.get("url") or "").split("#", 1)[0]
+        if counts[page] >= per_page:
+            continue
+        counts[page] += 1
+        out.append(res)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def search_records(records, query, limit=5, source=None, lang=None,
                    version=None):
     """Local search contract (SCHEMA.md): NFKC-normalize, tokenize on
@@ -2052,7 +3375,9 @@ def search_records(records, query, limit=5, source=None, lang=None,
     (AND, then OR) which also serves <3-char tokens (e.g. 2-char
     CJK) that trigram cannot match. source/lang/version filters
     apply at every stage. Deterministic: FTS by BM25 rank then id;
-    LIKE by weighted occurrence score then id."""
+    LIKE by weighted occurrence score then id. Results collapse
+    to at most one section per page (P1) so one long page cannot
+    flood the top-k."""
     limit = max(1, min(int(limit or 5), 10))
     tokens = tokenize_query(query)
     if not tokens:
@@ -2063,7 +3388,8 @@ def search_records(records, query, limit=5, source=None, lang=None,
         " url TEXT NOT NULL, title TEXT NOT NULL, heading TEXT NOT NULL,"
         " heading_path TEXT NOT NULL, snippet TEXT NOT NULL, source TEXT NOT NULL,"
         " version TEXT NOT NULL, lang TEXT NOT NULL, fetched_at TEXT NOT NULL,"
-        " license_json TEXT NOT NULL, snapshot_sha256 TEXT NOT NULL)")
+        " license_json TEXT NOT NULL, profile_id TEXT NOT NULL,"
+        " snapshot_sha256 TEXT NOT NULL)")
     conn.execute(
         "CREATE VIRTUAL TABLE docs_fts USING fts5(title, heading, heading_path,"
         " snippet, content='docs', content_rowid='doc_rowid', tokenize='trigram')")
@@ -2074,23 +3400,26 @@ def search_records(records, query, limit=5, source=None, lang=None,
                      r["snippet"], r["source"], r["version"], r["lang"],
                      r["fetched_at"],
                      json.dumps(r["license"], ensure_ascii=False, sort_keys=True),
+                     str(r.get("profile_id") or ""),
                      sha256_hex(r["id"])))
-    conn.executemany("INSERT INTO docs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    conn.executemany("INSERT INTO docs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     conn.execute("INSERT INTO docs_fts(docs_fts) VALUES('rebuild')")
     conn.execute("INSERT INTO docs_fts(docs_fts) VALUES('integrity-check')")
     results = []
 
     def to_result(row, hit_snippet=None, score=0):
         (_rowid, rid, url, title, heading, hpath, snippet, src, ver, lang_,
-         fetched, lic) = row
+         fetched, lic, pid) = row
         return {"id": rid, "url": url, "title": title, "heading": heading,
                 "heading_path": json.loads(hpath),
                 "snippet": hit_snippet or snippet, "source": src,
                 "version": ver, "lang": lang_, "fetched_at": fetched,
-                "license": json.loads(lic), "score": score}
+                "license": json.loads(lic), "profile_id": pid or None,
+                "score": score}
 
     cols = ("d.doc_rowid, d.id, d.url, d.title, d.heading, d.heading_path,"
-            " d.snippet, d.source, d.version, d.lang, d.fetched_at, d.license_json")
+            " d.snippet, d.source, d.version, d.lang, d.fetched_at, d.license_json,"
+            " d.profile_id")
     filter_sql = ""
     filter_params = []
     if source:
@@ -2110,14 +3439,15 @@ def search_records(records, query, limit=5, source=None, lang=None,
                " WHERE docs_fts MATCH ?" % cols)
         sql += filter_sql
         sql += " ORDER BY rank, d.id LIMIT ?"
-        params = [match_expr] + filter_params + [limit]
+        # Over-fetch so per-page diversification can backfill.
+        params = [match_expr] + filter_params + [min(100, limit * 10)]
         out = []
         try:
             for row in conn.execute(sql, params).fetchall():
                 out.append(to_result(row[:-2], row[-1], round(row[-2], 6)))
         except sqlite3.Error:
             return []
-        return out
+        return _diversify_results(out, limit)
 
     def run_like(joiner):
         # One parenthesised (title/heading/path/snippet) group per
@@ -2146,10 +3476,10 @@ def search_records(records, query, limit=5, source=None, lang=None,
             scored.append(((-score, res["id"]), res))
         scored.sort(key=lambda x: x[0])
         out = []
-        for (neg, _rid), res in scored[:limit]:
+        for (neg, _rid), res in scored:
             res["score"] = -neg
             out.append(res)
-        return out
+        return _diversify_results(out, limit)
 
     if all(len(t) >= 3 for t in tokens):
         results = run_fts(" AND ".join(_fts_phrase(t) for t in tokens))
@@ -2182,22 +3512,27 @@ def cmd_crawl(args):
         selected = [c for c in selected if c["id"] in wanted]
     hosts_state = load_hosts_state(root)
     pending_state = load_pending_gone(root)
+    conditional_state = load_conditional_state(root)
+    _distribution = resolve_distribution(allowlist)
     summary = {"sources": {}}
     exit_code = 0
     for cfg in selected:
         sid = cfg["id"]
         write_source_json(root, cfg)
         existing = load_existing_records(root, sid)
-        rl = cfg.get("rate_limit") or {}
-        base = RealFetcher(timeout=int(rl.get("timeout_seconds", 18)),
-                           max_bytes=int(cfg.get("max_response_bytes", 2000000)))
-        fetcher = RateLimitedFetcher(base, default_delay=float(rl.get("delay_seconds", 1.0)))
         run_dt = now_utc()
         try:
+            _eff0, _pid0 = profile_and_id(cfg, allowlist=allowlist)
+            _b0 = _eff0["budget"]
+            base = RealFetcher(timeout=int(_b0.get("timeout_seconds", 18)),
+                               max_bytes=int(_b0.get("max_response_bytes", 2000000)))
+            fetcher = RateLimitedFetcher(base, default_delay=float(_b0.get("delay_seconds", 1.0)))
             result = crawl_source(
                 cfg, fetcher, removals=removals, now_fn=now_utc,
                 limit_pages=args.limit_pages, hosts_state=hosts_state,
-                force_unpause=args.force_unpause)
+                force_unpause=args.force_unpause,
+                conditional_state=(conditional_state.get("sources") or {}).get(sid) or {},
+                allowlist=allowlist)
         except Exception as ex:
             import traceback
             traceback.print_exc()
@@ -2218,7 +3553,11 @@ def cmd_crawl(args):
             pending_state.setdefault("sources", {})[sid] = new_pending
             merged1, _diff1 = merge_records(existing, combined)
             merged_clean, clean_info = clean_records(merged1)
-            merged, diff = merge_records(existing, merged_clean)
+            # Migrate retained legacy records onto schema v2 (this
+            # is a one-time, count-preserving transform).
+            merged_migrated, _mig_changed = migrate_records(
+                merged_clean, result.get("profile"), result.get("profile_id"))
+            merged, diff = merge_records(existing, merged_migrated)
         except Exception as ex:
             import traceback
             traceback.print_exc()
@@ -2247,7 +3586,8 @@ def cmd_crawl(args):
                       "fetched_to": result["fetched_to"],
                       "requests": result["requests"],
                       "limit_pages": args.limit_pages,
-                      "partial": bool(args.limit_pages is not None)}
+                      "partial": bool(args.limit_pages is not None),
+                      "discovery": result.get("discovery") or {}}
         man = build_manifest(
             cfg, files, stats, crawl_info, diff, result["counts"],
             result["skipped_counter"], result["failed_counter"],
@@ -2256,7 +3596,17 @@ def cmd_crawl(args):
             result["skipped_counter"].get("removed_by_removals", 0),
             built_at, built_at, git_head(root),
             noheadings=result["noheadings_fallback"],
-            retention=retention_info)
+            retention=retention_info,
+            profile=result.get("profile"), profile_id=result.get("profile_id"),
+            distribution=_distribution)
+        # Conditional-GET validators persist only on a gated,
+        # written snapshot (fingerprint semantics, DESIGN §5.5).
+        conditional_state.setdefault("sources", {})[sid] = \
+            merge_conditional_updates(
+                (conditional_state.get("sources") or {}).get(sid) or {},
+                result.get("conditional") or {}, merged, built_at,
+                link_filter=_conditional_link_filter(
+                    cfg, result.get("profile") or {}))
         # No-change run: preserve the previous manifest verbatim (timestamps,
         # crawl window, snapshot) so unchanged sources produce no git diff.
         mpath = root / "sources" / sid / "manifest.json"
@@ -2270,7 +3620,11 @@ def cmd_crawl(args):
                         and old_v.get("skipped") == new_v.get("skipped") \
                         and old_v.get("failed") == new_v.get("failed") \
                         and old_v.get("files") == new_v.get("files") \
-                        and old_v.get("retention") == new_v.get("retention"):
+                        and old_v.get("retention") == new_v.get("retention") \
+                        and (old_v.get("crawl") or {}).get("discovery") == \
+                            (new_v.get("crawl") or {}).get("discovery") \
+                        and old_man.get("profile_id") == man.get("profile_id") \
+                        and old_man.get("distribution") == man.get("distribution"):
                     man = old_man
             except Exception:
                 pass
@@ -2280,6 +3634,9 @@ def cmd_crawl(args):
             "diff": diff, "stats": stats, "retention": retention_info,
             "skipped": result["skipped_counter"],
             "failed": result["failed_counter"],
+            "not_modified": result["counts"].get("not_modified", 0),
+            "discovery": result.get("discovery") or {},
+            "profile_id": result.get("profile_id"),
             "stopped": result["stopped"],
             "requests": result["requests"],
             "noheadings_fallback": result["noheadings_fallback"],
@@ -2287,6 +3644,7 @@ def cmd_crawl(args):
     write_catalog(root, allowlist, hosts_state=hosts_state)
     save_hosts_state(root, hosts_state)
     save_pending_gone(root, pending_state)
+    save_conditional_state(root, conditional_state)
     results_dir = root / "results"
     results_dir.mkdir(exist_ok=True)
     (results_dir / "crawl-latest.json").write_text(
@@ -2304,6 +3662,10 @@ def cmd_build(args):
     pending_state = load_pending_gone(root)
     _pending_existed = (root / "_state" / "pending-gone.json").exists()
     _pending_changed = False
+    conditional_state = load_conditional_state(root)
+    _cond_existed = (root / "_state" / "conditional.json").exists()
+    _cond_changed = False
+    _distribution = resolve_distribution(allowlist)
     for cfg in allowlist["sources"]:
         sid = cfg["id"]
         write_source_json(root, cfg)
@@ -2319,9 +3681,16 @@ def cmd_build(args):
         # with meta-description transfer); idempotent.
         cleaned, clean_info = clean_records(kept)
         merged, diff = merge_records(kept, cleaned)
+        # Schema v1 -> v2 migration (profile_id stamp + per-source
+        # snippet cap); idempotent once migrated.
+        _eff_b, _pid_b = profile_and_id(cfg, allowlist=allowlist)
+        migrated, _mig_changed = migrate_records(merged, _eff_b, _pid_b)
+        if _mig_changed:
+            merged, diff = merge_records(kept, migrated)
         transformed = bool(removed_by_removals or clean_info.get("chrome_dropped_records")
                            or clean_info.get("pii_redacted_records")
-                           or clean_info.get("meta_transferred_records"))
+                           or clean_info.get("meta_transferred_records")
+                           or _mig_changed)
         if removed_by_removals:
             # count current records removed by removals as removed in diff
             diff = dict(diff)
@@ -2329,8 +3698,27 @@ def cmd_build(args):
         files, stats = write_shards(root, sid, cfg.get("version", "current"), merged)
         removed_pages = len({r.get("canonical_url") for r in records} - {
             r.get("canonical_url") for r in kept}) if removed_by_removals else 0
+        # Header migration to schema v2 (profile/distribution are
+        # deterministic functions of the allowlist).
+        man["schema_version"] = SCHEMA_VERSION
+        man["profile_id"] = _pid_b
+        man["profile"] = _eff_b
+        man["distribution"] = _distribution
+        man["snippet_max_chars"] = SNIPPET_MAX
         for v in man.get("versions", []):
             v["files"] = files
+            v["profile_id"] = _pid_b
+            v["index_schema"] = INDEX_SCHEMA
+            _vc = dict(v.get("counts") or {})
+            _vc.setdefault("not_modified", 0)
+            v["counts"] = {"fetched": int(_vc.get("fetched", 0)),
+                           "skipped": int(_vc.get("skipped", 0)),
+                           "failed": int(_vc.get("failed", 0)),
+                           "not_modified": int(_vc.get("not_modified", 0))}
+            _vcrawl = dict(v.get("crawl") or {})
+            _vcrawl.setdefault("discovery", {})
+            _vcrawl["profile_id"] = _pid_b
+            v["crawl"] = _vcrawl
             old_stats = v.get("stats") or {}
             old_stats.update(stats)
             old_stats["noheadings_fallback"] = old_stats.get("noheadings_fallback", 0)
@@ -2356,6 +3744,14 @@ def cmd_build(args):
             pending_state.get("sources") or {}, sid, merged)
         if pending_state["sources"].get(sid) != _before_pending:
             _pending_changed = True
+        _before_cond = (conditional_state.get("sources") or {}).get(sid)
+        if _before_cond:
+            conditional_state.setdefault("sources", {})[sid] = \
+                merge_conditional_updates(
+                    _before_cond, {}, merged, iso_z(now_utc()),
+                    link_filter=_conditional_link_filter(cfg, _eff_b))
+            if conditional_state["sources"].get(sid) != _before_cond:
+                _cond_changed = True
         if removed_by_removals:
             man["removals_applied"] = int(man.get("removals_applied", 0)) + removed_by_removals
         write_json(mpath, man)
@@ -2381,6 +3777,8 @@ def cmd_build(args):
         save_hosts_state(root, hosts_state)
     if _pending_existed and _pending_changed:
         save_pending_gone(root, pending_state)
+    if _cond_existed and _cond_changed:
+        save_conditional_state(root, conditional_state)
     write_catalog(root, allowlist, hosts_state=hosts_state)
     print(json.dumps({"built": True}, sort_keys=True))
     return 0

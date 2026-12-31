@@ -9,7 +9,12 @@
 # retention + shrink gate before any index data is written.
 # If a scheduled run produces no data changes in the first week of a month,
 # a heartbeat commit touches updated_at fields (60-day inactivity guard).
-# No secrets: the default GITHUB_TOKEN with contents:write is enough.
+# No secrets: the default GITHUB_TOKEN with job-scoped
+# contents:write (+ actions:write to dispatch the Pages deploy) is
+# enough. All actions are pinned to full commit SHAs; runner is
+# ubuntu-24.04. Pushes made with GITHUB_TOKEN do not trigger other
+# workflows, so after a successful index/health commit this
+# workflow dispatches pages.yml explicitly (see the last steps).
 
 name: crawl-index
 
@@ -40,7 +45,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: crawl-index
@@ -48,16 +53,19 @@ concurrency:
 
 jobs:
   crawl:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
+    permissions:
+      contents: write
+      actions: write
     env:
       PYTHONUNBUFFERED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -103,16 +111,18 @@ jobs:
 
       - name: Upload crawl summary
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: crawl-summary
           path: results/
           if-no-files-found: ignore
 
       - name: Commit index updates (success only)
+        id: commit-index
         if: steps.crawl.outcome == 'success'
         run: |
           set -euo pipefail
+          echo "pushed=false" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog.json sources _state
@@ -121,16 +131,19 @@ jobs:
           else
             git commit -m "chore(index): scheduled crawl update [skip ci]"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Persist host health (always: crawl, validation, or other failure)
+      - name: "Persist host health (always: crawl, validation, or other failure)"
         # Runs even when crawl succeeded but validation/commit failed;
         # after a successful index commit the tree is clean for
         # _state and this is a no-op. cmd_crawl persists health and
         # pending-gone strikes in-process on gate failures too (§5.5).
+        id: commit-health
         if: always()
         run: |
           set -euo pipefail
+          echo "pushed=false" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add _state
@@ -139,4 +152,14 @@ jobs:
           else
             git commit -m "chore(state): persist crawler host health [skip ci]"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Dispatch Pages deploy after a data push
+        # GITHUB_TOKEN pushes do not trigger push workflows, so
+        # the Pages publish is dispatched explicitly when (and only
+        # when) this run actually pushed index/state changes.
+        if: always() && (steps.commit-index.outputs.pushed == 'true' || steps.commit-health.outputs.pushed == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

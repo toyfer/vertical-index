@@ -2,15 +2,18 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "vertical-index manifest",
   "type": "object",
-  "required": ["schema_version", "source_id", "updated_at", "snippet_max_chars", "ua", "robots_policy", "versions", "removals_applied"],
+  "required": ["schema_version", "source_id", "profile_id", "profile", "distribution", "updated_at", "snippet_max_chars", "ua", "robots_policy", "versions", "removals_applied"],
   "properties": {
-    "schema_version": {"type": "integer", "const": 1},
+    "schema_version": {"type": "integer", "const": 2},
     "source_id": {"type": "string"},
+    "profile_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "profile": {"type": "object"},
+    "distribution": {"type": "object", "required": ["base_url", "mirrors"], "properties": {"base_url": {"type": "string"}, "mirrors": {"type": "array", "items": {"type": "string"}}}},
     "updated_at": {"type": "string"},
     "snippet_max_chars": {"type": "integer", "const": 240},
     "ua": {"type": "string"},
     "robots_policy": {"type": "string"},
-    "versions": {"type": "array", "items": {"type": "object", "required": ["version", "snapshot_commit", "built_at", "index_schema", "stats", "files", "crawl", "diff", "counts", "skipped", "failed", "skipped_items", "failed_items", "retention"], "properties": {"retention": {"type": "object", "description": "P0 retention accounting: retained_transient_*/retained_not_attempted_* vs removed_policy_*/removed_gone_* page/section counts, partial flag, and clean-transform counts (pii/chrome/meta)"}, "build_transform": {"type": "object"}}}},
+    "versions": {"type": "array", "items": {"type": "object", "required": ["version", "profile_id", "snapshot_commit", "built_at", "index_schema", "stats", "files", "crawl", "diff", "counts", "skipped", "failed", "skipped_items", "failed_items", "retention"], "properties": {"profile_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"}, "index_schema": {"type": "integer", "const": 2}, "crawl": {"type": "object", "properties": {"discovery": {"type": "object"}}}, "retention": {"type": "object", "description": "P0/P1 retention accounting: retained_transient_*/retained_not_attempted_*/retained_not_modified_*/retained_pending_gone_* vs removed_policy_*/removed_gone_* page/section counts, partial flag, and clean-transform counts (pii/chrome/meta)"}, "build_transform": {"type": "object"}}}},
     "removals_applied": {"type": "integer", "minimum": 0}
   }
 }

@@ -1,0 +1,63 @@
+# Publish the static index (catalog -> manifests -> shards) to
+# GitHub Pages. This is the primary distribution endpoint
+# (distribution.base_url); the raw.githubusercontent.com URLs are
+# the fallback mirror. Runs on every push to main (data commits
+# made by a human token) and on workflow_dispatch; the crawl
+# workflow additionally dispatches this workflow after its own
+# GITHUB_TOKEN pushes, which cannot trigger push workflows.
+# All actions are pinned to full commit SHAs (verified against
+# the upstream tags). No crawl happens here; the artifact is a
+# plain copy of catalog.json, sources/** and schema/**.
+# Note the cache behaviour this implies for readers: raw GitHub
+# content is cached for ~300s, Pages responses for ~10 minutes;
+# readers verify shard sha256 from the manifest regardless.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        with:
+          enablement: true
+
+      - name: Assemble static site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp catalog.json _site/catalog.json
+          cp -r sources _site/sources
+          cp -r schema _site/schema
+          touch _site/.nojekyll
+          du -sh _site
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

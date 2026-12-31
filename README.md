@@ -16,7 +16,7 @@ Schema: [`SCHEMA.md`](SCHEMA.md). Removal requests: [`TAKEDOWN.md`](TAKEDOWN.md)
 No third-party dependencies: Python 3.11+ standard library only.
 
 ```sh
-python3 -m unittest discover -s tests          # 74 tests, no network
+python3 -m unittest discover -s tests          # 98 tests, no network
 python3 scripts/crawler.py crawl --source python --limit-pages 20
 python3 scripts/crawler.py validate            # CI gates (schema/robots/size/secrets/PII…)
 python3 scripts/crawler.py search "Python asyncio" --limit 5
@@ -39,26 +39,34 @@ scheduled-workflow disable).
 
 ```
 catalog.json                 single entry point → sources → manifests → shards
-config/allowlist.json        sources, seeds, path prefixes, license, rate, max_pages
+config/allowlist.json        global profile defaults + per-source profile overrides (schema v2)
 sources/<id>/source.json     per-source mirror of its allowlist entry
-sources/<id>/manifest.json   snapshot stats, files+sha256, diff, skipped/failed accounting
+sources/<id>/manifest.json   snapshot stats, files+sha256, diff, profile, discovery/retention accounting
 sources/<id>/versions/current/docs.jsonl.gz   section records (id-sorted, gzip mtime=0)
 _state/hosts.json            crawler operational state (fingerprints, health, robots cache summary)
+_state/conditional.json      per-page ETag/Last-Modified validators + stored outlinks (URLs only)
 _state/pending-gone.json     two-strike 404/410 confirmation strikes
 removals.json                permanent removals (applied on every crawl/build)
-schema/*.schema.json         JSON Schemas for record/catalog/manifest
+schema/*.schema.json         JSON Schemas (v2) for record/catalog/manifest
 scripts/crawler.py           crawl/build/validate/search CLI
+scripts/discovery.py         sitemap (incl. gzipped/index) + llms.txt link parsing, stdlib XML
 scripts/extract.py           heading-section extraction + snippet generation
 scripts/urlnorm.py           URL normalization (DESIGN §3.10)
 scripts/robots9309.py        RFC 9309 robots parser
 scripts/search_eval.py       local search-quality smoke eval
 .github/workflows/crawl.yml  weekly + manual crawl, gated commit
+.github/workflows/pages.yml  GitHub Pages deploy of catalog/sources/schema (primary distribution)
 ```
 
-Distribution base URL is abstracted: all paths in catalog/manifests are
-repo-relative and resolve against `distribution.base_url`
-(default `https://raw.githubusercontent.com/toyfer/vertical-index/main/`).
-Switching to GitHub Pages / R2 / a Worker proxy needs no schema change.
+Distribution is abstracted and GitHub-Pages-first: all paths in
+catalog/manifests are repo-relative and resolve against
+`distribution.base_url` (`https://toyfer.github.io/vertical-index/`),
+with `distribution.mirrors` listing the raw GitHub URL as fallback.
+Readers resolve `VERTICAL_INDEX_BASE_URL` (env) → catalog
+`distribution` → built-in defaults (see the reader contract in
+SCHEMA.md). Switching mirrors needs no schema change. Note Pages
+caches responses for ~10 minutes (raw GitHub content ~300 s), so
+readers verify manifest/shard sha256 as documented there.
 
 ## Allowlist & licenses (PoC sources)
 
@@ -70,8 +78,24 @@ Switching to GitHub Pages / R2 / a Worker proxy needs no schema change.
 | digital-agency | digital.go.jp | JP Government Standard Terms | デジタル庁 (Digital Agency) |
 | rfc | rfc-editor.org | IETF Trust Legal Provisions | IETF Trust / RFC Editor |
 
-Only these hosts/path-prefixes are crawled. Every page outcome is accounted
-in the manifest as `fetched`, `skipped`, or `failed` with a reason code —
+Only these hosts/path-prefixes are crawled. Per-source `profile`
+overrides (discovery/sitemap/llms.txt/depth, scope include/exclude,
+budget, extraction selectors/table-mode/snippet, metadata) may only
+**tighten** the global defaults in `config/allowlist.json` — unknown
+keys are rejected, caps can only shrink, the rate can only slow, and
+robots/noindex/noarchive/nosnippet, allowlist, license, removals and
+PII rules cannot be overridden by a profile at all (see SCHEMA.md).
+The effective profile is hashed into `profile_id`, recorded in every
+manifest and record. Discovery prefers seeds, then sitemap
+candidates (robots `Sitemap:` entries and/or configured URLs,
+lastmod-descending, gzipped/index sitemaps supported, hard caps),
+then llms.txt links (links only — `llms-full.txt` is never fetched),
+with link BFS as fallback, all robots/allowlist-checked and counted.
+Unchanged pages are revalidated with conditional GET
+(ETag/Last-Modified from `_state/conditional.json`); a 304 is
+accounted as `not_modified` and keeps the prior records.
+Every page outcome is accounted in the manifest as `fetched`,
+`not_modified`, `skipped`, or `failed` with a reason code —
 nothing is silently dropped. Robots.txt failures are fail-closed
 (`robots_unavailable`, ≤500 KiB, manual redirects capped at 5, cached
 ≤24 h); 401/403/429/CAPTCHA-like challenges stop the host, and a
@@ -93,38 +117,51 @@ not an ordinary delete commit.
 
 ## Limits & status
 
-PoC caps: ≤70 fetched pages/source (50 for RFC), ≤1 req/s/host (and any
-stricter `Crawl-delay`), 18 s timeout, ≤2 MB page responses (robots.txt
-≤500 KiB), ≤5 manually-followed, robots-checked redirects, snippet
-≤240 chars, record ≤4 KiB, shard files ≤25 MB target.
+PoC/P1 caps: ≤70 fetched pages/source/run (50 for RFC; ≤280 attempts,
+200 for RFC), ≤1 req/s/host (and any stricter `Crawl-delay`), 18 s
+timeout, ≤2 MB page responses (robots.txt ≤500 KiB, sitemap ≤5 MB /
+≤10 index children / ≤2,000 stored entries per run, llms.txt
+≤500 KiB / ≤500 links), ≤5 manually-followed, robots-checked
+redirects, BFS depth ≤4 by default (≤3/2 per profile), snippet
+≤240 chars, record ≤4 KiB, shard files ≤25 MB target. A run's
+fetched-page cap is unchanged, but the published snapshot is the
+retention union across runs (see SCHEMA.md), so doc counts can grow
+when discovery order changes — that is how P1's sitemap discovery
+expanded coverage (below) without raising any per-run cap.
 
-Status after the P0 fixes (live recrawl of python + rfc on 2026-12-31,
-other sources regenerated by deterministic `build`): 4,241 section
-records, 0 failed pages in the recrawls:
+Status after P1 (schema-v2 migration by deterministic `build`, then
+live crawls on 2026-12-31 — one full crawl per source, plus a second
+incremental crawl for python/mdn/digital-agency/rfc exercising
+conditional GET; Cloudflare's host sends no ETag/Last-Modified, so
+its pages cannot be conditional-GET — verified by header probe and
+zero stored validators): 9,137 section records, 0 failed pages in
+the latest run of every source:
 
-| source | pages | sections | gz | failed |
+| source | pages | sections | gz | latest run: fetched / not_modified / failed |
 |---|---|---|---|---|
-| python | 72 | 590 | 107 KiB | 0 |
-| mdn | 70 | 880 | 163 KiB | 0 |
-| cloudflare | 60 | 892 | 141 KiB | 0 |
-| digital-agency | 60 | 841 | 195 KiB | 0 |
-| rfc | 50 | 1,038 | 183 KiB | 0 |
+| python | 139 | 1,129 | 220 KiB | 70 / 69 / 0 |
+| mdn | 139 | 1,700 | 368 KiB | 70 / 3 / 0 |
+| cloudflare | 115 | 1,950 | 352 KiB | 60 / 0 / 0 |
+| digital-agency | 165 | 3,220 | 854 KiB | 60 / 60 / 0 |
+| rfc | 100 | 1,138 | 208 KiB | 50 / 10 / 0 |
 
-(The python page count includes 2 retained prior-snapshot pages not
-reached by the recrawl's BFS; see the manifest `retention` block.
-Python sections dropped from 832 to 590 because 245 Sphinx chrome
-sections — `Navigation` ×140, `This page` ×64, `Next topic` ×41 —
-are now excluded at extraction, with 68 meta-description snippets
-moved onto their intended first sections.)
+Before P1 (P0 snapshot): 4,241 sections / 312 pages. Sitemap
+discovery found 7 entries for python (0 in-scope), 68,334 for MDN
+(1,882 queued after the 2,000-entry cap; gzipped children), 9,516
+for Cloudflare, 6,663 for digital-agency and 10,282 for RFC
+(all truncated at the cap, counted in each manifest's `discovery`
+block); llms.txt yielded 113 links for Cloudflare and 404/0 for
+python/MDN. Repository tracked size is ~3.6 MB including the
+~0.9 MB conditional-GET state file.
 
 Rebuild is byte-identical (verified by hashing shards/catalog/
 manifests across two `build` runs); `validate` passes with **zero
-errors and zero warnings** (the 10 RFC author-address emails are now
-redacted at extraction/storage and any email pattern is a hard
-validation error). Local search eval (`search_eval.py`, 37 queries):
-recall@5 improved from 18/37 ≈ 0.49 (phrase-only search) to 30/37 ≈
-0.81 under the P0 search contract; the remaining misses are coverage/
-ranking (e.g. no dedicated asyncio page within the 70-page Python
-cap), not zero-hit multiword queries. See `docs/DESIGN.md` §9 for the
-full acceptance gates. Code is MIT ([`LICENSE`](LICENSE)); index
-records follow each source's license above.
+errors and zero warnings**. Local search eval (`search_eval.py`,
+37 queries) holds at 30/37 ≈ 0.81: P1 search collapses results to
+one section per page (a long page can no longer flood the top-5),
+which offset the ranking dilution from the larger sitemap-grown
+snapshot; remaining misses are coverage (e.g. no dedicated asyncio
+page yet) not zero-hit queries. See `docs/DESIGN.md` §9/§10 for the
+full acceptance gates and the P1 addendum. Code is MIT
+([`LICENSE`](LICENSE)); index records follow each source's license
+above.

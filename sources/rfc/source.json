@@ -18,6 +18,16 @@
     "/rfc/",
     "/info/"
   ],
+  "profile": {
+    "budget": {
+      "max_pages": 50
+    },
+    "discovery": {
+      "llms_txt": "off",
+      "max_depth": 2,
+      "sitemap": "auto"
+    }
+  },
   "rate_limit": {
     "delay_seconds": 1.0,
     "max_redirects": 5,

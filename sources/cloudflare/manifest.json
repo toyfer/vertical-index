@@ -1,43 +1,154 @@
 {
-  "built_at": "2026-12-31T13:10:27Z",
+  "built_at": "2026-12-31T14:37:18Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 240,
+      "max_pages": 60,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 2,
+      "seeds": [
+        "https://developers.cloudflare.com/",
+        "https://developers.cloudflare.com/workers",
+        "https://developers.cloudflare.com/pages",
+        "https://developers.cloudflare.com/d1"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "Cloudflare, Inc.",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "Cloudflare, Inc.",
+        "id": "Cloudflare-Website-Terms",
+        "url": "https://www.cloudflare.com/terms/"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "developers.cloudflare.com"
+      ],
+      "include_path_prefixes": [
+        "/"
+      ],
+      "path_prefixes": [
+        "/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
   "removals_applied": 0,
   "robots_policy": "RFC9309",
-  "schema_version": 1,
+  "schema_version": 2,
   "snippet_max_chars": 240,
   "source_id": "cloudflare",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T13:10:27Z",
+  "updated_at": "2026-12-31T14:37:18Z",
   "versions": [
     {
-      "built_at": "2026-12-31T13:10:27Z",
+      "built_at": "2026-12-31T14:37:18Z",
       "counts": {
         "failed": 0,
         "fetched": 60,
-        "skipped": 1237
+        "not_modified": 0,
+        "skipped": 2304
       },
       "crawl": {
-        "fetched_from": "2026-12-31T13:09:27Z",
-        "fetched_to": "2026-12-31T13:10:27Z",
-        "requests": 62
+        "discovery": {
+          "discovered_in_scope": 2112,
+          "discovered_out_of_scope": 0,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {},
+          "llms_fetches": 1,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 113,
+          "llms_links": 113,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 2,
+          "profile_excluded": 0,
+          "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
+          "seeds": 4,
+          "sitemap_duplicates": 1,
+          "sitemap_entries": 9516,
+          "sitemap_errors": {},
+          "sitemap_fetches": 2,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 1999,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 0,
+          "sitemap_truncated": true,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2026-12-31T14:35:19Z",
+        "fetched_to": "2026-12-31T14:37:17Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
+        "requests": 123
       },
       "diff": {
-        "added": 2,
-        "changed": 0,
-        "removed": 0,
-        "unchanged": 890
+        "added": 1085,
+        "changed": 7,
+        "removed": 27,
+        "unchanged": 858
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 144834,
+          "bytes": 360853,
           "path": "sources/cloudflare/versions/current/docs.jsonl.gz",
-          "records": 892,
-          "sha256": "650d689cf5d38e8ce0162b90d39935749fd4c5d5553b437c29ca43e4be411d8a"
+          "records": 1950,
+          "sha256": "bb381087da5acc734443c9f718a26e743417cd85f3a70f04c443e4a71cc787dd"
         }
       ],
-      "index_schema": 1,
+      "index_schema": 2,
+      "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
       "retention": {
         "chrome_dropped_records": 0,
         "meta_transferred_records": 0,
@@ -48,36 +159,26 @@
         "removed_gone_sections": 0,
         "removed_policy_pages": 0,
         "removed_policy_sections": 0,
-        "retained_not_attempted_pages": 0,
-        "retained_not_attempted_sections": 0,
+        "retained_not_attempted_pages": 22,
+        "retained_not_attempted_sections": 173,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
         "retained_pending_gone_pages": 0,
         "retained_pending_gone_sections": 0,
-        "retained_transient_pages": 0,
-        "retained_transient_sections": 0
+        "retained_transient_pages": 33,
+        "retained_transient_sections": 643
       },
       "skipped": [
         {
-          "count": 63,
+          "count": 94,
           "reason": "allowlist_out"
         },
         {
-          "count": 1173,
+          "count": 2210,
           "reason": "max_pages_exceeded"
-        },
-        {
-          "count": 1,
-          "reason": "too_large"
         }
       ],
       "skipped_items": [
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/cloudflare-docs"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://dash.cloudflare.com/"
-        },
         {
           "reason": "allowlist_out",
           "url": "https://discord.cloudflare.com/"
@@ -116,127 +217,11 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/forge"
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fpipelines%2Foverview"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/earendil-works/pi/blob/v1.11.0/packages/durable/CHANGELOG.md"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/earendil-works/pi/blob/v1.11.0/packages/ai/CHANGELOG.md"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/agents/releases/tag/agents%400.38.0"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fworkers-and-pages%2Fobservability"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://modelcontextprotocol.io/seps/3415-events-extension"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/terraform-provider-cloudflare/issues/new/choose"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/registry/packages/cloudflare"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/blog/pulumi-hearts-opensource"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/pulumi/pulumi"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/docs/languages-sdks"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/registry"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/product/pulumi-cloud"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/ai"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/product/esc"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.pulumi.com/docs"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/cloudflare-go"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/cloudflare-typescript"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/cloudflare-python"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fworkers%2Fcontainers"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/Electroid/queues-demo"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://openfeature.dev/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fcloudflare%2Ftemplates%2Ftree%2Fmain%2Fworker-publisher-template"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://worker-publisher-template.templates.workers.dev/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/templates/tree/main/worker-publisher-template"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fcloudflare%2Fvibesdk"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://github.com/cloudflare/vibesdk"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://build.cloudflare.dev/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://youtu.be/cK_leoJsBWY?si=4u6BIy_uBOZf9Ve8"
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fpipelines%2Fsinks"
         },
         {
           "reason": "allowlist_out",
@@ -248,493 +233,737 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://cloudflare.pay/"
+          "url": "https://github.com/cloudflare/agents/tree/main/openai-sdk/chess-app"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://blog.cloudflare.com/wallets"
+          "url": "https://dash.cloudflare.com/sign-up"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.youtube.com/watch?v=JUFdbkiDN2U"
+          "url": "https://nodejs.org/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://iceberg.apache.org/"
+          "url": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/serverless/what-is-serverless"
+          "url": "https://github.com/cloudflare/agents"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://iceberg.apache.org/vendors"
+          "url": "https://chatgpt.com/plugins"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://discord.com/channels/595317990191398933/893253103695065128"
+          "url": "https://modelcontextprotocol.io/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://community.cloudflare.com/c/developers/images/63"
+          "url": "https://developers.openai.com/apps-sdk"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fstream"
+          "url": "https://dash.cloudflare.com/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/video-streaming/how-webrtc-works"
+          "url": "https://www.npmjs.com/package/postal-mime"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/cdn/glossary/anycast-network"
+          "url": "https://slack.com/create"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack"
+          "url": "https://api.slack.com/apps"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/plans"
+          "url": "https://api.slack.com/start/distributing"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://blog.postman.com/intro-to-apis-history-of-apis"
+          "url": "https://api.slack.com/interactivity"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/security/what-is-a-supply-chain-attack"
+          "url": "https://api.slack.com/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://community.cloudflare.com/c/security/security-center/65"
+          "url": "https://github.com/websockets/wscat"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/access-management/what-is-sase"
+          "url": "https://www.weatherapi.com/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/learning/security/glossary/what-is-zero-trust"
+          "url": "https://github.com/earendil-works/pi/tree/main/packages/codemode"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cloudflare.com/plans/zero-trust-services"
+          "url": "https://github.com/cloudflare/agents/releases/tag/agents%400.31.0"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/traffic-controls"
+          "reason": "allowlist_out",
+          "url": "https://standardschema.dev/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/releases/tag/agents%400.35.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.npmjs.com/package/devtools-protocol"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2F%3Azone%2Fai"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://blog.cloudflare.com/cloudflare-ai-audit-control-ai-content-crawlers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/agents-as-tools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://zod.dev/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://valibot.dev/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://contentsignals.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://blog.cloudflare.com/content-signals-policy"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web-bot-auth.cloudflare-browser-rendering-085.workers.dev/.well-known/http-message-signatures-directory"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/draft-meunier-web-bot-auth-architecture"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2F%3Azone%2Fanalytics%2Frequests"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.cloudflare.com/partners"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/login"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://blog.cloudflare.com/understand-and-reduce-your-carbon-impact-with-cloudflare"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://blog.cloudflare.com/cloudflare-committed-to-building-a-greener-internet"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fworkers%2Fworkflows"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/sign-up/workers-and-pages"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.npmjs.com/downloading-and-installing-node-js-and-npm"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://viteplus.dev/guide/env"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/tc39/proposal-decorators"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/vue-chat"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/ai-chat"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/agents/loop-control"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/ai-sdk-core/middleware"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/tool-loop-agent"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/agents/overview"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/agents/subagents"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/plivo-voice-agent"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/telnyx-voice-agent"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.anthropic.com/research/building-effective-agents"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai-sdk.dev/docs/foundations/agents"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://opencode.ai/v2/docs/build/sdk"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://opencode.ai/v2/docs/build/sdk/cloudflare"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fcloudflare%2Fagents%2Ftree%2Fmain%2Fexamples%2Fnext%2Fharnesses%2Fopencode"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/blob/main/examples/next/harnesses/opencode/src/sockets.ts"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://opencode.ai/v2/docs/build/plugins"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://earendil.com/posts/pi-durable"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/next/harnesses/pi"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/earendil-works/pi/tree/main/packages/durable"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fobservability%2Fsettings"
         },
         {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/main/examples/computer-skills"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/computer/tree/main/packages/computer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/computer/blob/main/docs/17_isolate_javascript.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/blob/main/docs/shell/migrating-to-computer.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/blob/main/docs/think/index.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/tree/b372289fdee424366b6bd8a8ae9923afb3ac803f/examples/assistant"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/earendil-works/pi/tree/main/packages/ai"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/agents/blob/main/docs/agents/lifecycle.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai.google.dev/gemini-api/docs/openai"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ai.google.dev/gemini-api/docs/thought-signatures?generate-content=true"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/capnweb"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/computer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tanstack.com/ai"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/cloudflare/computer/tree/main/docs"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fai%2Fai-gateway"
+        },
+        {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/cloud-and-saas-findings"
+          "url": "https://developers.cloudflare.com/ai-gateway/configuration/custom-costs"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/email-security"
+          "url": "https://developers.cloudflare.com/ai-gateway/configuration/request-handling"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/cloud-workload-security"
+          "url": "https://developers.cloudflare.com/ai-gateway/evaluations/add-human-feedback-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/data-loss-prevention"
+          "url": "https://developers.cloudflare.com/ai-gateway/evaluations/add-human-feedback-bindings"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/remote-browser-isolation"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/caching"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/reusable-components"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/dlp/set-up-dlp"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/integrations"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/guardrails/set-up-guardrail"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/dns"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/policies"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/1.1.1.1"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/prompt-caching"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/registrar"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/routing/dynamic-routing"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/dmarc-management"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/routing/dynamic-routing/json-configuration"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/tunnel"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/routing/model-aliases"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/mesh"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/routing/multi-provider-routing"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/magic-transit"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/spend-limits"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-wan"
+          "url": "https://developers.cloudflare.com/ai-gateway/features/unified-billing"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/network-interconnect"
+          "url": "https://developers.cloudflare.com/ai-gateway/get-started"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/spectrum"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/aig-workers-ai-binding"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/byoip"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/android-studio"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/monetization-gateway"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/claude-desktop"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cache"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/cursor"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/speed"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/github-copilot-cli"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/load-balancing"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/openai-codex"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/waiting-room"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/pi"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/argo-smart-routing"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/vs-code"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/zaraz"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/pi-ai"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/observability"
+          "url": "https://developers.cloudflare.com/ai-gateway/integrations/vercel-ai-sdk"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/analytics"
+          "url": "https://developers.cloudflare.com/ai-gateway/observability/custom-metadata"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/web-analytics"
+          "url": "https://developers.cloudflare.com/ai-gateway/observability/logging"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/logs"
+          "url": "https://developers.cloudflare.com/ai-gateway/observability/otel-integration"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/observability/logs/log-explorer"
+          "url": "https://developers.cloudflare.com/ai-gateway/tutorials/create-first-aig-workers"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/health-checks"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/chat-completion"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/fundamentals/get-started"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/providers/anthropic"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cf/get-started"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/providers/openai"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cf/get-started/first-worker"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/providers/openrouter"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers-ai/models"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/providers/workersai"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/get-started"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/rest-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/images/get-started/introduction"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/universal"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cf/get-started/resources"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/websockets-api/non-realtime-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cf/wrangler"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/websockets-api/realtime-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/use-cases/solutions"
+          "url": "https://developers.cloudflare.com/ai-gateway/usage/worker-binding-methods"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/use-cases/solutions/prepare-storefront-for-ai-agents"
+          "url": "https://developers.cloudflare.com/ai-search/agent-sdks/agents-sdk"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/use-cases/solutions/stop-malicious-bots"
+          "url": "https://developers.cloudflare.com/ai-search/agent-sdks/ai-sdk"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/use-cases/solutions/stop-account-takeover-attacks"
+          "url": "https://developers.cloudflare.com/ai-search/agent-sdks/langchain"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/use-cases/solutions/protect-sensitive-forms-fraud-abuse"
+          "url": "https://developers.cloudflare.com/ai-search/api/instances/workers-binding"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/use-cases/solutions/encrypt-all-keep-site-secure"
+          "url": "https://developers.cloudflare.com/ai-search/api/migration/workers-binding-legacy"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-31-ip-address-and-hash-functions"
+          "url": "https://developers.cloudflare.com/ai-search/api/search/rest-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-30-access-post-quantum-jwt-signing"
+          "url": "https://developers.cloudflare.com/ai-search/api/search/workers-binding"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-23-grpc-on-workers"
+          "url": "https://developers.cloudflare.com/ai-search/configuration/retrieval/system-prompt"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-pi-harness-pi-1-11"
+          "url": "https://developers.cloudflare.com/ai-search/how-to/bring-your-own-generation-model"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-origin-range-requests-200-gb"
+          "url": "https://developers.cloudflare.com/ai-search/how-to/human-in-the-loop-knowledge-base"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-durable-objects-export"
+          "url": "https://developers.cloudflare.com/ai-search/how-to/talk-to-your-knowledge-base"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-tls-origin-key-exchange-group"
+          "url": "https://developers.cloudflare.com/browser-run/quick-actions/json-endpoint"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-tls-connect"
+          "url": "https://developers.cloudflare.com/browser-run/stagehand"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel"
+          "url": "https://developers.cloudflare.com/agents/runtime/observability/tracing"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/directory?product-group=Application%20performance"
+          "url": "https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-workers-metrics"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/smart-shield"
+          "url": "https://developers.cloudflare.com/cache/concepts/default-cache-behavior"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/cache/get-started"
+          "url": "https://developers.cloudflare.com/cache/how-to/cache-rules/settings"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/style-guide"
+          "url": "https://developers.cloudflare.com/cache/how-to/configure-cache-status-code"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/react"
+          "url": "https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/vue"
+          "url": "https://developers.cloudflare.com/cache/troubleshooting/investigating-uncached-responses"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/sveltekit"
+          "url": "https://developers.cloudflare.com/agents/tools/web-fetch"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs"
+          "url": "https://developers.cloudflare.com/agents/tools/web-search"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/astro"
+          "url": "https://developers.cloudflare.com/billing/manage/spend-management"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router"
+          "url": "https://developers.cloudflare.com/agents/agent-class/internals"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/fate"
+          "url": "https://developers.cloudflare.com/agents/runtime/capabilities/scheduler"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides"
+          "url": "https://developers.cloudflare.com/analytics/sql-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/languages/javascript"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/datasets"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/languages/typescript"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/errors"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/languages/python"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/get-started"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/languages/rust"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/limits"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/runtime-apis/webassembly"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/query-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/observability/logs"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/sql-reference"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/platform/pricing"
+          "url": "https://developers.cloudflare.com/analytics/sql-api/sql-reference/statements"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/get-started/guide"
+          "url": "https://developers.cloudflare.com/byoip/get-started"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/static-assets"
+          "url": "https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/configuration/placement"
+          "url": "https://developers.cloudflare.com/basin-pipelines/sql-reference/scalar-functions/regex"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers"
+          "url": "https://developers.cloudflare.com/basin-catalog/config-examples/starrocks"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/observability/metrics-and-analytics"
+          "url": "https://developers.cloudflare.com/cache/advanced-configuration/crawler-hints"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/runtime-apis/bindings"
+          "url": "https://developers.cloudflare.com/bots/concepts/bot/verified-bots"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/configuration/federated-credentials"
+          "url": "https://developers.cloudflare.com/bots/plans/bm-subscription"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/static-assets/get-started"
+          "url": "https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/verify-ai-crawler"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/framework-guides/automatic-configuration"
+          "url": "https://developers.cloudflare.com/bots/reference/bot-verification/ip-validation"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/ci-cd/builds"
+          "url": "https://developers.cloudflare.com/bots/reference/bot-verification/reverse-dns-validation"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages"
+          "url": "https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/get-started/git-integration"
+          "url": "https://developers.cloudflare.com/browser-run/reference/robots-txt"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/get-started/direct-upload"
+          "url": "https://developers.cloudflare.com/browser-run/features/outbound-workers"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/get-started/c3"
+          "url": "https://developers.cloudflare.com/browser-run/reference/browser-binding-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/functions"
+          "url": "https://developers.cloudflare.com/bots/concepts/bot-score"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/configuration/rollbacks"
+          "url": "https://developers.cloudflare.com/browser-run/cdp/mcp-clients"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/configuration/redirects"
+          "url": "https://developers.cloudflare.com/browser-run/cdp/playwright"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/platform/limits"
+          "url": "https://developers.cloudflare.com/browser-run/cdp/puppeteer"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/platform/pricing"
+          "url": "https://developers.cloudflare.com/browser-run/features/guardrails"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/best-practices/import-export-data"
+          "url": "https://developers.cloudflare.com/browser-run/features/live-view"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/worker-api"
+          "url": "https://developers.cloudflare.com/browser-run/get-started"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/pages/functions/bindings"
+          "url": "https://developers.cloudflare.com/browser-run/quick-actions"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/sql-api/sql-statements"
+          "url": "https://developers.cloudflare.com/analytics/custom-dashboards"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/reference/time-travel"
+          "url": "https://developers.cloudflare.com/bots/account-abuse-protection"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/best-practices/read-replication"
+          "url": "https://developers.cloudflare.com/artifacts/api/rest-api"
         },
         {
           "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/d1/platform/limits"
+          "url": "https://developers.cloudflare.com/artifacts/guides"
         },
         {
-          "reason": "too_large",
-          "url": "https://developers.cloudflare.com/resources?filter-pcx_content_type=learning-path"
+          "reason": "max_pages_exceeded",
+          "url": "https://developers.cloudflare.com/artifacts/guides/artifacts-sdk"
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "9c2c6354b118aeb9aa97c2b3dcadb3785ae7625c",
+      "snapshot_commit": "f0240a6381fc2da245bf964711b2d5013a576323",
       "stats": {
-        "docs": 60,
-        "gzip_bytes": 144834,
-        "noheadings_fallback": 5,
-        "sections": 892,
-        "uncompressed_bytes": 854505
+        "docs": 115,
+        "gzip_bytes": 360853,
+        "noheadings_fallback": 0,
+        "sections": 1950,
+        "uncompressed_bytes": 2027516
       },
       "version": "current"
     }

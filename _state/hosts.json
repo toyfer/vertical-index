@@ -2,28 +2,42 @@
   "hosts": {
     "developer.mozilla.org": {
       "fingerprints": {
-        "etag": "\"4df9590c5171f4d37724bf1b71302fba\"",
-        "last_modified": "Fri, 18 Dec 2026 00:46:26 GMT",
+        "etag": "\"703557697ad70bff9e4a21bca45ae003\"",
+        "last_modified": "Fri, 18 Dec 2026 00:45:10 GMT",
         "robots_sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",
-        "root_sha256": "ebf555d59c1a153e33686cf7f008700a58af18f971a8d8fe0d5becd4527463bb"
+        "root_sha256": "cd8606cec253299b55146d1bb934776e2840ac1d8da6a08318415aad80135766"
       },
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T13:08:11Z",
+        "last_checked_at": "2026-12-31T14:42:58Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T13:08:11Z",
+        "last_success_at": "2026-12-31T14:42:58Z",
         "pause_reason": null,
         "paused": false
       },
       "robots": {
-        "expires_at": "2027-01-01T13:08:11Z",
-        "fetched_at": "2026-12-31T13:08:11Z",
+        "expires_at": "2026-12-31T15:32:57Z",
+        "fetched_at": "2026-12-31T14:32:57Z",
         "http_status": 200,
         "policy": "allowed",
+        "rules": {
+          "groups": [
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": null,
+              "rules": []
+            }
+          ],
+          "sitemaps": [
+            "https://developer.mozilla.org/sitemap.xml"
+          ]
+        },
         "sha256": "8f2712e11105e549aa4fa1ea4de6a9fd5292ee805d773d669ca98a9e0e54273a",
-        "ttl_hours": 24.0,
-        "ttl_seconds": 86400
+        "ttl_hours": 1.0,
+        "ttl_seconds": 3600
       }
     },
     "developers.cloudflare.com": {
@@ -34,46 +48,308 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T13:09:25Z",
+        "last_checked_at": "2026-12-31T14:35:15Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T13:09:25Z",
+        "last_success_at": "2026-12-31T14:35:15Z",
         "pause_reason": null,
         "paused": false
       },
       "robots": {
-        "expires_at": "2027-01-01T13:09:25Z",
-        "fetched_at": "2026-12-31T13:09:25Z",
+        "expires_at": "2026-12-31T14:35:15Z",
+        "fetched_at": "2026-12-31T14:35:15Z",
         "http_status": 200,
         "policy": "allowed",
+        "rules": {
+          "groups": [
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": null,
+              "rules": []
+            }
+          ],
+          "sitemaps": [
+            "https://developers.cloudflare.com/sitemap-index.xml"
+          ]
+        },
         "sha256": "1d01a7ba34d49f51765541bf3391598f747c4c00be48bc79ddc088281ee01197",
-        "ttl_hours": 24.0,
-        "ttl_seconds": 86400
+        "ttl_hours": 0.0,
+        "ttl_seconds": 0
       }
     },
     "digital.go.jp": {
       "fingerprints": {
-        "etag": "\"1798458604\"",
-        "last_modified": "Mon, 28 Dec 2026 11:50:04 GMT",
+        "etag": "\"1798711333\"",
+        "last_modified": "Thu, 31 Dec 2026 10:02:13 GMT",
         "robots_sha256": "0d96c0cf33a871ccdf89d660b86d99fa72a616bdcb44ed6844e4c67b9221536e",
-        "root_sha256": "89f7db087d172705088e19f43fd0d12ac93243bcf59b7bce06ec446bdcebe26f"
+        "root_sha256": "24cc4a0b0681f68ea91e2daf0d5ab50357ff0ebc76c5f2da20ce4d6c78be48d7"
       },
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T13:10:27Z",
+        "last_checked_at": "2026-12-31T14:48:27Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T13:10:27Z",
+        "last_success_at": "2026-12-31T14:48:27Z",
         "pause_reason": null,
         "paused": false
       },
       "robots": {
-        "expires_at": "2027-01-01T13:10:27Z",
-        "fetched_at": "2026-12-31T13:10:27Z",
+        "expires_at": "2026-12-31T14:48:27Z",
+        "fetched_at": "2026-12-31T14:48:27Z",
         "http_status": 200,
         "policy": "allowed",
+        "rules": {
+          "groups": [
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": null,
+              "rules": [
+                {
+                  "allow": true,
+                  "pattern": "/core/*.css$"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.css?"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.js$"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.js?"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.avif"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.gif"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.jpg"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.jpeg"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.png"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.svg"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/core/*.webp"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.css$"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.css?"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.js$"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.js?"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.avif"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.gif"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.jpg"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.jpeg"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.png"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.svg"
+                },
+                {
+                  "allow": true,
+                  "pattern": "/profiles/*.webp"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/core/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/profiles/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/README.md"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/composer/Metapackage/README.txt"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/composer/Plugin/ProjectMessage/README.md"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/composer/Plugin/Scaffold/README.md"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/composer/Plugin/VendorHardening/README.txt"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/composer/Template/README.txt"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/modules/README.txt"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/sites/README.txt"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/themes/README.txt"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/admin/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/comment/reply/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/filter/tips"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/node/add/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/search/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/search?"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/user/register"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/user/password"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/user/login"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/user/logout"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/media/oembed"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/*/media/oembed"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/admin/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/comment/reply/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/filter/tips"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/node/add/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/search/"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/search?"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/user/password"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/user/register"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/user/login"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/user/logout"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/media/oembed"
+                },
+                {
+                  "allow": false,
+                  "pattern": "/index.php/*/media/oembed"
+                }
+              ]
+            },
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": 1.0,
+              "rules": []
+            }
+          ],
+          "sitemaps": []
+        },
         "sha256": "0d96c0cf33a871ccdf89d660b86d99fa72a616bdcb44ed6844e4c67b9221536e",
-        "ttl_hours": 24.0,
-        "ttl_seconds": 86400
+        "ttl_hours": 0.0,
+        "ttl_seconds": 0
       }
     },
     "docs.python.org": {
@@ -86,9 +362,9 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T14:04:40Z",
+        "last_checked_at": "2026-12-31T14:44:36Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T14:04:40Z",
+        "last_success_at": "2026-12-31T14:44:36Z",
         "pause_reason": null,
         "paused": false
       },
@@ -128,15 +404,16 @@
     "rfc-editor.org": {
       "fingerprints": {
         "etag": "W/\"0d9f5fb8eb38d3c08b055f9b0671d68b\"",
+        "last_modified": "Thu, 31 Dec 2026 14:39:14 GMT",
         "robots_sha256": "df052cf390448ea2916ce4d3b5f6e42880cd246ea2bf1d5efce5596b1b2e3827",
-        "root_sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5"
+        "root_sha256": "9c0a6a091ab25a3ee3e74e9a3cbd51028d9d515009a173976cd6b7179828beb9"
       },
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2026-12-31T14:06:01Z",
+        "last_checked_at": "2026-12-31T14:50:37Z",
         "last_status": "ok",
-        "last_success_at": "2026-12-31T14:06:01Z",
+        "last_success_at": "2026-12-31T14:50:37Z",
         "pause_reason": null,
         "paused": false
       },
@@ -179,5 +456,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-31T14:08:03Z"
+  "updated_at": "2026-12-31T14:52:33Z"
 }

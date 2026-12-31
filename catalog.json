@@ -1,16 +1,21 @@
 {
   "distribution": {
-    "base_url": "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
   },
-  "schema_version": 1,
+  "schema_version": 2,
   "snippet_max_chars": 240,
   "sources": [
     {
       "counts": {
-        "docs": 60,
+        "docs": 115,
         "failed": 0,
-        "sections": 892,
-        "skipped": 1237
+        "not_modified": 0,
+        "sections": 1950,
+        "skipped": 2304
       },
       "hosts": [
         "developers.cloudflare.com"
@@ -25,25 +30,27 @@
         "url": "https://www.cloudflare.com/terms/"
       },
       "manifest": "sources/cloudflare/manifest.json",
-      "manifest_sha256": "02170ef811680daa4148ba9d6d6ad974e5e9a81c62c45b5ef34c421009eab9a9",
+      "manifest_sha256": "687fac5aae0eb1cd724ddf088aeea5f19e927ef4cedebc1742e24d4dd3725f53",
       "name": "Cloudflare Developer Docs",
+      "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
       "status": "active",
-      "updated_at": "2026-12-31T13:10:27Z",
+      "updated_at": "2026-12-31T14:37:18Z",
       "versions": [
         {
-          "docs": 60,
+          "docs": 115,
           "docs_path": "sources/cloudflare/versions/current/docs.jsonl.gz",
-          "sections": 892,
+          "sections": 1950,
           "version": "current"
         }
       ]
     },
     {
       "counts": {
-        "docs": 60,
+        "docs": 165,
         "failed": 0,
-        "sections": 841,
-        "skipped": 950
+        "not_modified": 60,
+        "sections": 3220,
+        "skipped": 4004
       },
       "hosts": [
         "digital.go.jp"
@@ -58,25 +65,27 @@
         "url": "https://www.digital.go.jp/site-policy"
       },
       "manifest": "sources/digital-agency/manifest.json",
-      "manifest_sha256": "2073c1c647f19b95e5e6dad85fc2103ee03cf1f6a766b298839109035c05abe3",
+      "manifest_sha256": "095fe5e01fe8ceae10f659698bad21473805532adb9048d8c0d1aeefd2d541ac",
       "name": "Digital Agency (デジタル庁)",
+      "profile_id": "2f93c11576f75bb2d2fbdcd490a6d375",
       "status": "active",
-      "updated_at": "2026-12-31T13:13:36Z",
+      "updated_at": "2026-12-31T14:50:33Z",
       "versions": [
         {
-          "docs": 60,
+          "docs": 165,
           "docs_path": "sources/digital-agency/versions/current/docs.jsonl.gz",
-          "sections": 841,
+          "sections": 3220,
           "version": "current"
         }
       ]
     },
     {
       "counts": {
-        "docs": 70,
+        "docs": 139,
         "failed": 0,
-        "sections": 880,
-        "skipped": 2629
+        "not_modified": 3,
+        "sections": 1700,
+        "skipped": 2720
       },
       "hosts": [
         "developer.mozilla.org"
@@ -91,25 +100,27 @@
         "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses"
       },
       "manifest": "sources/mdn/manifest.json",
-      "manifest_sha256": "d30205f01c20c0858246654d6fba3e50fdc78ff7d8fe2849b173030b4647059e",
+      "manifest_sha256": "6f39bb2dba9ab1624d60dd61d1c0b4c1addc4713a13559d6d60f9f7a184e0f6d",
       "name": "MDN Web Docs",
+      "profile_id": "e6e7ea5a585268253951d879b50f190e",
       "status": "active",
-      "updated_at": "2026-12-31T13:09:22Z",
+      "updated_at": "2026-12-31T14:44:25Z",
       "versions": [
         {
-          "docs": 70,
+          "docs": 139,
           "docs_path": "sources/mdn/versions/current/docs.jsonl.gz",
-          "sections": 880,
+          "sections": 1700,
           "version": "current"
         }
       ]
     },
     {
       "counts": {
-        "docs": 72,
+        "docs": 139,
         "failed": 0,
-        "sections": 590,
-        "skipped": 1007
+        "not_modified": 69,
+        "sections": 1129,
+        "skipped": 662
       },
       "hosts": [
         "docs.python.org"
@@ -124,25 +135,27 @@
         "url": "https://docs.python.org/3/license.html"
       },
       "manifest": "sources/python/manifest.json",
-      "manifest_sha256": "4c6ca1e0f88cbe8055b86720959409de8cbcadc366a12626688da1b950398382",
+      "manifest_sha256": "61d3129327dd0afbd2628b486d467d85f36fbec8331c7799de23258596dd3201",
       "name": "Python Documentation",
+      "profile_id": "4ba099bbf27464e8012d32b55788840a",
       "status": "active",
-      "updated_at": "2026-12-31T14:05:55Z",
+      "updated_at": "2026-12-31T14:47:00Z",
       "versions": [
         {
-          "docs": 72,
+          "docs": 139,
           "docs_path": "sources/python/versions/current/docs.jsonl.gz",
-          "sections": 590,
+          "sections": 1129,
           "version": "current"
         }
       ]
     },
     {
       "counts": {
-        "docs": 50,
+        "docs": 100,
         "failed": 0,
-        "sections": 1038,
-        "skipped": 873
+        "not_modified": 10,
+        "sections": 1138,
+        "skipped": 2323
       },
       "hosts": [
         "rfc-editor.org"
@@ -157,19 +170,20 @@
         "url": "https://trustee.ietf.org/documents/legal-provisions/"
       },
       "manifest": "sources/rfc/manifest.json",
-      "manifest_sha256": "3110db8596b5997c8b0f2a0bb274c121c5620b28d2a877b9af5a6cc23477fe58",
+      "manifest_sha256": "66bc7a7364c1aa75ded554a37dc554e228b0e5b4cffc8ce0476c6c84d8513ed5",
       "name": "RFC Editor",
+      "profile_id": "144a3f338e4f1ebf05c8bb3a28756484",
       "status": "active",
-      "updated_at": "2026-12-31T14:07:54Z",
+      "updated_at": "2026-12-31T14:52:33Z",
       "versions": [
         {
-          "docs": 50,
+          "docs": 100,
           "docs_path": "sources/rfc/versions/current/docs.jsonl.gz",
-          "sections": 1038,
+          "sections": 1138,
           "version": "current"
         }
       ]
     }
   ],
-  "updated_at": "2026-12-31T14:07:54Z"
+  "updated_at": "2026-12-31T14:52:33Z"
 }

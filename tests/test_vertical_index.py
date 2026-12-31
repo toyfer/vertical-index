@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stdlib unittest suite for vertical-index PoC (no network)."""
 import contextlib
+import copy
 import hashlib
 import io
 import json
@@ -13,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import crawler
+from discovery import parse_llms_links, parse_sitemap
 from extract import contains_pii, extract, make_snippet, redact_pii
 from robots9309 import Robots9309
 from urlnorm import display_url, normalize_url, page_key
@@ -417,7 +419,9 @@ class TestSearchAndRemovals(unittest.TestCase):
             "status": 200, "license": cfg["license"], "robots_allowed": True,
             "noindex": False, "noarchive": False, "hash": "0" * 64,
             "page_hash": "0" * 64, "lastmod": None, "snippet_chars": 1,
-            "snippet_strategy": "lead", "schema_version": 1,
+            "snippet_strategy": "lead",
+            "profile_id": crawler.profile_and_id(cfg)[1],
+            "schema_version": 2,
             "body": "full text must never be stored",
         }
         errs = crawler.validate_record(r, cfg, {"docs.example"}, [])
@@ -488,7 +492,8 @@ class TestHostsStateAndValidator(unittest.TestCase):
                                          result["stop_reasons"], 0,
                                          "2026-12-31T00:00:00Z",
                                          "2026-12-31T00:00:00Z", None,
-                                         result["noheadings_fallback"])
+                                         result["noheadings_fallback"],
+                                         distribution=crawler.resolve_distribution(allow))
             crawler.write_source_json(root, cfg)
             crawler.write_json(root / "sources" / "example" / "manifest.json", man)
             crawler.write_catalog(root, allow)
@@ -643,7 +648,8 @@ class TestRetentionAndGate(unittest.TestCase):
             result["failed_counter"], result["skipped_items"],
             result["failed_items"], result["stop_reasons"], 0,
             "2026-12-31T00:00:00Z", "2026-12-31T00:00:00Z", None,
-            result["noheadings_fallback"])
+            result["noheadings_fallback"],
+            distribution=crawler.resolve_distribution(allow))
         crawler.write_source_json(root, cfg)
         crawler.write_json(root / "sources" / "example" / "manifest.json", man)
         crawler.write_catalog(root, allow)
@@ -944,6 +950,31 @@ class TestSearchContract(unittest.TestCase):
         recs = [_search_rec("fw", title="Python Guide", snippet="python basics")]
         hits = crawler.search_records(recs, "Ｐｙｔｈｏｎ", limit=5)
         self.assertTrue(hits)
+
+    def test_per_page_diversification(self):
+        recs = [
+            _search_rec("s1", title="Alpha Beta Guide", snippet="alpha beta",
+                        url="https://docs.example/p1#one"),
+            _search_rec("s2", title="Alpha Beta Guide", snippet="alpha beta",
+                        url="https://docs.example/p1#two"),
+            _search_rec("s3", title="Alpha Beta Guide", snippet="alpha beta",
+                        url="https://docs.example/p1#three"),
+            _search_rec("o1", title="Other Page", heading="Other",
+                        snippet="alpha beta together",
+                        url="https://docs.example/p2"),
+        ]
+        hits = crawler.search_records(recs, "alpha beta", limit=3)
+        # One section per page: the best section of p1 plus the
+        # distinct p2 page (no p1 flooding).
+        self.assertEqual([h["id"] for h in hits], ["s1", "o1"])
+        # Helper contract directly: order preserved, cap enforced.
+        fake = [{"url": "https://x/p#a", "id": "1"},
+                {"url": "https://x/p#b", "id": "2"},
+                {"url": "https://x/p#c", "id": "3"},
+                {"url": "https://x/q", "id": "4"}]
+        self.assertEqual(
+            [r["id"] for r in crawler._diversify_results(fake, 3)],
+            ["1", "4"])
 
     def test_source_lang_version_filters(self):
         recs = [_search_rec("en1", snippet="zebra topic", source="s1", lang="en"),
@@ -1527,6 +1558,683 @@ class TestManifestCompletenessAndSchema(unittest.TestCase):
         bad2 = dict(good)
         bad2["snippet"] = "x" * 241
         self.assertTrue(_mini_schema_errors(bad2, schemas["index-record.schema.json"]))
+
+
+class TestP1Profiles(unittest.TestCase):
+    def test_live_allowlist_golden_profiles(self):
+        repo = Path(__file__).resolve().parent.parent
+        allow = crawler.load_allowlist(repo)
+        self.assertEqual(allow["schema_version"], 2)
+        expected = {
+            "python": (70, "links", 3),
+            "mdn": (70, "links", 3),
+            "cloudflare": (60, "links", 2),
+            "digital-agency": (60, "off", 3),
+            "rfc": (50, "off", 2),
+        }
+        self.assertEqual({c["id"] for c in allow["sources"]}, set(expected))
+        for cfg in allow["sources"]:
+            with self.subTest(source=cfg["id"]):
+                eff, pid = crawler.profile_and_id(cfg, allowlist=allow)
+                max_pages, llms, max_depth = expected[cfg["id"]]
+                self.assertEqual(eff["budget"]["max_pages"], max_pages)
+                self.assertEqual(eff["budget"]["delay_seconds"], 1.0)
+                self.assertEqual(eff["budget"]["requests_per_second"], 1.0)
+                self.assertEqual(eff["discovery"]["sitemap"], "auto")
+                self.assertEqual(eff["discovery"]["llms_txt"], llms)
+                self.assertEqual(eff["discovery"]["max_depth"], max_depth)
+                self.assertEqual(eff["extraction"]["snippet_max_chars"], 240)
+                self.assertEqual(eff["metadata"]["license"], cfg["license"])
+                man = crawler.read_json(repo / "sources" / cfg["id"] / "manifest.json")
+                self.assertEqual(man["profile_id"], pid)
+                self.assertEqual(man["profile"], eff)
+                recs = crawler.load_existing_records(repo, cfg["id"])
+                self.assertTrue(recs)
+                self.assertTrue(all(r["profile_id"] == pid for r in recs))
+                self.assertTrue(all(r["schema_version"] == 2 for r in recs))
+
+    def test_profile_id_determinism_and_explicit_defaults(self):
+        base = sample_cfg()
+        eff1, pid1 = crawler.profile_and_id(base)
+        eff2, pid2 = crawler.profile_and_id(copy.deepcopy(base))
+        self.assertEqual(pid1, pid2)
+        self.assertEqual(eff1, eff2)
+        variant = copy.deepcopy(base)
+        variant["profile"] = {
+            "discovery": {"max_depth": 4, "sitemap": "auto"},
+            "budget": {"delay_seconds": 1.0},
+            "extraction": {"snippet_max_chars": 240},
+        }
+        eff3, pid3 = crawler.profile_and_id(variant)
+        self.assertEqual(pid1, pid3)
+        self.assertEqual(eff1, eff3)
+        changed = copy.deepcopy(base)
+        changed["profile"] = {"budget": {"max_pages": 49}}
+        self.assertNotEqual(pid1, crawler.profile_and_id(changed)[1])
+
+    def test_profile_guardrails_reject_loosening_and_unknown(self):
+        bad_profiles = [
+            {"bogus": {}},
+            {"robots": {"respect": False}},
+            {"hosts": ["evil.example"]},
+            {"discovery": {"bogus": 1}},
+            {"discovery": {"max_depth": 99}},
+            {"discovery": {"sitemap_max_urls": 99999}},
+            {"discovery": {"sitemap_urls": ["https://evil.example/sitemap.xml"]}},
+            {"discovery": {"llms_txt_urls": ["https://docs.example/llms-full.txt"]}},
+            {"discovery": {"llms_txt": "full"}},
+            {"scope": {"include_path_prefixes": ["/"]}},
+            {"scope": {"include_path_prefixes": ["/other/"]}},
+            {"scope": {"hosts": ["docs.example"]}},
+            {"budget": {"max_pages": 999}},
+            {"budget": {"max_attempts": 9999}},
+            {"budget": {"timeout_seconds": 99}},
+            {"budget": {"max_redirects": 99}},
+            {"budget": {"delay_seconds": 0.5}},
+            {"budget": {"requests_per_second": 2.0}},
+            {"budget": {"max_response_bytes": 99999999}},
+            {"extraction": {"snippet_max_chars": 241}},
+            {"extraction": {"content_selectors": ["div > p"]}},
+            {"extraction": {"exclude_selectors": ["[href]"]}},
+            {"extraction": {"table_mode": "bogus"}},
+            {"extraction": {"snippet_strategy_order": ["lead", "lead"]}},
+            {"extraction": {"snippet_strategy_order": ["nope"]}},
+            {"metadata": {"license": {"id": "X", "url": "u", "attribution": "a"}}},
+            {"metadata": {"version": "v9"}},
+            {"metadata": {"languages": ["en", "fr"]}},
+            {"metadata": {"attribution": "Someone Else"}},
+        ]
+        for bad in bad_profiles:
+            with self.subTest(bad=bad):
+                cfg = sample_cfg()
+                cfg["profile"] = bad
+                with self.assertRaises(ValueError):
+                    crawler.effective_profile(cfg)
+
+    def test_profile_tightening_accepted(self):
+        cfg = sample_cfg()
+        cfg["profile"] = {
+            "discovery": {"max_depth": 1, "follow_links": False,
+                          "sitemap": "off"},
+            "scope": {"exclude_path_patterns": ["/3/private/*"]},
+            "budget": {"max_pages": 10, "delay_seconds": 2.0,
+                       "timeout_seconds": 5},
+            "extraction": {"exclude_roles": ["search"],
+                           "snippet_max_chars": 100},
+        }
+        eff, pid = crawler.profile_and_id(cfg)
+        self.assertEqual(eff["budget"]["max_pages"], 10)
+        self.assertEqual(eff["budget"]["delay_seconds"], 2.0)
+        self.assertEqual(eff["budget"]["requests_per_second"], 0.5)
+        self.assertEqual(eff["budget"]["max_attempts"], 40)
+        self.assertEqual(eff["scope"]["exclude_path_patterns"],
+                         ["/3/private/*"])
+        self.assertEqual(eff["extraction"]["snippet_max_chars"], 100)
+        self.assertEqual(len(pid), 32)
+
+
+class TestP1DiscoveryParsing(unittest.TestCase):
+    def test_sitemap_urlset_and_lastmod(self):
+        xml = ("<?xml version='1.0' encoding='UTF-8'?>"
+               "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
+               "<url><loc>https://docs.example/3/a.html</loc>"
+               "<lastmod>2026-12-30T10:00:00Z</lastmod></url>"
+               "<url><loc>https://docs.example/3/b.html</loc></url>"
+               "</urlset>")
+        out = parse_sitemap(xml.encode(), max_bytes=100000, max_urls=10)
+        self.assertEqual(out["kind"], "urlset")
+        self.assertEqual(out["total"], 2)
+        self.assertIsNotNone(out["entries"][0]["lastmod_ts"])
+        self.assertIsNone(out["entries"][1]["lastmod_ts"])
+        self.assertTrue(out["entries"][0]["lastmod_ts"] >
+                        out["entries"][1]["lastmod_ts"]
+                        if out["entries"][1]["lastmod_ts"] else True)
+
+    def test_sitemap_index_truncation_and_security(self):
+        xml = ("<sitemapindex xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
+               "<sitemap><loc>https://docs.example/s1.xml</loc></sitemap>"
+               "<sitemap><loc>https://docs.example/s2.xml</loc></sitemap>"
+               "</sitemapindex>")
+        out = parse_sitemap(xml.encode(), max_bytes=100000, max_urls=10)
+        self.assertEqual(out["kind"], "index")
+        self.assertEqual(out["total"], 2)
+        many = ("<urlset>" + "".join(
+            "<url><loc>https://docs.example/%d</loc></url>" % i
+            for i in range(5)) + "</urlset>")
+        out2 = parse_sitemap(many.encode(), max_bytes=100000, max_urls=2)
+        self.assertEqual(out2["total"], 5)
+        self.assertEqual(len(out2["entries"]), 2)
+        self.assertTrue(out2["truncated"])
+        evil = ("<?xml version='1.0'?><!DOCTYPE urlset "
+                "[<!ENTITY xxe SYSTEM 'file:///etc/passwd'>]>"
+                "<urlset><url><loc>&xxe;</loc></url></urlset>")
+        out3 = parse_sitemap(evil.encode(), max_bytes=100000, max_urls=10)
+        self.assertEqual(out3["error"], "dtd_forbidden")
+        self.assertEqual(out3["entries"], [])
+        out4 = parse_sitemap(b"<urlset><url>", max_bytes=100000, max_urls=10)
+        self.assertEqual(out4["error"], "parse_error")
+        out5 = parse_sitemap(b"x" * 1000, max_bytes=100, max_urls=10)
+        self.assertEqual(out5["error"], "too_large")
+
+    def test_sitemap_gzipped(self):
+        import gzip as _gzip
+        xml = ("<urlset><url><loc>https://docs.example/3/a.html</loc>"
+               "</url></urlset>")
+        out = parse_sitemap(_gzip.compress(xml.encode()),
+                            max_bytes=100000, max_urls=10)
+        self.assertEqual(out["kind"], "urlset")
+        self.assertEqual(out["entries"][0]["loc"],
+                         "https://docs.example/3/a.html")
+        # A decompression bomb beyond the bound is refused, not
+        # expanded without limit.
+        bomb = _gzip.compress(b"<urlset>" + b"x" * 500000 + b"</urlset>")
+        out2 = parse_sitemap(bomb, max_bytes=10000, max_urls=10)
+        self.assertEqual(out2["error"], "too_large")
+
+    def test_llms_links_only_never_full(self):
+        text = ("# Docs\n"
+                "- [A](https://docs.example/3/a.html)\n"
+                "- [Full](https://docs.example/llms-full.txt)\n"
+                "- [Rel](/3/rel.html)\n"
+                "see https://docs.example/3/bare.html for details\n"
+                "- [A again](https://docs.example/3/a.html)\n")
+        links, full_skipped, truncated = parse_llms_links(
+            text, "https://docs.example/llms.txt", max_links=10)
+        self.assertIn("https://docs.example/3/a.html", links)
+        self.assertIn("https://docs.example/3/rel.html", links)
+        self.assertIn("https://docs.example/3/bare.html", links)
+        self.assertFalse(any("llms-full" in u for u in links))
+        self.assertEqual(full_skipped, 1)
+        self.assertFalse(truncated)
+        links2, _fs, trunc2 = parse_llms_links(
+            text, "https://docs.example/llms.txt", max_links=1)
+        self.assertEqual(len(links2), 1)
+        self.assertTrue(trunc2)
+
+
+def _sitemap_cfg(**profile_over):
+    cfg = sample_cfg()
+    prof = {"discovery": {"sitemap": "auto"},
+            "budget": {"max_pages": 2}}
+    for k, v in profile_over.items():
+        prof[k] = v
+    cfg["profile"] = prof
+    return cfg
+
+
+class TestP1DiscoveryCrawl(unittest.TestCase):
+    def test_sitemap_lastmod_order_cap_and_classification(self):
+        sitemap = (
+            "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
+            "<url><loc>https://docs.example/3/old.html</loc>"
+            "<lastmod>2026-01-01</lastmod></url>"
+            "<url><loc>https://docs.example/3/new.html</loc>"
+            "<lastmod>2026-12-30</lastmod></url>"
+            "<url><loc>https://docs.example/3/private/p.html</loc>"
+            "<lastmod>2026-12-31</lastmod></url>"
+            "<url><loc>https://external.example/x</loc></url>"
+            "<url><loc>https://docs.example/3/secret.html</loc>"
+            "<lastmod>2026-12-30</lastmod></url>"
+            "</urlset>")
+        pages = {
+            "https://docs.example/3": (200, html_page(
+                "Home", "<h1>Home</h1><p>home page text here ok fine</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/sitemap.xml": (
+                200, sitemap, {"content-type": "application/xml"}),
+            "https://docs.example/3/new.html": (200, html_page(
+                "New", "<h1>Newest</h1><p>newest page text here ok</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/3/old.html": (200, html_page(
+                "Old", "<h1>Oldest</h1><p>oldest page text here ok</p>"),
+                {"content-type": "text/html"}),
+        }
+        robots = ("User-agent: *\nDisallow: /3/private/\n"
+                  "Sitemap: https://docs.example/sitemap.xml\n")
+        cfg = _sitemap_cfg()
+        cfg["profile"]["scope"] = {
+            "exclude_path_patterns": ["/3/secret.html"]}
+        fetcher = FakeFetcher(pages, robots_text=robots)
+        result = crawler.crawl_source(cfg, fetcher, now_fn=Clock())
+        disc = result["discovery"]
+        self.assertEqual(disc["sitemap_mode"], "auto")
+        self.assertEqual(disc["sitemap_entries"], 5)
+        self.assertGreaterEqual(disc["sitemap_in_scope"], 3)
+        self.assertEqual(disc["sitemap_out_of_scope"], 1)
+        fetched_urls = {r["canonical_url"] for r in result["records"]}
+        # Cap 2 fetched pages: seed + newest sitemap candidate.
+        self.assertIn("https://docs.example/3/new.html", fetched_urls)
+        self.assertNotIn("https://docs.example/3/old.html", fetched_urls)
+        self.assertNotIn("https://docs.example/3/private/p.html",
+                         fetcher.fetched)
+        self.assertEqual(result["skipped_counter"].get("profile_excluded"), 1)
+        self.assertEqual(result["skipped_counter"].get("allowlist_out"), 1)
+        self.assertGreaterEqual(
+            result["skipped_counter"].get("robots_disallowed", 0), 1)
+        self.assertGreaterEqual(
+            result["skipped_counter"].get("max_pages_exceeded", 0), 1)
+        # Accounting invariant includes not_modified (0 here).
+        self.assertEqual(
+            result["counts"]["fetched"] + result["counts"]["skipped"]
+            + result["counts"]["failed"] + result["counts"]["not_modified"],
+            result["accounted"])
+
+    def test_sitemap_index_children(self):
+        index = ("<sitemapindex xmlns='http://www.sitemaps.org/schemas/"
+                 "sitemap/0.9'>"
+                 "<sitemap><loc>https://docs.example/s1.xml</loc></sitemap>"
+                 "<sitemap><loc>https://docs.example/s2.xml</loc></sitemap>"
+                 "</sitemapindex>")
+        s1 = ("<urlset><url><loc>https://docs.example/3/one.html</loc>"
+              "</url></urlset>")
+        s2 = ("<urlset><url><loc>https://docs.example/3/two.html</loc>"
+              "</url></urlset>")
+        pages = {
+            "https://docs.example/3": (200, html_page(
+                "Home", "<h1>Home</h1><p>home text here ok fine</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/index.xml": (
+                200, index, {"content-type": "application/xml"}),
+            "https://docs.example/s1.xml": (
+                200, s1, {"content-type": "application/xml"}),
+            "https://docs.example/s2.xml": (
+                200, s2, {"content-type": "application/xml"}),
+            "https://docs.example/3/one.html": (200, html_page(
+                "One", "<h1>One</h1><p>one page text here ok</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/3/two.html": (200, html_page(
+                "Two", "<h1>Two</h1><p>two page text here ok</p>"),
+                {"content-type": "text/html"}),
+        }
+        robots = ("User-agent: *\n"
+                  "Sitemap: https://docs.example/index.xml\n")
+        cfg = sample_cfg()
+        cfg["profile"] = {"discovery": {"sitemap": "auto"}}
+        result = crawler.crawl_source(
+            cfg, FakeFetcher(pages, robots_text=robots), now_fn=Clock())
+        fetched = {r["canonical_url"] for r in result["records"]}
+        self.assertIn("https://docs.example/3/one.html", fetched)
+        self.assertIn("https://docs.example/3/two.html", fetched)
+        self.assertEqual(result["discovery"]["sitemap_entries"], 2)
+
+    def test_llms_txt_links_and_full_never_fetched(self):
+        llms = ("# Example Docs\n\n"
+                "- [A](https://docs.example/3/a.html)\n"
+                "- [Full text](https://docs.example/llms-full.txt)\n"
+                "- [External](https://external.example/x)\n"
+                "Bare: https://docs.example/3/b.html\n")
+        pages = {
+            "https://docs.example/3": (200, html_page(
+                "Home", "<h1>Home</h1><p>home text here ok fine</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/llms.txt": (
+                200, llms, {"content-type": "text/plain"}),
+            "https://docs.example/llms-full.txt": (200, "FULL TEXT BODY",
+                                                   {"content-type": "text/plain"}),
+            "https://docs.example/3/a.html": (200, html_page(
+                "A", "<h1>Alpha</h1><p>alpha text here ok fine</p>"),
+                {"content-type": "text/html"}),
+            "https://docs.example/3/b.html": (200, html_page(
+                "B", "<h1>Beta</h1><p>beta text here ok fine</p>"),
+                {"content-type": "text/html"}),
+        }
+        cfg = sample_cfg()
+        cfg["profile"] = {"discovery": {"sitemap": "off",
+                                        "llms_txt": "links"}}
+        fetcher = FakeFetcher(pages)
+        result = crawler.crawl_source(cfg, fetcher, now_fn=Clock())
+        disc = result["discovery"]
+        self.assertEqual(disc["llms_full_skipped"], 1)
+        self.assertGreaterEqual(disc["llms_links"], 2)
+        self.assertNotIn("https://docs.example/llms-full.txt", fetcher.fetched)
+        self.assertFalse(any("FULL TEXT" in (r["snippet"] or "")
+                             for r in result["records"]))
+        fetched = {r["canonical_url"] for r in result["records"]}
+        self.assertIn("https://docs.example/3/a.html", fetched)
+        self.assertIn("https://docs.example/3/b.html", fetched)
+        self.assertGreaterEqual(disc["llms_out_of_scope"], 1)
+
+    def test_max_depth_and_profile_excluded_links(self):
+        pages = {
+            "https://docs.example/3": (200, html_page(
+                "Home",
+                '<h1>Home</h1><p>home text here ok fine</p>'
+                '<a href="/3/a.html">A</a>'
+                '<a href="/3/secret/page.html">S</a>'),
+                {"content-type": "text/html"}),
+            "https://docs.example/3/a.html": (200, html_page(
+                "A",
+                '<h1>Alpha</h1><p>alpha text here ok fine</p>'
+                '<a href="/3/b.html">B</a>'),
+                {"content-type": "text/html"}),
+            "https://docs.example/3/b.html": (200, html_page(
+                "B", "<h1>Beta</h1><p>beta text here ok fine</p>"),
+                {"content-type": "text/html"}),
+        }
+        cfg = sample_cfg()
+        cfg["profile"] = {
+            "discovery": {"sitemap": "off", "max_depth": 1},
+            "scope": {"exclude_path_patterns": ["/3/secret/*"]},
+        }
+        fetcher = FakeFetcher(pages)
+        result = crawler.crawl_source(cfg, fetcher, now_fn=Clock())
+        fetched = {r["canonical_url"] for r in result["records"]}
+        self.assertIn("https://docs.example/3/a.html", fetched)  # depth 1
+        self.assertNotIn("https://docs.example/3/b.html", fetched)  # depth 2
+        self.assertGreaterEqual(
+            result["skipped_counter"].get("max_depth_exceeded", 0), 1)
+        self.assertEqual(result["skipped_counter"].get("profile_excluded"), 1)
+        self.assertNotIn("https://docs.example/3/secret/page.html",
+                         fetcher.fetched)
+
+
+class _ConditionalFakeFetcher:
+    """Fake web whose pages carry ETags; honours If-None-Match."""
+
+    def __init__(self, pages, etags):
+        self.pages = pages
+        self.etags = etags
+        self.seen_headers = []  # (url, headers-or-None)
+
+    def fetch(self, url, max_bytes=None, headers=None):
+        self.seen_headers.append((url, dict(headers or {})))
+        if url.endswith("/robots.txt"):
+            return crawler.FetchResult(
+                status=200, final_url=url,
+                headers={"content-type": "text/plain"},
+                body=b"User-agent: *\nDisallow: /3/private/\n")
+        body = self.pages.get(url)
+        if isinstance(body, tuple):  # fake_web() (status, body, headers)
+            body = body[1]
+        if body is None:
+            return crawler.FetchResult(status=404, final_url=url, body=b"nope")
+        etag = self.etags.get(url)
+        if headers and etag and headers.get("If-None-Match") == etag:
+            return crawler.FetchResult(
+                status=304, final_url=url,
+                headers={"etag": etag}, body=b"")
+        hdrs = {"content-type": "text/html"}
+        if etag:
+            hdrs["etag"] = etag
+        return crawler.FetchResult(
+            status=200, final_url=url, headers=hdrs,
+            body=body.encode() if isinstance(body, str) else body)
+
+
+class TestP1ConditionalGet(unittest.TestCase):
+    def _cfg(self):
+        cfg = sample_cfg()
+        cfg["profile"] = {"discovery": {"sitemap": "off"}}
+        return cfg
+
+    def _etags(self):
+        return {"https://docs.example/3": '"v1-home"',
+                "https://docs.example/3/a.html": '"v1-a"',
+                "https://docs.example/3/b.html": '"v1-b"'}
+
+    def test_304_skips_extraction_and_retains(self):
+        cfg = self._cfg()
+        web = fake_web()
+        f1 = _ConditionalFakeFetcher(web, self._etags())
+        r1 = crawler.crawl_source(cfg, f1, now_fn=Clock())
+        self.assertEqual(r1["counts"]["fetched"], 3)
+        self.assertEqual(r1["counts"]["not_modified"], 0)
+        state = r1["conditional"]
+        self.assertTrue(state)
+        for entry in state.values():
+            self.assertEqual(set(entry) - {"etag", "last_modified",
+                                           "final_url", "canonical_url",
+                                           "links"},
+                             set())
+        merged1, _ = crawler.merge_records([], r1["records"])
+        f2 = _ConditionalFakeFetcher(web, self._etags())
+        r2 = crawler.crawl_source(cfg, f2, now_fn=Clock(),
+                                  conditional_state=state)
+        self.assertEqual(r2["counts"]["fetched"], 0)
+        self.assertEqual(r2["counts"]["not_modified"], 3)
+        self.assertEqual(r2["records"], [])  # no extraction on 304
+        inm_urls = [u for u, h in f2.seen_headers if h.get("If-None-Match")]
+        self.assertEqual(len(inm_urls), 3)
+        combined, info, _pending = crawler.apply_retention(merged1, r2)
+        self.assertEqual({r["canonical_url"] for r in combined},
+                         {r["canonical_url"] for r in merged1})
+        self.assertEqual(info["retained_not_modified_pages"], 3)
+        self.assertGreater(info["retained_not_modified_sections"], 0)
+        # Shrink gate treats confirmed-unchanged as fetched.
+        merged2, _ = crawler.merge_records(merged1, combined)
+        self.assertEqual(crawler.evaluate_shrink_gate(
+            merged1, merged2, r2, info), [])
+
+    def test_etag_change_refetches_only_changed(self):
+        cfg = self._cfg()
+        web = fake_web()
+        f1 = _ConditionalFakeFetcher(web, self._etags())
+        r1 = crawler.crawl_source(cfg, f1, now_fn=Clock())
+        web2 = fake_web()
+        web2["https://docs.example/3/a.html"] = (200, html_page(
+            "Page A",
+            "<h1>Alpha</h1><p>COMPLETELY NEW alpha text about zebras.</p>"
+            "<h2>Beta</h2><p>Beta subsection text is here for searching.</p>"),
+            {"content-type": "text/html"})
+        etags2 = dict(self._etags())
+        etags2["https://docs.example/3/a.html"] = '"v2-a"'
+        f2 = _ConditionalFakeFetcher(web2, etags2)
+        r2 = crawler.crawl_source(cfg, f2, now_fn=Clock(),
+                                  conditional_state=r1["conditional"])
+        self.assertEqual(r2["counts"]["fetched"], 1)
+        self.assertEqual(r2["counts"]["not_modified"], 2)
+        self.assertTrue(all("/a.html" in r["canonical_url"]
+                            for r in r2["records"]))
+
+    def test_real_fetcher_sends_validators_and_wrapper_forwards(self):
+        captured = {}
+
+        class _Resp:
+            status = 304
+            headers = {}
+
+            def geturl(self):
+                return "https://docs.example/3/a.html"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n=-1):
+                return b""
+
+        class _Opener:
+            def open(self, req, timeout=None):
+                captured["headers"] = dict(req.headers)
+                return _Resp()
+
+        real = crawler.RealFetcher()
+        real._opener = _Opener()
+        res = real.fetch("https://docs.example/3/a.html",
+                         headers={"If-None-Match": '"v1"',
+                                  "If-Modified-Since":
+                                  "Wed, 31 Dec 2025 00:00:00 GMT"})
+        self.assertEqual(res.status, 304)
+        self.assertEqual(captured["headers"].get("If-none-match"), '"v1"')
+        self.assertEqual(captured["headers"].get("If-modified-since"),
+                         "Wed, 31 Dec 2025 00:00:00 GMT")
+
+        seen = []
+
+        class _Base:
+            def fetch(self, url, max_bytes=None, headers=None):
+                seen.append(headers)
+                return crawler.FetchResult(status=304, final_url=url,
+                                           headers={}, body=b"")
+
+        wrapped = crawler.RateLimitedFetcher(
+            _Base(), default_delay=0, sleep_fn=lambda s: None)
+        wrapped.fetch("https://docs.example/3/a.html",
+                      headers={"If-None-Match": '"v9"'})
+        self.assertEqual(seen, [{"If-None-Match": '"v9"'}])
+
+    def test_conditional_state_file_roundtrip_and_prune(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "_state").mkdir(parents=True)
+            state = {"schema_version": 1, "updated_at": None, "sources": {
+                "example": {
+                    "https://docs.example/3/a.html": {
+                        "etag": '"v1"', "last_modified": None,
+                        "final_url": "https://docs.example/3/a.html",
+                        "canonical_url": "https://docs.example/3/a.html",
+                        "updated_at": "2026-12-31T00:00:00Z"},
+                    "https://docs.example/3/gone.html": {
+                        "etag": '"gone"', "last_modified": None,
+                        "final_url": "https://docs.example/3/gone.html",
+                        "canonical_url": "https://docs.example/3/gone.html",
+                        "updated_at": "2026-12-31T00:00:00Z"},
+                }}}
+            crawler.save_conditional_state(
+                root, state, at=datetime(2026, 12, 31, tzinfo=timezone.utc))
+            loaded = crawler.load_conditional_state(root)
+            self.assertEqual(loaded["sources"]["example"]
+                             ["https://docs.example/3/a.html"]["etag"], '"v1"')
+            kept = [{"id": "x", "canonical_url": "https://docs.example/3/a.html",
+                     "url": "https://docs.example/3/a.html"}]
+            merged = crawler.merge_conditional_updates(
+                loaded["sources"]["example"],
+                {"https://docs.example/3/a.html":
+                 {"etag": None, "last_modified": None}},
+                kept, "2026-12-31T01:00:00Z")
+            # a dropped (validators gone), gone pruned (not kept).
+            self.assertEqual(merged, {})
+
+
+class TestP1ExtractionProfiles(unittest.TestCase):
+    HTML = ("<html><head><title>Tmpl</title>"
+            "<meta name='description' content='Meta description that is "
+            "fairly long and would normally win the first snippet slot'>"
+            "</head><body>"
+            "<h1>Outside Junk</h1><p>outside junk paragraph text here ok</p>"
+            "<main class='content'>"
+            "<h1>Real Heading</h1><p>real first paragraph text here ok</p>"
+            "<div class='promo'><h2>Promo Heading</h2>"
+            "<p>promo text should disappear</p></div>"
+            "<table><tr><td>cell text here</td></tr></table>"
+            "</main></body></html>")
+
+    def test_content_exclude_table_snippet_profile(self):
+        cfg = sample_cfg()
+        cfg["profile"] = {"extraction": {
+            "content_selectors": ["main.content"],
+            "exclude_class_tokens": ["promo"],
+            "table_mode": "skip",
+            "snippet_strategy_order": ["lead"],
+            "snippet_max_chars": 20,
+        }}
+        eff, pid = crawler.profile_and_id(cfg)
+        doc = extract(self.HTML, "https://docs.example/3/a.html",
+                      eff["extraction"])
+        self.assertEqual([s.heading for s in doc["sections"]],
+                         ["Real Heading"])
+        self.assertNotIn("cell text", doc["whole_text"])
+        self.assertNotIn("Outside Junk", doc["whole_text"])
+        recs = crawler.build_records(
+            cfg, doc, "https://docs.example/3/a.html",
+            "https://docs.example/3/a.html", "2026-12-31T00:00:00Z",
+            200, "text/html", None, effective=eff, profile_id=pid)
+        self.assertEqual(recs[0]["snippet_strategy"], "lead")
+        self.assertLessEqual(len(recs[0]["snippet"]), 20)
+        self.assertEqual(recs[0]["profile_id"], pid)
+        self.assertEqual(recs[0]["schema_version"], 2)
+
+    def test_content_selector_no_match_falls_back_to_whole(self):
+        doc = extract(self.HTML, "https://docs.example/3/a.html",
+                      {"content_selectors": [".nomatch"]})
+        headings = [s.heading for s in doc["sections"]]
+        self.assertIn("Outside Junk", headings)
+        self.assertIn("Real Heading", headings)
+
+    def test_mdn_layout_class_not_mistaken_for_sidebar(self):
+        # Regression: MDN's live layout container class
+        # "layout__2-sidebars-inline" contains the substring
+        # "sidebar" but is the main content wrapper; the chrome
+        # skip must use token-boundary matching.
+        html = ("<html><head><title>HTTP</title></head><body>"
+                "<div class='page-layout__main'>"
+                "<div class='layout__2-sidebars-inline reference-layout'>"
+                "<main id='content' class='layout__content'>"
+                "<h1>HTTP Head</h1><p>http body text here ok fine</p>"
+                "<h2>Guides</h2><p>guide text here ok fine</p>"
+                "</main></div>"
+                "<div class='page-layout__footer'><h2>Footer Junk</h2>"
+                "<p>footer junk text here</p></div>"
+                "</div></body></html>")
+        doc = extract(html, "https://developer.mozilla.org/en-US/docs/Web/HTTP")
+        self.assertEqual([s.heading for s in doc["sections"]],
+                         ["HTTP Head", "Guides"])
+        self.assertNotIn("Footer Junk", doc["whole_text"])
+
+    def test_exclude_selectors_and_roles(self):
+        html = ("<html><head><title>T</title></head><body>"
+                "<div role='search'><h1>Search Junk</h1>"
+                "<p>search junk text here ok</p></div>"
+                "<div class='ad-slot'><h1>Ad Junk</h1>"
+                "<p>ad junk text here ok</p></div>"
+                "<h1>Kept Heading</h1><p>kept text here ok fine</p>"
+                "</body></html>")
+        doc = extract(html, "https://docs.example/3/a.html",
+                      {"exclude_selectors": [".ad-slot"]})
+        self.assertEqual([s.heading for s in doc["sections"]],
+                         ["Kept Heading"])
+
+
+class TestP1DistributionAndSchema(unittest.TestCase):
+    def test_resolve_distribution_order(self):
+        allow = {"distribution": {
+            "base_url": "https://example.org/index",
+            "mirrors": ["https://cdn.example/", "https://example.org/index/"]}}
+        dist = crawler.resolve_distribution(allow, environ={})
+        self.assertEqual(dist["base_url"], "https://example.org/index/")
+        self.assertEqual(dist["mirrors"][0], "https://example.org/index/")
+        self.assertEqual(dist["mirrors"][1], "https://cdn.example/")
+        self.assertIn(crawler.PAGES_BASE_URL, dist["mirrors"])
+        self.assertIn(crawler.DEFAULT_BASE_URL, dist["mirrors"])
+        over = crawler.resolve_distribution(
+            allow, environ={"VERTICAL_INDEX_BASE_URL": "https://override.example"})
+        self.assertEqual(over["base_url"], "https://override.example/")
+        self.assertEqual(over["mirrors"][0], "https://override.example/")
+
+    def test_live_catalog_manifest_distribution(self):
+        repo = Path(__file__).resolve().parent.parent
+        allow = crawler.load_allowlist(repo)
+        expected = crawler.resolve_distribution(allow, environ={})
+        cat = json.loads((repo / "catalog.json").read_text())
+        self.assertEqual(cat["distribution"], expected)
+        man = json.loads((repo / "sources" / "python" / "manifest.json").read_text())
+        self.assertEqual(man["distribution"], expected)
+        self.assertEqual(expected["base_url"], crawler.PAGES_BASE_URL)
+        self.assertEqual(expected["mirrors"],
+                         [crawler.PAGES_BASE_URL, crawler.DEFAULT_BASE_URL])
+
+    def test_schema_v2_negative_controls(self):
+        repo = Path(__file__).resolve().parent.parent
+        schema = json.loads((repo / "schema" / "index-record.schema.json").read_text())
+        cfg = sample_cfg()
+        doc = extract(html_page("T", "<h1>H</h1><p>body text here ok fine</p>"),
+                      "https://docs.example/3/a.html")
+        good = crawler.build_records(
+            cfg, doc, "https://docs.example/3/a.html",
+            "https://docs.example/3/a.html", "2026-12-31T00:00:00Z",
+            200, "text/html", None)[0]
+        self.assertEqual(_mini_schema_errors(good, schema), [])
+        v1 = dict(good)
+        v1["schema_version"] = 1
+        self.assertTrue(any("const" in e for e in _mini_schema_errors(v1, schema)))
+        nopid = dict(good)
+        del nopid["profile_id"]
+        self.assertTrue(_mini_schema_errors(nopid, schema))
+        # validate_record flags a v1-shaped record too.
+        errs = crawler.validate_record(v1, cfg, {"docs.example"}, [])
+        self.assertTrue(any("schema_version" in e for e in errs))
 
 
 if __name__ == "__main__":
