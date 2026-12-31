@@ -1515,6 +1515,19 @@ def _is_chrome_record(rec):
     return (rec.get("heading") or "").strip().lower() in CHROME_HEADINGS
 
 
+# Snippets extracted from page *text* can legitimately discuss code
+# such as `<div id="error-content">`; validate_record flags that
+# attribute-bearing shape as HTML residue, so the publish-time
+# cleaning pass drops the leading "<" of exactly those shapes
+# (found live on MDN, 2026-12-31 verification run). Benign mentions
+# (`<link>`, ABNF `<...>`) are untouched.
+_TAG_SHAPE_RE = re.compile(r"</?(?=[a-zA-Z][^>]*\s(?:class|id|href|src)=)")
+
+
+def _neutralize_tag_snippet(text):
+    return _TAG_SHAPE_RE.sub("", text or "")
+
+
 def clean_records(records):
     """Deterministic publish-time cleaning of stored records:
     (a) redact email/contact patterns from title/heading/heading_path/
@@ -1547,7 +1560,8 @@ def clean_records(records):
         new["heading"] = _extract_trunc(redact_pii(new.get("heading") or ""), 120)
         new["heading_path"] = [_extract_trunc(redact_pii(p), 120)
                                 for p in orig_path][:MAX_HEADING_PATH]
-        new["snippet"] = redact_pii(new.get("snippet") or "")[:SNIPPET_MAX]
+        new["snippet"] = _neutralize_tag_snippet(
+            redact_pii(new.get("snippet") or ""))[:SNIPPET_MAX]
         new["snippet_chars"] = len(new["snippet"])
         if (new["title"] != rec.get("title") or new["heading"] != rec.get("heading")
                 or new["heading_path"] != orig_path
@@ -1588,7 +1602,7 @@ def clean_records(records):
 
         target = min(cands, key=_score)
         if target.get("snippet") != snippet:
-            target["snippet"] = snippet[:SNIPPET_MAX]
+            target["snippet"] = _neutralize_tag_snippet(snippet)[:SNIPPET_MAX]
             target["snippet_chars"] = len(target["snippet"])
             target["snippet_strategy"] = "meta_description"
             info["meta_transferred_records"] += 1

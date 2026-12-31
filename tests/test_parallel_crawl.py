@@ -728,6 +728,32 @@ class TestMergeArtifacts(unittest.TestCase):
             self.assertEqual(summary["missing_sources"], ["b-bad"])
 
 
+class TestSnippetTagNeutralization(unittest.TestCase):
+    def test_attribute_bearing_tag_mention_is_neutralized(self):
+        # Found live (MDN discusses `<div id="error-content">` code):
+        # the publish cleaning pass must emit a snippet the validator
+        # accepts, without weakening the validator itself.
+        cfg = cfg_for("example", "docs.example")
+        rec = _bare_record("example", "docs.example", 0)
+        rec["profile_id"] = crawler.profile_and_id(cfg)[1]
+        rec["snippet"] = ('It also hides elements with class="hidden", '
+                          'which means the extension hides the '
+                          '<div id="error-content"... element by default.')
+        rec["snippet_chars"] = len(rec["snippet"])
+        errs = crawler.validate_record(rec, cfg, {"docs.example"}, [])
+        self.assertTrue(any("HTML tag" in e for e in errs), errs)
+        cleaned, info = crawler.clean_records([rec])
+        self.assertEqual(len(cleaned), 1)
+        self.assertNotIn("<div", cleaned[0]["snippet"])
+        self.assertEqual(cleaned[0]["snippet_chars"],
+                         len(cleaned[0]["snippet"]))
+        errs2 = crawler.validate_record(cleaned[0], cfg, {"docs.example"}, [])
+        self.assertFalse(any("HTML tag" in e for e in errs2), errs2)
+        # Idempotent: a second pass changes nothing further.
+        again, _ = crawler.clean_records(cleaned)
+        self.assertEqual(again, cleaned)
+
+
 class TestWorkflowYaml(unittest.TestCase):
     def test_crawl_workflow_structure(self):
         try:
@@ -755,6 +781,8 @@ class TestWorkflowYaml(unittest.TestCase):
         self.assertEqual(doc["jobs"]["merge"]["needs"], ["prepare", "crawl"])
         self.assertEqual(doc["jobs"]["prepare"]["timeout-minutes"], 45)
         self.assertEqual(doc["jobs"]["merge"]["timeout-minutes"], 45)
+        self.assertIn("merge-multiple: false", text)
+        self.assertNotIn("merge-multiple-files", text)
         # No secret material is referenced beyond the Pages dispatch token.
         self.assertNotIn("secrets.", text)
         self.assertEqual(text.count("gh workflow run pages.yml"), 1)

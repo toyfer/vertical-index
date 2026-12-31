@@ -203,7 +203,7 @@ jobs:
         with:
           pattern: crawl-*
           path: artifacts
-          merge-multiple-files: false
+          merge-multiple: false
 
       - name: Merge crawl artifacts (deterministic, single writer)
         id: merge
