@@ -124,6 +124,8 @@ vertical-index/
   SCHEMA.md                  # schema_version ごとのフィールド定義と snippet_max_chars など定数
   catalog.json               # 単一エントリポイント（下記 3.2）
   removals.json              # 恒久的な除外 URL/パターン（ビルド時に必ず適用）
+  _state/
+    hosts.json               # ホスト別のクロール状態・fingerprint・クールダウン・robots 取得情報（§5.5）
   sources/
     <source_id>/
       source.yml             # allowlist, seeds, license/attribution, rate, max_pages, languages
@@ -138,6 +140,7 @@ vertical-index/
   .github/workflows/         # crawl.yml, lint.yml
 ```
 - `source.yml` はソース（host 群・言語・バージョン定義）の静的情報。`manifest.json` はソース配下の全 version を束ねる。
+- `_state/hosts.json` はクロール運用状態（fingerprint、失敗回数、クールダウン、robots 取得結果）を置く場所。**docs shard / manifest / catalog には混ぜない**（§5.5）。
 - `versions/<version>/` は「ソース × バージョン」単位で `docs.jsonl.gz` を分割する。バージョンを持たないソースは `versions/current/`。
 - **catalog.json が唯一の入口**。catalog に無いソース/ファイルは MCP から見えない。catalog → manifest → docs の 3 段チェーン。
 - 各ファイルに `schema_version`（整数）を持たせ、互換性判断を明示。
@@ -211,7 +214,7 @@ vertical-index/
   "removals_applied": 0
 }
 ```
-- **skipped/failed は黙って落とさない**: ページ取得単位で「収録しなかった理由」を必ず分類して集計する。理由コードは列挙型（`robots_disallowed`, `noindex`, `noarchive`, `nosnippet`, `allowlist_out`, `disallowed_path`, `http_401`, `http_403`, `http_429`, `captcha_challenge`, `http_5xx`, `timeout`, `extract_error`, `too_large`, `not_html`, `duplicate`, `removed_by_removals` など）。
+- **skipped/failed は黙って落とさない**: ページ取得単位で「収録しなかった理由」を必ず分類して集計する。理由コードは列挙型（`robots_disallowed`, `robots_unavailable`, `noindex`, `noarchive`, `nosnippet`, `allowlist_out`, `disallowed_path`, `http_401`, `http_403`, `http_429`, `captcha_challenge`, `http_5xx`, `timeout`, `extract_error`, `too_large`, `not_html`, `duplicate`, `removed_by_removals`, `max_pages_exceeded` など）。`robots_unavailable` は robots.txt の取得失敗・タイムアウト・5xx・解析不能で fail-closed した場合に使い、その host のページはクロールしない（§4.2）。
 - manifest には理由別の **count** を必須で記録。URL 一覧（`*_items`）は監査用に **理由あたり上限（例 100 件）** で保存し、超過分は `truncated: true` + `count` で示す（manifest を肥大化させない。URL のみで本文は含めない）。
 - `failed` で host 全体を停止した場合は `stopped_host: true` と停止理由を残す。`status: paused` への遷移判断に使う。
 - 変更が無い version でも `updated_at` は更新してよい（60 日 inactivity 対策の heartbeat 用）。ただし `docs.jsonl.gz` は不変。
@@ -223,8 +226,8 @@ vertical-index/
 | `url` | string | ○ | 節への正規化 URL（fragment/anchor を含む。節に対応しない場合はページ URL） |
 | `canonical_url` | string\|null | ○ | ページの canonical（正規化前の基準 URL） |
 | `title` | string | ○ | ページタイトル（≤300 字、空白圧縮） |
-| `heading` | string | ○ | この節の見出しテキスト（≤120 字）。先頭節（導入）はページタイトルを入れる |
-| `heading_path` | string[] | ○ | 祖先からの見出しパス（例 `["Library", "asyncio", "Task"]`、各 ≤120 字、深さ上限 8）。先頭節は `[title]` |
+| `heading` | string | ○ | この節の見出しテキスト（≤120 字）。先頭節（導入）はページタイトルを入れる。見出しの無いページは title を使う（§3.5） |
+| `heading_path` | string[] | ○ | 祖先からの見出しパス（例 `["Library", "asyncio", "Task"]`、各 ≤120 字、深さ上限 8）。先頭節は `[title]`。見出しの無いページは `[title]` |
 | `snippet` | string | ○ | **節の短い要約/冒頭。≤240 字（schema の `snippet_max_chars` で固定）**。本文全文ではない |
 | `lang` | string | ○ | BCP47 風（`ja`, `en`, `""` 可） |
 | `source` | string | ○ | `source_id`（catalog と一致） |
@@ -245,10 +248,11 @@ vertical-index/
 
 **保存禁止フィールド**（CI で検出したら fail）: `text`, `body`, `content`, `html`, `raw`, `markdown`, `full_text`, `paragraphs` 等、および `snippet` が上限超過。`snippet` は 1 レコード 1 本、最大 240 字。`title` / `heading` / `heading_path` / `snippet` は別フィールドのまま保持し、MCP が個別に重み付けできるようにする。
 
-### 3.5 節分割・決定的 ID・安定性
+### 3.5 節分割・見出しなしページ・決定的 ID・安定性
 - 1 ページを HTML の見出し構造（h1–h6）で節に分割する。各節は「見出し + その直後の本文（次の見出しまで）」。先頭節はページ先頭〜最初の見出し。
+- **見出しの無いページ（h1–h6 が 1 つも無い、または本文が見出しなし）**: ページ全体を **1 レコード**として収録する。`heading` と `heading_path` は `[title]`（`heading = title`、`heading_path = [title]`）とし、`url` はページ URL（fragment なし）、snippet は本文先頭（`first_paragraph`、無ければ meta description）。`title` が空の場合は URL の最終パスセグメント（無ければ host）を title フォールバックとし、同じ規則で `heading` / `heading_path` を作る。決定的であり、テスト（見出しなし HTML・title なし HTML・本文のみ HTML）で固定する。なお記録として `snippet_strategy` は通常のまま、manifest の `counts` には `noheadings_fallback` 件数を残す（skipped ではなく収録側の統計）。
 - 節が本文を持たず子見出しだけの場合も、見出しレコード（snippet は空 or 短い導入）を作るかスキップするかはビルド規則で統一（推奨: 子見出しを持つ親節は snippet 空で残す）。どの規則でも出力は決定的。
-- **ID 導出**: `source_id` + `canonical_url`（無ければ正規化 `url` の fragment を除いたもの）+ `heading_path`（連結文字列）を `\0` 区切りでハッシュ化し先頭 16 hex。URL は正規化（小文字ホスト、`www.` 扱い、末尾スラッシュ、tracking query 除去、fragment 除去）してから使う。同一ページ内で同じ `heading_path` が重複する場合は 2 回目以降 `\0#2`, `\0#3` を付けて一意化。
+- **ID 導出**: `source_id` + `canonical_url`（無ければ正規化 `url` の fragment を除いたもの）+ `heading_path`（連結文字列）を `\0` 区切りでハッシュ化し先頭 16 hex。URL は §3.10 の規則で正規化してから使う。同一ページ内で同じ `heading_path` が重複する場合は 2 回目以降 `\0#2`, `\0#3` を付けて一意化。
 - 再クロールでページ内容が変わっても、`source_id` / URL / 見出しパスが同じなら **ID は不変**。見出しテキストが変わると `heading_path` が変わり ID も変わる（＝節の追加+削除として diff に出る。仕様として許容）。
 - `id` 衝突が起きた場合はビルドを fail（黙って上書きしない）。
 - 同一節が複数 URL（canonical 違い）から到達した場合は `canonical_url` 基準で一意化し、重複は skipped (`duplicate`) に記録。
@@ -286,6 +290,22 @@ vertical-index/
 - 索引は「最新スナップショット」方式（git 履歴が版）。manifest に `snapshot_commit` を記録。
 - ソースの削除は即時物理削除 + `removals.json` 記録（takedown は 4.5）。バージョンの廃止は `versions/` から外し manifest から除去、catalog の `versions[]` も更新。
 
+### 3.10 URL 正規化規則（ID・重複排除・MCP 検索の共通基盤）
+すべての URL（seed、取得結果、canonical、`id` 導出、dedup、MCP の戻り値）は次の順で正規化する。実装は 1 関数 `normalize_url(raw, source_cfg)` に集約し、ゴールデンテストで固定する。
+
+1. **trim と scheme**: 前後空白を除去。scheme を小文字化（`HTTP`→`http`）。http/https は別物として扱い、勝手に https へ昇格させない（リダイレクト後の最終 URL を使う）。
+2. **host**: 小文字化、IDNA/punycode 正規化、末尾の 1 個の `.` を除去。IPv6 はブラケット表記維持。userinfo（`user:pass@`）は除去（許可しない）。
+3. **port**: 既定ポート（http:80 / https:443）を除去。非既定ポートは保持。
+4. **www 扱い**: ソース設定 `strip_www`（既定 `true`）に従い、host 先頭の `www.` を 1 個だけ除去して同一視する。対象 host と allowlist は同じ規則で正規化して比較。`www2.` 等は触らない。出力 URL は解決後の最終 URL を基準とし、dedup/ID 用キーだけ `strip_www` を適用する（必要なら両方保持）。
+5. **path**: 空なら `/`。連続 `/` を 1 個に圧縮。`.` / `..` セグメントを解決（RFC 3986 remove_dot_segments）。末尾スラッシュはルート以外は除去（ソース設定 `trailing_slash: strip|keep`、既定 `strip`）。ただし拡張子付きパス（`.html`, `.pdf` 等）はそのまま。
+6. **percent-encoding**: unreserved 文字（`A-Z a-z 0-9 - . _ ~`）はデコード、hex は大文字化、予約文字・`%2F` 等はエンコード維持、空白は `%20`。二重エンコードしない（正規化は冪等）。
+7. **query**: ソース設定の tracking パラメータ denylist（既定: `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `_ga`, `ref` はソース確認の上で除去）を削除。残りはキー→値の順でソートし、空値は `k=` に正規化。キー/値の unreserved はデコード、他はエンコード。意味のあるパラメータ（`v`, `lang`, `id` 等）は保持。
+8. **fragment**: サーバへは送らない。ページ同一性（dedup・ID の URL 部分）では **fragment を除去**。節レコードの `url` には、その節に対応する見出しアンカーがあれば正規化済みアンカー（`#` + id、percent-decoding は unreserved のみ）を付ける。無ければページ URL のみ。fragment は `id` の導出には使わない（`heading_path` で区別する）。
+9. **canonical 優先**: ページに `<link rel="canonical">` があり、正規化後の host が当該ソースの allowlist 内かつ自己参照/同一パス系列なら、それを `canonical_url` として ID・dedup の基準に使う。allowlist 外・別サイトを指す canonical は無視し、理由を `skipped`/ログには出さず収録は最終 URL 基準で行う（canonical スパム対策）。canonical が無ければリダイレクト後の最終 URL を正規化して使う。
+10. **冪等性**: `normalize_url(normalize_url(u)) == normalize_url(u)` をテストで保証。
+
+テスト（PoC 必須）: 大文字ホスト/既定ポート/www 有無/末尾スラッシュ/`a/../b`/二重スラッシュ/`%7E` と `~`/`utm_source` 付きと無しの同値/クエリ順序違い/`#section` 有無/他ホスト canonical/タイトル空ページ を表駆動で検証。
+
 ---
 
 ## 4. クロール・コンプライアンス方針
@@ -297,7 +317,12 @@ vertical-index/
 - allowlist 外への遷移・リンクは追わず、`skipped` に `allowlist_out` / `disallowed_path` として記録する。
 
 ### 4.2 robots / opt-out
-- robots.txt は RFC 9309 準拠（現行 `scripts/robots9309.py` 相当）。robots 取得失敗時の扱いは現行どおり明示（不明は不許可 or 既存挙動を踏襲しつつ CI/ログで記録）。
+- robots.txt は RFC 9309 準拠（現行 `scripts/robots9309.py` 相当）。
+- **robots 取得失敗は fail closed**（不明は不許可）:
+  - クロールを続行してよいのは、`robots.txt` が **HTTP 200 で正常にパースできた**場合、または **明示的な 404 / no-robots**（RFC 9309 の allow-all 扱い）が確認できた場合のみ。
+  - ネットワークエラー・タイムアウト・5xx・429・401/403・リダイレクトループ・HTML 等の解析不能応答・空の異常応答は、その host のページを **一切取得しない**。当該 host の未取得ページは manifest の `skipped` に `robots_unavailable`（件数 + 理由）として記録する。
+  - host は `_state/hosts.json` に失敗を記録し、ソースを `paused` 候補にする（連続失敗で自動 pause、クールダウン中は再試行しない。§5.5）。人間が状況確認後に再開するまで次回以降もクロールしない。
+  - robots の取得は同一 run 内で 1 host 1 回にキャッシュし、`_state/hosts.json` に取得時刻・HTTP ステータス・本文 sha256・ポリシー要約のみ保存する（本文そのものは保存しない）。
 - レスポンスヘッダの `X-Robots-Tag`、HTML の `<meta name="robots">` を確認:
   - `noindex` → 収録しない（`skipped: noindex`）。
   - `noarchive` → 収録しない（`skipped: noarchive`）。
@@ -315,6 +340,7 @@ vertical-index/
   - CAPTCHA / bot チャレンジ画面（`cf-challenge`, `captcha` 等の検出）→ **解かない・迂回しない**
   - 5xx が連続（例: 5 回）またはレート制限の継続
   - robots が不許可に変わった
+  - robots.txt の取得失敗（`robots_unavailable`、§4.2）→ クロール未実施のまま host を pause 候補に
 - 取得失敗・除外はページ単位で `skipped` / `failed` に必ず理由付きで残す。件数上限（ソースあたり `max_pages`、初期 300〜2,000 目安、PoC は小）を超えて未取得のページも `skipped: max_pages_exceeded` として count を記録する（黙って切らない）。
 
 ### 4.4 ライセンス・帰属
@@ -324,14 +350,20 @@ vertical-index/
 - 本文全文は保存しないため、ライセンス上の再配布リスクは「短い引用（snippet）+ URL」に限定される。それでも削除依頼には応じる。
 
 ### 4.5 Takedown / 除外
-- `TAKEDOWN.md` に窓口（GitHub issue テンプレート、またはリポジトリ連絡先）と手順を記載。
-- 手順: (1) 対象 URL/ドメインを受領 → (2) `removals.json` に追加（恒久）→ (3) 該当ソースを再ビルドしレコード削除 → (4) commit メッセージに理由（個人情報は書かない）→ (5) 必要なら履歴からも除去（公開リポジトリの履歴に残る点を明記し、希望に応じ force-push / 新規初期化、BEST-PRACTICES 7.3 の「履歴ごと別 repo・新規初期化」に倣う）→ (6) 同一ドメインは再クロール禁止。
-- 削除は節単位でも即応（removals 適用は CI の必須ゲート）。
+- `TAKEDOWN.md` に窓口（GitHub issue テンプレート、またはリポジトリ連絡先）と手順を記載。方針は **「デフォルトで履歴ごと消す」** に統一する。
+- **takedown の既定手順（履歴書換えが標準）**: 公開リポジトリの過去 commit・fork・GitHub のキャッシュには削除済み snippet が残るため、通常コミットでの削除では不十分と考える。
+  1. 対象 URL/ドメインを受領し、`removals.json` に恒久追加（`reason` は非機密の分類のみ、個人情報は書かない）。
+  2. 該当ソース（全 version）を再ビルドしレコードを除去。`removals.json` 適用は CI の必須ゲート。
+  3. **履歴を書き換える**: 対象レコードを含む全 commit から該当データを除去（`git filter-repo` 等でパス/内容を除去、またはサニタイズ済みツリーから orphan 履歴を再初期化）。全ブランチ・タグを force-push し、旧オブジェクトを GC。fork や GitHub 側キャッシュは完全消去できない旨を `TAKEDOWN.md` に明記し、必要なら GitHub Support にキャッシュ削除を依頼。
+  4. 書換え後の正本から `catalog.json` / manifest / sha256 を再生成し、次のクロールで再混入しないことを確認（`removals.json` により恒久除外）。同一ドメインは必要に応じ allowlist から外し再クロール禁止。
+  5. 監査記録（日時・対象・対応内容、非機密）は公開履歴ではなく private の運用記録に残す。
+- **例外（通常コミットでの削除を許容）**: (a) 機微でない通常の削除（ページ消滅・範囲外・古い版の整理などで、内容が公開情報のみ）、(b) 権利者/依頼者が履歴保持を明示的に了承した場合。この場合も `removals.json` に追記して再ビルドし、理由を commit に残す。**個人情報・秘密情報・明確な削除要求を含む takedown は例外なく履歴書換えを既定**とする。
+- 履歴書換えは破壊的で fork/Star に影響するため、`TAKEDOWN.md` に実施条件・連絡フロー・ロールバック不能である旨を明記する（BEST-PRACTICES 7.3 の「公開する場合は履歴ごと別 repo・新規初期化」に整合）。
 
 ### 4.6 CI ゲート（索引ビルド時に必須）
 1. **schema 検証**: JSON Schema（catalog/manifest/record）。`schema_version` 存在、`snippet` ≤ `snippet_max_chars`（240）、必須フィールド欠落なし。
 2. **allowlist 検証**: 全レコードの host がその source の許可 host に一致、`source` が catalog に存在、`version` が manifest に存在。
-3. **robots 検証**: `robots_allowed == true`、`noindex == false`、`noarchive == false`。
+3. **robots 検証**: `robots_allowed == true`、`noindex == false`、`noarchive == false`。robots 取得失敗でクロールした host が 0 件であること（`robots_unavailable` は skipped のみに現れ、収録レコードが存在しないこと）。
 4. **license 検証**: `license` オブジェクト必須、`id` が空でない、`source.yml` と一致。
 5. **本文混入検証**: 禁止フィールドなし、1 レコードの JSON サイズ上限（例 ≤4KB）、`snippet_chars == len(snippet)`。
 6. **skipped/failed 完全性**: 全ページが `fetched` / `skipped` / `failed` のいずれかに計上され、理由コードが列挙型に含まれること。`skipped_items` / `failed_items` の上限超過時は `truncated: true` と count があること。
@@ -357,25 +389,50 @@ vertical-index/
 - トリガ: 週次 cron（例: 月 03:00 UTC）+ `workflow_dispatch(full: bool, sources: string?)`。
 - `concurrency: crawl-index`（`cancel-in-progress: false`）、`timeout-minutes: 240`（6h 上限に対する余裕）。
 - 流れ（現行 `.github/workflows/crawl.yml` を踏襲・分離）:
-  1. checkout
-  2. `hash_check`: 対象ソースの robots/sitemap/root（+ manifest の lastmod）で変更検知。`--force` で全件。**60 日 inactivity 対策**として、月 1 回は変更ゼロでも `updated_at` 更新の heartbeat コミットを行う（cron 無効化を防ぐ）。
-  3. `crawl`: 変更ソースのみ。host あたり 1 req/s、4 並列、`max_pages` 上限、停止条件付き。一時ディレクトリに取得、節抽出で heading/heading_path/snippet/メタデータを生成し、本文は破棄。skipped/failed を収集。
-  4. `build`: 既存 docs と page_hash 比較 → 変更ページの節のみ再生成 → id 昇順で決定的に `docs.jsonl.gz` を書き出す → manifest（統計・diff・skipped/failed）→ catalog（counts, sha256, updated_at）を決定的に生成。
-  5. `gate`: §4.6 の全 CI ゲート。加えて MCP 側の検索テスト（小規模）をここで実行可能。
-  6. `commit`: 変更があった場合のみ `git add` → コミット → push。失敗時は何もコミットせず、fingerprint も更新しない（次回再検知）。ただし「停止した host」は `host_state` にクールダウン記録を残し、連続失敗で自動 `status: paused` に落とす。
-- 手動操作: 「1 ソースだけ再クロール」「takedown 適用リビルド」用の `workflow_dispatch` 入力。
+  1. checkout（`_state/hosts.json` を含む）
+  2. `state`: `_state/hosts.json` を読み、クールダウン中・pause 中・連続失敗中の host を対象から外す。robots 取得情報が TTL 内なら再利用、期限切れなら再取得（失敗は fail closed、§4.2）。
+  3. `hash_check`: 対象ソースの robots/sitemap/root（+ manifest の lastmod）で変更検知。`--force` で全件。**60 日 inactivity 対策**として、月 1 回は変更ゼロでも `updated_at` 更新の heartbeat コミットを行う（cron 無効化を防ぐ）。
+  4. `crawl`: 変更ソースのみ。host あたり 1 req/s、4 並列、`max_pages` 上限、停止条件付き。一時ディレクトリに取得、節抽出で heading/heading_path/snippet/メタデータを生成し、本文は破棄。skipped/failed を収集。robots 取得失敗 host はクロールせず `skipped: robots_unavailable`。
+  5. `build`: 既存 docs と page_hash 比較 → 変更ページの節のみ再生成 → id 昇順で決定的に `docs.jsonl.gz` を書き出す → manifest（統計・diff・skipped/failed）→ catalog（counts, sha256, updated_at）を決定的に生成。
+  6. `gate`: §4.6 の全 CI ゲート。加えて MCP 側の検索テスト（小規模）をここで実行可能。
+  7. `commit`（成功時）: 変更があった場合のみ `git add`（docs/manifest/catalog/`_state/hosts.json` の fingerprint・health）→ コミット → push。失敗時は docs/manifest/catalog と fingerprint をコミットしない（次回再検知）。
+  8. `persist-health`（常時、成功/失敗を問わず）: `_state/hosts.json` の health 部分（失敗回数・クールダウン・pause 候補・robots 取得失敗時刻・最終試行時刻）だけを検証してコミットする。ホスト側の一時障害で永久に再試行されない/され続けるのを防ぐ。docs 側の失敗コミットとは分離し、CI で最大失敗回数・クールダウン上限をクランプする。
+- 手動操作: 「1 ソースだけ再クロール」「takedown 適用リビルド」「pause 解除」用の `workflow_dispatch` 入力。
 - artifact: 集計レポート（小さな JSON、必要なら非圧縮 JSONL の diff 用スナップショット）のみ。索引は artifact ではなく repo にコミット（GitHub を CDN にしない範囲で）。
 
 ### 5.3 インクリメンタル更新・重複排除
 - 変更検知: robots/sitemap/root ハッシュ + ページ単位 `page_hash`（本文正規化テキスト）。`page_hash` 不変ならそのページの節・`fetched_at` を一切変更しない。ページが変われば節単位 `hash` で差分を取り、変更節だけ更新（§3.7）。
-- URL 正規化: 小文字ホスト、`www.` 扱い、末尾スラッシュ、クエリの tracking 除去、fragment は節参照として保持（現行 `url_dedup_key` の方針を継承）。`canonical_url` があれば正規化先で重複排除。
+- URL 正規化: §3.10 の規則に単一実装で従う（scheme/host/port/www、path のドット解決・末尾スラッシュ、percent-encoding、tracking query 除去と順序、fragment の扱い、同一 allowlist 内 canonical の優先）。`canonical_url` があれば正規化先で重複排除。現行 `scripts/e2_common.py` の `url_dedup_key` は参考にするが、新規則をゴールデンテストで固定する。
 - グローバル重複はソース内で canonical URL キーにより排除し、`skipped: duplicate` に記録。
 - 再クロールで取れなかったページ: 即削除せず一定期間（例 2 スナップショット）は保持し、その後 `status: stale` を経て削除。または即削除。未決（§8）。削除する場合も `failed`/`skipped` に記録を残す。
 
-### 5.4 退避策（サイズ肥大時）
+### 5.4 退避策（サイズ肥大時）と配布ベース URL の抽象化
 - ソース/バージョンをシャード分割（1 ファイル 10〜25MB）。
 - 単一 repo が 500MB を超える見込みなら、**索引データを Cloudflare R2（無料枠）または Hugging Face Datasets に移し、repo には `catalog.json` + 小さい manifest のみ**。MCP は同じ 3 段チェーンで location（`repo` or `r2`/`hf` URL）を読む。データ形式は変えない。
+- **配布ベース URL の抽象化**: データ内のパスは常にリポジトリ相対（`sources/...`）で記録し、実際の取得先は MCP の `VERTICAL_INDEX_BASE_URL`（または将来の `catalog.distribution.base_url` / `mirrors[]`）で解決する。GitHub raw（`https://raw.githubusercontent.com/toyfer/vertical-index/main/`）、GitHub Pages、Cloudflare R2 公開バケット、Cloudflare Worker のキャッシュ付きプロキシを **スキーマ変更なしで切替可能**にする。既定は raw だが、広く使う場合は Pages/R2/Worker を推奨（GitHub を CDN として使わない）。location の追加は後方互換なフィールド追加に留める。
 - クロール生データは保存しないので、サイズは索引のみで決まる。
+
+### 5.5 クロール状態の保存場所（`_state/hosts.json`）
+- 目的: 変更検知 fingerprint、クールダウン、pause 判定、robots 取得キャッシュなど **時間依存の運用状態** を、docs shard / manifest / catalog と分離して管理する。
+- 場所: データリポジトリ直下の **`_state/hosts.json`**（旧 repo の `data/host_state.json` に相当する後継）。docs shard には入れない。manifest は「そのスナップショットの結果」（diff/skipped/failed）を持ち、host_state は「次回どう動くか」を持つ。役割を混ぜない。
+- 構造（案、決定的にキーソート）:
+```json
+{
+  "schema_version": 1,
+  "updated_at": "…",
+  "hosts": {
+    "docs.python.org": {
+      "fingerprints": {"robots_sha256": "…", "sitemap_sha256": "…", "root_sha256": "…", "etag": "…", "last_modified": "…"},
+      "robots": {"fetched_at": "…", "http_status": 200, "sha256": "…", "policy": "allowed", "ttl_hours": 168},
+      "health": {"last_checked_at": "…", "last_success_at": "…", "last_status": "ok", "consecutive_failures": 0, "cooldown_until": null, "paused": false, "pause_reason": null}
+    }
+  }
+}
+```
+- robots の全文・パース結果全量は保存せず、取得時刻・HTTP ステータス・sha256・ポリシー要約（`allowed`/`disallowed`/`unavailable`）だけ保存する。クロール時に TTL 切れなら再取得し、失敗は fail closed（§4.2）。
+- 書込みポリシー: **fingerprints は crawl+build+gate 成功時のみ更新**（失敗時は旧 fingerprint のままにして次回再検知）。**health（失敗回数・cooldown_until・paused など）は成否にかかわらず更新**し、`persist-health` ステップでコミットする。`cooldown_until` は失敗回数に応じた有界バックオフ（例: 6h → 24h → 72h、上限 7 日）で、CI が上限をクランプする。
+- pause: `robots_unavailable` が 2 回連続、または停止条件（403/429/CAPTCHA 等）の反復で `paused: true`。解除は `workflow_dispatch` の手動操作のみ（自動復帰させない）。
+- 決定性: `_state/hosts.json` は JSON キーソート・2-space・末尾改行で書き、対象 host だけを更新する（無関係な host のエントリは触らない）。CI は schema と値域（負でない整数、ISO8601、未知の reason なし）を検証する。テストは「同一入力で同一バイト」「失敗時に fingerprint が変わらない」を確認する。
 
 ---
 
@@ -394,20 +451,38 @@ vertical-index/
 
 ### 6.2 検索の実装方針
 - 正本はデータリポジトリの JSONL。MCP は初回起動時または TTL 経過時に `catalog.json` → 必要な manifest → docs shards を取得し、**ローカル SQLite FTS5** を `~/.cache/vertical-index/fts-<snapshot>.db` に構築（原子的 rename）。
-- スキーマ（案）:
-  - `docs(id TEXT PRIMARY KEY, url, title, heading, heading_path TEXT, section_heading TEXT, snippet, source, version, lang, fetched_at, license, schema_version, ...)`
-  - `docs_fts USING fts5(title, heading, heading_path, snippet, tokenize='trigram')`（`content='docs'`, `content_rowid='id'`）
+- **SQLite スキーマ（明示的な整数キー + 一貫した rowid マッピング）**:
+  - FTS5 の rowid は内部で暗黙に決まるため、それに依存しない。`docs` テーブルに **明示的な整数キー `doc_rowid INTEGER PRIMARY KEY`** を持たせ、FTS5 は external content としてその整数キーで 1:1 対応させる:
+    ```sql
+    CREATE TABLE docs (
+      doc_rowid INTEGER PRIMARY KEY,   -- 明示的な整数キー（docs 内で一意・不変）
+      id TEXT NOT NULL UNIQUE,         -- データ側の決定的 ID（検索結果・read の公開キー）
+      url TEXT NOT NULL, title TEXT NOT NULL, heading TEXT NOT NULL,
+      heading_path TEXT NOT NULL, snippet TEXT NOT NULL,
+      source TEXT NOT NULL, version TEXT NOT NULL, lang TEXT NOT NULL,
+      fetched_at TEXT NOT NULL, license_json TEXT NOT NULL,
+      snapshot_sha256 TEXT NOT NULL
+    );
+    CREATE VIRTUAL TABLE docs_fts USING fts5(
+      title, heading, heading_path, snippet,
+      content='docs', content_rowid='doc_rowid',
+      tokenize='trigram'
+    );
+    ```
+  - **rowid の割り当て**: DB 構築時に shard を catalog の順 → manifest の `files[]` 順 → レコードの `id` 昇順で読み、`docs` に投入する順で `doc_rowid`（1 始まり連番）を振る。同じ snapshot（同じ `snapshot_sha256`）からは常に同じ `doc_rowid` になる。**FTS の `rowid` を直接永続化・外部公開しない**。検索結果の同一性は常に `docs.id` で扱う。index 再構築時は新しい DB を作って原子的 rename するため、旧 DB の rowid は持ち越さない。
+  - **検索の join 方法**: `SELECT d.id, d.url, d.title, d.heading, d.heading_path, d.snippet, d.source, d.version, d.lang, d.fetched_at, d.license_json, bm25(docs_fts, 10.0, 8.0, 5.0, 1.0) AS rank, snippet(docs_fts, -1, '<b>', '</b>', '…', 24) AS hit_snippet FROM docs_fts JOIN docs AS d ON d.doc_rowid = docs_fts.rowid WHERE docs_fts MATCH ? ORDER BY rank LIMIT ?`。`docs_fts.rowid` は `docs.doc_rowid` とだけ結合する（`docs.id` や `rowid` の暗黙値と混同しない）。2 文字以下 fallback の `LIKE` 検索も `docs` テーブル側を直接引き、同じ `id` を返す。
   - 2 文字以下・記号中心のクエリは `LIKE` / 部分一致にフォールバック（BEST-PRACTICES 4.2）。英語は trigram で語中一致も拾えるが、必要なら将来 `unicode61+porter` を併設（PoC では入れない）。
   - 並び: `bm25(docs_fts, 10.0, 8.0, 5.0, 1.0)`（title, heading, heading_path, snippet）にメタデータブースト（タイトル一致、ソース優先度、鮮度）。学習ランキング・埋め込みは入れない。
+  - 整合性: 構築後に `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')` と `integrity-check` を実行し、`docs` 件数 == `docs_fts` 件数 == manifest の `records` 合計を検証する。`snapshot_sha256` は catalog/manifest の sha から作る。
 - 検索結果の snippet は保存済み snippet を FTS5 `snippet()` で強調/切り出し。保存長 ≤240 字なので全文取得は不要。
 - index が古い場合（manifest の `built_at` と取得 snapshot 不一致、offline 等）は `search` の結果に `stale: true` を付ける（BEST-PRACTICES の鮮度警告）。
-- データ取得元は `VERTICAL_INDEX_BASE_URL`（既定は GitHub raw または clone）。**オフライン/取得失敗でも既存キャッシュで検索可**。データが 1 件も無い場合は明示エラー。
+- データ取得元は `VERTICAL_INDEX_BASE_URL`（既定は GitHub raw または clone）。catalog/manifest 内のパスは相対で、base URL の差し替えだけで GitHub raw / GitHub Pages / R2 / Worker プロキシを切替可能（§5.4）。**オフライン/取得失敗でも既存キャッシュで検索可**。データが 1 件も無い場合は明示エラー。
 
 ### 6.3 `read` の挙動
 - 入力 URL がインデックスに無い場合も許可ホストなら取得可（`not_indexed` 警告付き）。ただし allowlist（catalog の hosts）外は拒否（`fetch_blocked`）。これは「一般 Web フェッチャーにしない」ため。
 - `id` 指定時は catalog/manifest から URL と heading_path を引き、対応する節へスクロール/抽出する。
 - 取得時:
-  - MCP の UA（`vertical-index-mcp/0.1 ...`）を送る。robots.txt を確認し、不許可なら `fetch_blocked`（理由: robots）。
+  - MCP の UA（`vertical-index-mcp/0.1 ...`）を送る。robots.txt を確認し、不許可なら `fetch_blocked`（理由: robots）。**robots.txt の取得失敗（ネットワーク・5xx・タイムアウト・解析不能）も fail closed** で `fetch_blocked`（理由: `robots_unavailable`）。明示的な 404/no-robots または正常パース時のみ取得を続ける。
   - タイムアウト・サイズ上限（例 5MB、テキスト上限 200k 字）。HTML は本文系要素抽出（nav/script/style/footer 除去）、`section` 指定時は該当見出し配下を優先。
   - 429/403/401/CAPTCHA は即 `fetch_blocked` を返し、回避しない。`Retry-After` は尊重。
   - 一時キャッシュ: メモリ + `~/.cache/vertical-index/read/` に TTL（例 15 分〜1 日）で保存。**リポジトリ・データ repo には一切書かない**。
@@ -463,7 +538,7 @@ vertical-index/
 | Q7 | noarchive / nosnippet の扱い | 収録除外 / snippet なしで収録 | **収録除外**（最も安全、`skipped` に記録） |
 | Q8 | ストレージ分割 | 1 repo 完結 / 500MB 超で R2 or HF へ退避 | 1 repo で開始、しきい値で退避。catalog/manifest に location を抽象化 |
 | Q9 | データ更新の書き戻し | GitHub Actions コミット / 外部ストレージ | Actions コミット（無料・来歴が git に残る）。60 日対策必須 |
-| Q10 | 削除の履歴扱い | 通常コミットのみ / 必要時 force-push | 通常は記録を残して削除。個人情報等は履歴書換え・再初期化を選択可（TAKEDOWN.md に明記） |
+| Q10 | 削除の履歴扱い（確定済み） | 通常コミット / 履歴書換えを既定 | **takedown の既定は履歴書換え（filter-repo 等 or orphan 再初期化）+ force-push**。機微でない通常削除・依頼者が履歴保持を了承した場合のみ通常コミットの例外（§4.5、TAKEDOWN.md） |
 | Q11 | MCP 実装言語/SQLite | Node（`node:sqlite` or `better-sqlite3`）/ Python | Node（現行 `src/mcp-server.mjs` を踏襲、依存最小）。Node 24 の `node:sqlite` を試す |
 | Q12 | 旧ツール名互換 | `get_docs` をエイリアスとして残す / 新 API のみ | 移行期のみ `resolve_source`/`get_docs` シムを検討。最終的には `list_sources/search/read` |
 | Q13 | クローラの言語 | Python（現行踏襲）/ Node 統一 | Python（既存 `scripts/` の robots・hash_check・crawler を再利用） |
@@ -471,6 +546,9 @@ vertical-index/
 | Q15 | `docs.jsonl` 非圧縮の許容 | 常に gz / 小ソースは非圧縮 JSONL も可 | 常に gz。行 diff は manifest の diff サマリ + 一時 artifact で担保（§3.7） |
 | Q16 | `skipped_items` の保存上限 | 100 件/理由 / 全件 | 100 件/理由 + `truncated`。全件監査が要るなら別 artifact |
 | Q17 | 公開前の非公開期間 | いきなり public / 最初 unlisted→public | 最初から public で問題ない（本文なし）。検証中は draft でも可 |
+| Q18 | 配布ベース URL | GitHub raw 固定 / Pages / R2 / Worker | `VERTICAL_INDEX_BASE_URL` で抽象化し、catalog は相対パス。既定 raw、広範利用時は Pages/R2/Worker へ無変更で切替（§5.4） |
+| Q19 | robots 取得失敗 | allow-all 継続 / fail closed | **fail closed**（`robots_unavailable` でクロールせず host を pause 候補、§4.2） |
+| Q20 | ホスト状態の置き場 | manifest 内 / 独立ファイル | **`_state/hosts.json`**（docs/manifest/catalog と分離、fingerprint は成功時のみ・health は常時更新、§5.5） |
 
 ---
 
@@ -488,17 +566,23 @@ vertical-index/
 | 単一エントリ | `catalog.json` のみから全ソース・manifest・docs が辿れる。catalog に `schema_version` / `updated_at` / `sources[].manifest` / `manifest_sha256` / `counts` がある。 |
 | スキーマ | catalog / manifest / record が JSON Schema に合格。`snippet` ≤240 字（`snippet_max_chars`）で `snippet_chars == len(snippet)`。再ビルドでバイト一致。 |
 | 節単位モデル | 全レコードが 1 節 = 1 行で、`title` / `heading` / `heading_path` / `snippet` を別フィールドに持つ。`heading_path` は配列。本文なし親見出しの扱いが一貫。 |
+| 見出しなしページ | h1–h6 が無い HTML で 1 レコード・`heading = title`・`heading_path = [title]` になる。title 空でも決定的にタイトル/見出しが補完され、テストが固定されている。 |
+| URL 正規化 | §3.10 の全規則（scheme/host/port/www/path/percent/query/fragment/canonical）を表駆動テストで検証。正規化が冪等。tracking query 違い・`www` 違いが同一キーに畳まれる。 |
 | 決定的 ID | 同一ページを 2 回抽出して ID が完全一致。再クロール（同一内容）で `id` 変化 0、diff = 0。ID 重複 0、id 昇順ソート済み。 |
 | 増分更新 | 1 ページ改変 → その節のみ `changed`、他はバイト不変（`git diff` で docs.jsonl.gz の sha が変わるのは該当ソースのみ）。manifest の `diff` が added/changed/removed/unchanged を正しく報告。 |
 | 全文非保存 | 全レコードに `text`/`body`/`html` 等の禁止フィールドなし。1 レコード ≤4KB。**保存 JSONL に本文全文が含まれない**機械検査が pass。 |
 | skipped/failed 記録 | 各 version の manifest に `counts.fetched/skipped/failed` と理由別 count があり、`fetched + skipped + failed` が取得試行ページ数と一致。robots 不許可・403/429・allowlist 外・max_pages 超過・noindex を模擬して、それぞれが対応理由で記録されること。黙って消えるページが 0。 |
 | サイズ | 5 ソース合計の docs.jsonl.gz が 10MB 未満。1 ファイル ≤25MB。リポジトリ全体 ≤50MB。manifest ≤1MB。 |
-| robots/opt-out | 対象 5 ソースで robots.txt を取得・適用。`robots_allowed` 全レコード true、`noindex`/`noarchive` 全レコード false。noindex ページが `skipped: noindex` になること。 |
+| robots/opt-out | 対象 5 ソースで robots.txt を取得・適用。`robots_allowed` 全レコード true、`noindex`/`noarchive` 全レコード false。noindex ページが `skipped: noindex` になること。robots 200 正常パースと明示 404 のみ続行し、**robots 取得失敗（タイムアウト/5xx/解析不能のモック）でその host のページを 0 件取得し `skipped: robots_unavailable` + `_state/hosts.json` の pause 候補になること**。 |
+| 状態管理 | `_state/hosts.json` が docs/manifest から独立し、成功時に fingerprint 更新・失敗時に fingerprint 不変・health は常に更新される。schema/値域検証とキーソートの決定性テストが通る。 |
+| takedown | ダミーの takedown 訓練: 対象レコードが `removals.json` で除外され、**履歴書換え手順**（filter-repo 等 or orphan 再初期化 + force-push）がドキュメント通り実行可能で、書換え後の履歴に対象 snippet が存在しない。通常削除の例外条件も文書化されている。 |
 | allowlist | allowlist 外 URL を含むレコード 0。リダイレクト先の逸脱を検出できること。停止条件（403/429/CAPTCHA モック）でジョブが停止し、本文未保存で fail + `failed` 記録されること。 |
 | license | 5 ソースすべて `license` オブジェクトが非空、README に帰属一覧。 |
 | 秘密 | CI 秘密スキャン pass、repo に秘密・個人メール・内部パスなし。 |
 | スニペット品質 | 20 サンプルで日本語/英語の文境界切れ、タグ残渣なし、`meta description` 優先、240 字以内の確認。人手レビューで可。 |
 | 検索品質 | 既存 `official-docs-mcp` のテスト質問（EN+JP）のうち、新 MCP で top-5 に正解 URL が入る率 **≥ 80%**（5 ソース分、URL 単位で重複排除した評価も併記）。2 文字日本語クエリ（「通知」等）で fallback が機能。 |
+| FTS5 整合 | `docs.doc_rowid INTEGER PRIMARY KEY` と `docs_fts(..., content='docs', content_rowid='doc_rowid')` が明示され、検索は `docs_fts JOIN docs ON docs.doc_rowid = docs_fts.rowid` で `docs.id` を返す。件数一致・`integrity-check`・2 文字 fallback の同一 `id`・再構築後の結果一致をテスト。 |
+| 配布切替 | 相対パスのみで catalog/manifest/docs を解決し、`VERTICAL_INDEX_BASE_URL` を変えるだけで raw / Pages / R2 相当の配信先を切替できる（スキーマ変更なし）。 |
 | レイテンシ | ローカル FTS 構築後、`search` p95 < 100ms（節 5 万件以下想定）。`list_sources` < 200ms（キャッシュ時）。 |
 | MCP read | インデックス内 URL/`id` で本文取得成功、allowlist 外 URL で `fetch_blocked`、robots 不許可で `fetch_blocked`、取得本文はローカル一時領域のみで repo に書かれない。 |
 | Actions | `crawl.yml` が GitHub 上で完走（5 ソース、<30 分）。タイムアウト・同時実行・artifact 上限内。失敗時にコミットされないこと。heartbeat コミットが動くこと。 |
@@ -532,7 +616,9 @@ vertical-index/
 | スコープ膨張（一般 Web インデックス化） | 規約・サイズ・品質崩壊 | allowlist ベースの縦型に限定。PR でソース追加の審査必須。一般検索・CAPTCHA 回避は非目標。 |
 | MCP 側の依存・サプライチェーン | 実行環境リスク | 依存最小（ゼロ〜少数）、公開コード、テレメトリなし、秘密情報を扱わない。 |
 | 既存 `official-docs-mcp` との二重管理 | 混乱 | Phase 0〜1 は旧系不変、Phase 2 で設定切替、Phase 3 で旧系縮小。README に正本を明記。 |
-| 公開履歴に削除済み snippet が残る | 削除依頼の不履行 | TAKEDOWN.md に履歴書換え/再初期化の選択肢を明記。定期棚卸し。 |
+| 公開履歴に削除済み snippet が残る | 削除依頼の不履行 | **takedown は既定で履歴書換え**（filter-repo 等 or orphan 再初期化 + force-push、§4.5/TAKEDOWN.md）。fork/キャッシュは完全消去できない旨を明記し必要なら GitHub Support。通常コミットは非機微な通常削除・了承済みの場合のみの例外。 |
+| robots 取得失敗を allow-all 扱いして誤クロール | 規約違反・アクセス停止 | fail closed（`robots_unavailable` で未取得、`_state/hosts.json` に pause 候補）。明示 404 または 200 正常パース時のみ続行。 |
+| ホスト状態が docs に混入・失敗で fingerprint が進む | 再検知漏れ・差分汚染 | `_state/hosts.json` に分離し、fingerprint は成功時のみ、health は常時更新。CI でスキーマ・値域・クランプを検証。 |
 
 ---
 
@@ -549,4 +635,5 @@ vertical-index/
   - FTS5 trigram + 短語 fallback、BM25 重み付け、索引は捨てられる派生（commit_sha / built_at を持つ）
   - 来歴必須、外部データを命令として解釈しない、秘密スキャン（ローカル + push protection + CI）、公開は履歴ごと別 repo・新規初期化
 - サイズ試算: `official-docs-mcp/data/raw/*.jsonl.gz` 6,190 ページ・本文 58.4MB。320 字 snippet + メタデータで約 1.1KB/レコード（非圧縮）。節単位（240 字、平均 4 節/ページ想定）では約 25,000 レコード・非圧縮 ~22MB / gzip ~7〜9MB と試算（PoC で実測）。
+- 旧 `data/host_state.json`（現行 PoC）は新構成の `_state/hosts.json`（§5.5）へ移行する。`scripts/e2_common.py` の `url_dedup_key` は §3.10 の URL 正規化規則へ発展させる。
 - GitHub 制約（ユーザー提供の前提）: 6h/job、同時 20（Free）、cache 10GB、artifact 500MB、100MB 超ファイルブロック（50MB 超警告）、repo 推奨 <1GB / 強く <5GB、60 日 inactivity で scheduled workflow 無効化、GitHub を CDN として使わない。
