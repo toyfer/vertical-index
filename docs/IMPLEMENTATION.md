@@ -371,6 +371,29 @@ future implementer, the deltas against the code described above are:
   classification rather than hidden. Optional semantic rerank is
   deferred until the lexical+planner design plateaus on held-out
   data. None of this exists in code yet.
+- **Free Cloudflare Worker constraint (proposed, DESIGN §11.3.6)**:
+  a remote MCP/HTTP reader must fit the Workers **Free** plan —
+  as verified 2026-12-31 against the official docs: 10 ms CPU per
+  invocation, 128 MB per isolate, 64 MiB uncompressed bundle,
+  50 subrequests/request, 100k requests/day, plus KV/D1/R2 free
+  quotas (re-verify at implementation). The design rule is heavy
+  build-time precompute in the stdlib crawler (tokenization, IDF,
+  field features, compact postings/shards) and light query-time
+  work in the Worker (query normalization/light tokenization,
+  fetching only needed shard bytes, rerank over a capped
+  20–50 candidates). A plain Worker has no working local
+  SQLite/FTS5 (`node:sqlite` is a stub in the checked docs); D1/
+  Durable Objects FTS5 and WASM SQLite are alternatives to
+  benchmark, not assumptions. Today's local search (Python
+  `sqlite3` FTS5 in `crawler.py search`, and the planned local
+  Node reader) is **not** evidence of Worker performance: adoption
+  requires a workerd/Free benchmark with pre-set pass/fail budgets
+  (warm/cold p50/p95/p99, CPU ms, memory, bundle/shard bytes,
+  KV/R2/D1 ops, candidate count). If it does not fit, shard more /
+  precompute more / cap candidates harder — no paid-plan fallback.
+  `read`'s live HTML extraction also counts against these budgets
+  and may need a separate measured path (DESIGN §11.3.6, R13).
+  Nothing Worker-related exists in code today.
 - **Takedown limits (TAKEDOWN.md)**: we guarantee removal from the
   current published version and best-effort history rewrite only —
   copies already fetched/cloned/forked/cached cannot be recalled,

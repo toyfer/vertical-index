@@ -29,6 +29,12 @@ rerank with coverage/proximity components and only small
 official/declared/freshness tie-breakers) is in DESIGN §11.3.5;
 today's search is field-weighted BM25 with one-section-per-page
 collapse, and the local eval reports recall@k, not rank position.
+The remote reader additionally must fit the **Cloudflare Workers
+Free** plan (heavy build-time precompute, light query-time;
+10 ms CPU / 128 MB / 64 MiB bundle class limits, verified
+2026-12-31) — proposed in DESIGN §11.3.6 with a workerd/Free
+benchmark gate before adoption; local FTS5 performance does not
+count as evidence for it.
 
 Design: [`docs/DESIGN.md`](docs/DESIGN.md). Implementation notes and
 deviations: [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).

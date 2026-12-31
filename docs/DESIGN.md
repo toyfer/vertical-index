@@ -1073,13 +1073,91 @@ ranking（何位か）を分けて報告する。日本語 tokenization 方式�
 誤誘導 snippet（表示は保存 snippet のまま、本文の断定をしない）、SEO/スパム流のゲーミング
 （自動収集下では特に、ドメイン上限・近重複降格・probe クォータで防御）。
 
+#### 11.3.6 Free Cloudflare Worker 性能制約（ハード制約、提案・未実装）
+
+リモート MCP/HTTP リーダーの目標デプロイ先は **Cloudflare Workers Free プランを前提**とする
+（ユーザ指示 2026-12-31:「無償 Worker で取れるパフォーマンスも出さないといけない」）。
+原則は **重い処理はビルド時（GitHub Actions / stdlib crawler）、軽い処理だけをクエリ時
+（Worker）** — heavy build-time, light query-time。有料プランへの逃げ道は想定しない。
+収まらなければ shard 分割と事前計算を増やして対応し、Free の上限を超える設計は採用しない。
+
+**確認した制限値（2026-12-31 時点の公式ドキュメントで検証。実装時に必ず再確認すること）**
+出典: Workers Limits / Pricing、R2 Pricing、Compatibility Flags（各ページの改訂日 2026-12-21〜12-30）。
+
+| 資源 | Workers Free の上限（確認値） | 設計への含意 |
+|---|---|---|
+| リクエスト数 | 100,000/day（UTC 0時リセット、超過時は Error 1027） | 1 クエリ = 1 invocation を前提に日次予算を数える |
+| CPU time | **10ms / invocation**（HTTP・Cron とも） | JS/WASM の実行（parse・tokenize・score・decompress 含む）が対象。ネットワーク/KV/DB 待ち時間は CPU に数えないが、壁時計時間の余裕は CPU 予算の代替にならない |
+| メモリ | 128MB / isolate（JS heap + WASM 合計、invocation ではなく isolate 単位） | 全文インデックスをメモリに載せる設計は不可。streaming / range fetch が前提 |
+| Worker サイズ | 64MiB（uncompressed bundle。gzip サイズは制限ではない）/ startup 1 秒 | 巨大な事前計算バイナリを bundle に同梱する案は上限と起動時間の両方で制約。外部ストレージ前提 |
+| Subrequests | 50/request（内部サービス向けは 1,000）、同時接続 6 | クエリあたりの shard/KV/R2/D1 取得回数と同時接続数を厳しく抑える |
+| KV（Free） | reads 100,000/day、writes 1,000/day、保存 1GB、value 25MiB | クエリ時 read に使う場合は read 枠と Worker リクエスト枠の二重消費を数える |
+| D1（Free） | rows read 5M/day、rows written 100k/day、保存 5GB total | FTS5 テーブル案では rows read の消費をベンチマークで測る |
+| R2（Free tier、Standard のみ） | 10GB-month/月、Class A 1M/月、Class B 10M/月、egress 無料 | postings/shard 配布の本命候補。Class B（GET）がクエリ時消費の主項 |
+
+数値は変わりうるため、本書の値は「実装時点の公式ドキュメントで再確認して予算を確定する」
+ためのスナップショットとして扱う（§11.6 R13）。
+
+**FTS5 の位置づけ（過大主張しない）**: プレーンな Worker isolate ではローカルの SQLite
+ファイルを開く経路はなく、`node:sqlite` は 2026-01-29 以降の stub（機能しない互換スタブ）と
+公式ドキュメントに明記されている。FTS5 自体は D1 および Durable Objects の SQLite
+バックエンドで利用可能とされるが、それらはマネージドな DB binding であってローカル
+FTS5 リーダーの移植ではない（クォータ・遅延・同期コストが別物）。WASM SQLite も候補だが
+bundle/CPU/メモリの実測なしには採用できない。したがって「ローカル stdio の Node 26
+`node:sqlite` + FTS5 リーダーが動く」ことは **Worker で同等性能が出る証拠にならない**。
+
+**ビルド時に事前計算するもの（提案）**: GitHub Actions の stdlib crawler/build が
+トークナイゼーション（英単語・CJK bigram/trigram 等。§11.3.5 の方式をビルド側で確定）、
+IDF テーブル、フィールド別特徴量（TF 飽和値、フィールド長、page_type、権威ティア、
+鮮度バケット）、term → 候補 ID の compact postings / shard を生成し、決定論的に
+分割・圧縮して sha256 を manifest 相当の派生成果物に記録する（レコードスキーマとは
+分離した派生アーティファクト。SCHEMA.md「Proposed schema v3」節）。
+
+**クエリ時に Worker で行うことを軽く保つ（提案）**:
+- クエリの正規化（NFKC・case fold）と軽量トークン化のみ。重い日本語 tokenizer や
+  大型ライブラリをクエリ時に持ち込まない（`Intl.Segmenter` のコストも含め実測し、
+  合計 CPU 予算を超える方式は Worker 経路から外す。bigram/trigram 生成のような
+  逐次文字列処理を基本にする）
+- 必要な term の postings / shard バイト列だけを取得する（subrequests と取得バイトを
+  クエリごとに有界にする）。全インデックスの読み込み・全件 decompress はしない
+- rerank は候補を **20〜50 件に cap** し、線形スコアの算術のみ行う
+  （§11.3.5 の top-N 50〜100 はローカル FTS での recall 候補であり、Worker 経路の
+  rerank 上限はこの cap とベンチマークで決める）
+- planner は軽量なルール/辞書参照に留める（variant 辞書は compact な事前計算データとして
+  配布し、クエリ時に巨大辞書をロードしない）。埋め込み等の重い再ランキングは
+  Worker 経路に入れない提案を維持する
+
+**代替案の評価軸（提案・未決定）**: (1) 事前計算 compact binary postings を R2 に置き
+range fetch する、(2) 小さいインデックスを bundle / Workers Static Assets に同梱する
+（64MiB・25MiB/ファイル・起動 1 秒の制約内のみ）、(3) D1 に FTS5 テーブルとして投入する
+（rows read 消費と同期コストを実測）、(4) WASM SQLite を Worker に載せる、
+(5) Durable Objects SQLite（stateful な単一オブジェクトに寄る運用負荷を評価）。
+ポータブルなクエリ/スコアリング中核（正規化・トークン化・rerank の仕様）を Python 評価
+ハーネスと JS Worker で共有するか別実装にするかは未決だが、**同一スナップショットで
+同一順位になるゴールデン parity テストを採用条件**とする。
+
+**`read` ツールへの含意**: `read` のライブ取得（HTTP fetch + HTML 抽出）は
+subrequests（50/同時接続 6）と HTML parse の CPU を消費し、事前計算では軽くできない。
+10ms CPU の枠でどこまで読めるかを別途実測し、収まらない場合は同一ツール面のまま
+「search は Worker、read はローカルリーダー」のような分割も含めてベンチマークで決める
+（§11.2.5 の層分離は維持する。全文をインデックスへ移す逃げ道は取らない）。
+
+**採用前のベンチマークゲート（提案）**: workerd / Free 相当の実環境で、warm/cold 両方について
+p50/p95/p99 レイテンシ、CPU ms/invocation、メモリ、bundle/shard バイト数、クエリあたり
+取得バイト、KV/R2/D1 オペレーション数、rerank 候補数を測り、事前に定めた pass/fail 予算で
+判定するまで Worker リーダーを採用しない。予算の初期提案（R13 で確定）:
+検索 CPU は p95 ≤5ms（上限 10ms に対して余裕を残す）、p99 は絶対に 10ms 未満、
+ピークメモリは 128MB に対して十分な余裕（提案 ≤64MB）、rerank 候補 ≤50、
+subrequests はクエリあたり一桁台。いずれも「ローカルで速い」ではなく **workerd/Free 実測**
+で満たすことが条件であり、満たせなければ shard 分割・事前計算強化・候補 cap 削減で再設計する。
+
 ### 11.4 段階（S0〜S3）
 
 | 段階 | 内容 | 状態 |
 |---|---|---|
 | S0 | 現行 5 ソース P1（schema v2、自動 discovery はソース内のみ） | 実装済み |
 | S1 | 自動 prospecting + trial + auto-promotion/demotion（§11.2）、opt-out 信号の拡張（max-snippet、TDM best-effort）、モザイク予算（§11.1.4）、schema v3 | 提案（未実装） |
-| S2 | クエリ駆動発見（§11.3.2）+ MCP リーダー（`search`/`read` 互換形状 §11.3.3） | 提案（未実装） |
+| S2 | クエリ駆動発見（§11.3.2）+ MCP リーダー（`search`/`read` 互換形状 §11.3.3）。リモートリーダーは Free Cloudflare Worker の性能ゲート（§11.3.6）を満たす場合のみ採用し、事前計算中心の軽量クエリ経路とする | 提案（未実装） |
 | S3 | 広い評価ゲート（§11.3.4）を満たした上での search-mcp 置換 | 提案（未実装） |
 
 ### 11.5 スキーマ v3 の提案（要点）
@@ -1106,6 +1184,7 @@ provenance と信号証跡、trial メタデータ、候補プールファイル
 | R10 | frontier/hub リストの具体構成と保守 | カテゴリ別初期リストと更新手順を S1 実装時に確定 |
 | R11 | `license_status` 嗜好付けの範囲 | declared 優先の適用範囲（同点時のみ等）とランキングへの影響測定 |
 | R12 | スコアリング重みと日本語 tokenization 方式（§11.3.5） | 成分別 breakdown を見ながら実クエリベンチマーク（開発用）で調整し、held-out で検証。trigram/bigram/Segmenter の比較と variant/synonym 展開辞書の範囲を実装時に確定 |
+| R13 | Free Worker の性能予算と配布方式（§11.3.6） | 公式ドキュメントで制限値を再確認し、pass/fail 予算（CPU p95/p99、メモリ、bundle/shard バイト、KV/R2/D1 ops、候補 cap）を確定。R2 postings / bundle 同梱 / D1 FTS5 / WASM SQLite / Durable Objects の評価と、`read` の分割要否を workerd/Free 実測ベンチマークで決める |
 
 ### 11.7 改訂後も維持する非目標・ガードレール
 

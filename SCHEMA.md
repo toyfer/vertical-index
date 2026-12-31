@@ -243,6 +243,38 @@ path tokens, `lang`, `lastmod`/`fetched_at`, canonical, `license`):
   last is fixable by scoring. No scoring field ever stores full
   text (forbidden-field list unchanged).
 
+### Free Worker deployment (proposed — derived artifacts, not records)
+
+The remote MCP/HTTP reader must fit the Cloudflare Workers **Free**
+plan (DESIGN §11.3.6): heavy work at build time (GitHub Actions /
+stdlib crawler precomputes tokenization, IDF, field features, and
+compact postings/shards), light deterministic work at query time in
+the Worker. As checked against the official docs on 2026-12-31,
+Free limits include 100,000 requests/day, 10 ms CPU per invocation,
+128 MB memory per isolate, a 64 MiB uncompressed Worker bundle,
+50 subrequests/request, and free tiers for KV (100k reads/day,
+1 GB), D1 (5M rows read/day, 5 GB), and R2 (10 GB-month, 1M Class A /
+10M Class B ops per month) — re-verify at implementation time, as
+these values change. A plain Worker isolate has no working local
+SQLite/FTS5 (`node:sqlite` is a non-functional stub in the checked
+docs); FTS5 exists only via D1/Durable Objects SQLite bindings or
+WASM SQLite, each with its own quotas — none is assumed equivalent
+to the local reader.
+
+Schema consequence (proposed): build-generated postings/shard
+artifacts are **derived files, not index records**. They would be
+produced deterministically from the v2/v3 records at build time,
+referenced by sha256/size in a manifest-level derived-files list,
+and distributed outside the record chain (R2/KV/D1/static assets
+are candidates to evaluate; the catalog→manifest→shard record
+chain and the ≤240-char snippet invariant are unchanged). A future
+implementation must pass a workerd/Free-plan benchmark (warm/cold
+p50/p95/p99, CPU ms, memory, bundle/shard bytes, KV/R2/D1 ops,
+candidate count) against pre-set pass/fail budgets before the
+Worker reader is adopted; local Node `node:sqlite` FTS5
+performance is not evidence for Worker performance (DESIGN
+§11.3.6, open decisions R13).
+
 ### Migration v2 → v3 (proposed plan)
 
 1. Stamp-only migration like v1 → v2: derive `license_status` from
