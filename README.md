@@ -73,15 +73,18 @@ No third-party dependencies: Python 3.11+ standard library only.
 python3 -m unittest discover -s tests          # no network
 node --test web/core.test.mjs                  # client search-core tests (Node >= 20)
 python3 scripts/crawler.py crawl --source python --limit-pages 20
+python3 scripts/crawler.py crawl --workers 4   # host/source-parallel (default; see below)
 python3 scripts/crawler.py validate            # CI gates (schema/robots/size/secrets/PII…)
 python3 scripts/crawler.py search "Python asyncio" --limit 5
 python3 scripts/crawler.py search "通知" --source digital-agency --lang ja
 python3 scripts/search_eval.py                 # local search recall eval (37 queries)
 ```
 
-Commands: `crawl` (fetch + extract + deterministic build; partial
+Commands: `crawl` (fetch + extract + deterministic build; sources are
+crawled in parallel by default — `--workers N` /
+`$VERTICAL_INDEX_CRAWL_WORKERS`, `--workers 1` = serial; partial
 crawls retain prior records and a shrink gate protects the published
-snapshot — see SCHEMA.md), `build`/`index` (rebuild
+snapshot — see below and SCHEMA.md), `build`/`index` (rebuild
 shards/manifests/catalog from existing records, applying
 `removals.json` and the PII/chrome cleaning pass), `validate`,
 `search` (NFKC tokenized multi-term AND→OR FTS5 trigram with escaped
@@ -147,7 +150,9 @@ _state/conditional.json      per-page ETag/Last-Modified validators + stored out
 _state/pending-gone.json     two-strike 404/410 confirmation strikes
 removals.json                permanent removals (applied on every crawl/build)
 schema/*.schema.json         JSON Schemas (v2) for record/catalog/manifest
-scripts/crawler.py           crawl/build/validate/search CLI
+scripts/crawler.py           crawl/build/validate/search CLI (host/source-parallel crawl)
+scripts/prepare_matrix.py    CI: dynamic Actions matrix groups from the allowlist
+scripts/merge_crawl_artifacts.py  CI: deterministic single-writer merge of crawl artifacts
 scripts/discovery.py         sitemap (incl. gzipped/index) + llms.txt link parsing, stdlib XML
 scripts/extract.py           heading-section extraction + snippet generation
 scripts/urlnorm.py           URL normalization (DESIGN §3.10)
@@ -158,7 +163,7 @@ web/index.html               client-side search test UI (Pages /search/; vanilla
 web/core.mjs                 pure JS tokenizer/scorer (DESIGN §11.3.5 prototype, Node-importable)
 web/app.mjs                  search UI logic (filters, breakdowns, history, JSON export)
 web/core.test.mjs            Node tests for the JS core
-.github/workflows/crawl.yml  weekly + manual crawl, gated commit
+.github/workflows/crawl.yml  weekly + manual crawl: prepare (tests+matrix) → per-source crawl matrix → merge/validate/commit, gated commit
 .github/workflows/pages.yml  GitHub Pages deploy of catalog/sources/schema + search UI (primary distribution)
 .github/ISSUE_TEMPLATE/takedown.yml  public takedown/correction request form
 ```
@@ -216,6 +221,55 @@ strikes in `_state/pending-gone.json`, shown in each manifest's
 always-present `retention` block), and an anomaly shrink gate
 fails the run before anything destructive is written. No cookies, credentials, or page bodies are stored.
 
+## Parallel crawling (local + Actions matrix)
+
+Crawling is parallel **across sources/hosts** at two levels; fetching
+*within* one source stays sequential (BFS order, robots cache,
+budgets and stop rules are per-source serial logic).
+
+- **Local:** `crawler.py crawl` runs one worker thread per source
+  (`concurrent.futures.ThreadPoolExecutor`, stdlib only).
+  `--workers N` wins, then `$VERTICAL_INDEX_CRAWL_WORKERS`, then the
+  default `min(#selected sources, 8)`. `--workers 1` is the old
+  serial crawl. It is a runtime knob only — it is **not** in the
+  effective profile, so `profile_id`/schema v2 are unchanged.
+  All workers share one thread-safe per-host rate limiter: fetch
+  starts to the same host (and in-flight fetches) stay ≥ the
+  profile/`Crawl-delay` spacing (≥1 req/s/host) no matter how many
+  sources share a host, while different hosts proceed independently.
+  Workers only fetch and compute in memory; retention, the shrink
+  gate, shards/manifests and every `_state` merge then happen
+  single-threaded in source-id order from one run timestamp, so
+  manifests/shards/catalog/`_state` are byte-identical for
+  `--workers 1` vs `--workers N` given the same fetched data
+  (tested with a fake fetcher). One source failing or stopping its
+  host never blocks the others; `Ctrl-C` aborts before anything is
+  written (exit 130).
+- **GitHub Actions (`.github/workflows/crawl.yml`):** a `prepare`
+  job runs the unit tests and emits a dynamic matrix from
+  `config/allowlist.json` (`scripts/prepare_matrix.py`): today the
+  5 sources on 5 distinct hosts become 5 parallel crawl jobs
+  (capped at 20 groups; sources sharing a host stay in one group,
+  and >20 groups chunk whole host-components). Each crawl job runs
+  the crawler for its group (`--workers 8`, clamped to the group)
+  on its own runner (`ubuntu-24.04`, 45 min/job) and uploads a
+  small artifact (summary JSON, per-source manifest/shards,
+  `_state` slices — no bodies, no secrets, 7-day retention). A
+  single `merge` job downloads them, deterministically merges
+  (`scripts/merge_crawl_artifacts.py`, single writer), rebuilds
+  the catalog, validates and search-smokes, and commits the index
+  **only if every selected source succeeded**; on partial failure
+  it persists merged `_state` health/strikes only (failed sources
+  keep their prior snapshot — no destructive shrink), fails the
+  run, and still dispatches Pages at most once (only after an
+  actual push). Expected wall time is thus roughly the slowest
+  single source instead of the sum of all sources. The weekly
+  schedule (Mon 03:00 UTC), `concurrency` group and
+  `workflow_dispatch` inputs (`sources`/`limit_pages`/
+  `force_unpause`) are unchanged. Splitting a *single* large host's
+  pages across runners is not implemented (BFS state is per-source
+  serial); the matrix unit is the source/host group.
+
 ## Takedown
 
 See [`TAKEDOWN.md`](TAKEDOWN.md). Requests (removal or correction) go
@@ -233,7 +287,8 @@ Issue-driven takedown is best-effort; global deletion is not promised.
 ## Limits & status
 
 PoC/P1 caps: ≤70 fetched pages/source/run (50 for RFC; ≤280 attempts,
-200 for RFC), ≤1 req/s/host (and any stricter `Crawl-delay`), 18 s
+200 for RFC), ≤1 req/s/host (and any stricter `Crawl-delay`) — enforced
+across parallel workers by the shared limiter, see above — 18 s
 timeout, ≤2 MB page responses (robots.txt ≤500 KiB, sitemap ≤5 MB /
 ≤10 index children / ≤2,000 stored entries per run, llms.txt
 ≤500 KiB / ≤500 links), ≤5 manually-followed, robots-checked

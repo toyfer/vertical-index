@@ -274,6 +274,80 @@ decisions vs DESIGN/SCHEMA:
   expanding coverage run over run until the attempts cap binds.
   No P2 items (embedding/R2/zstd/PDF) were touched.
 
+## Parallel crawling + Actions matrix (2026-12-31)
+
+Crawling now parallelises across sources/hosts at two levels while
+every P0/P1 invariant (robots fail-closed, allowlist/path prefixes,
+≥1 req/s/host, `Retry-After`/cooldown, 401/403/429/CAPTCHA stop,
+retention + two-strike, shrink gate, PII, minimal/mosaic budgets)
+is preserved. No schema/profile/data change: `profile_id`s,
+manifests and shards are byte-identical to the serial crawler for
+the same fetched data (verified by `validate` 0/0 and a
+deterministic double-`build` hash check on an unchanged tree).
+
+- **Local workers**: `crawler.py crawl --workers N` (else
+  `$VERTICAL_INDEX_CRAWL_WORKERS`, else `min(#selected, 8)`;
+  `--workers 1` = serial). Workers are a runtime knob only — never
+  in the effective profile, so schema v2/`profile_id` cannot move.
+  `cmd_crawl` is two-phase: phase 1 (`crawl_selected_sources`)
+  runs `crawl_source` per source on a `ThreadPoolExecutor`, each
+  worker with its own fetcher/clock and deep-copied read-only
+  hosts/conditional snapshots, writing nothing; phase 2 (main
+  thread, **source-id order**) does host-health updates, retention,
+  cleaning/migration, the shrink gate, shard/manifest writes and
+  all `_state` merges — single-writer, after the join. One run
+  timestamp drives every clock/manifest/`_state` timestamp (per-source
+  deterministic clocks start at it), so completion order and worker
+  count cannot leak into any output byte. A source that raises is
+  captured in its outcome (traceback printed in merge order, exit
+  3, other sources continue); host stops stay per-source.
+  `KeyboardInterrupt` cancels pending futures, waits for nobody,
+  writes nothing, exit 130.
+- **Shared rate limiter**: `RateLimitedFetcher` is now optionally
+  backed by one `_HostRateState` shared by all workers in a run.
+  Slots are *reserved* under a lock (sleep happens outside it, so
+  other hosts never block) and the per-host delay ratchets to the
+  max of every worker's profile delay and robots `Crawl-delay`;
+  a per-host in-flight lock keeps ≤1 simultaneous fetch/host
+  (DESIGN §4.3) even when sources share a host. Serial behaviour
+  without a shared state is unchanged.
+- **Actions matrix** (`.github/workflows/crawl.yml`): `prepare`
+  (tests + `scripts/prepare_matrix.py` dynamic matrix; ≤20 groups,
+  host-sharing sources grouped, >20 chunks whole components;
+  today 5 sources/5 hosts = 5 jobs) → `crawl` matrix
+  (`fail-fast: false`, `max-parallel: 20`, `ubuntu-24.04`, 45 min
+  job timeout, `--workers 8` clamped to the group; uploads the
+  summary JSON, per-source manifest/shards and `_state` slices,
+  7-day retention, no secrets) → `merge` (single job:
+  `scripts/merge_crawl_artifacts.py` single-writer merge in
+  artifact/source-id order → deterministic `build` → `validate`
+  → search smoke → commit). The index commits **only when every
+  selected source succeeded** (per-source shrink gate already ran
+  in its crawl job); partial failure persists merged `_state`
+  only, keeps failed sources' base snapshots, fails the run, and
+  dispatches Pages at most once after an actual push. Pushes
+  rebase onto a possibly-advanced `main` or fail cleanly.
+  Schedule, concurrency group and dispatch inputs unchanged;
+  merge is a pure function of allowlist + artifacts, so re-runs
+  are idempotent. Known gap: a crawl job killed before its
+  artifact upload (e.g. job timeout) counts as a missing source —
+  its health is not persisted that run (next run retries it);
+  within-source fetching remains sequential by design.
+- **Tests** (`tests/test_parallel_crawl.py`, 23 new): worker
+  resolution (CLI > env > default, clamping, validation); shared
+  limiter spacing/in-flight/cross-host parallelism with timed
+  fakes; wall-time proof (4 sources × 0.2 s fake fetches: serial
+  ~1.6 s vs parallel ~0.4 s) with byte-identical
+  records/accounting between workers 1 and N; source
+  error/stop isolation; per-host 429 `Retry-After` cooldown and
+  robots fail-closed in parallel; `cmd_crawl` tree byte-identity
+  (workers 1 vs 3 vs env) including `_state`; source-error and
+  `KeyboardInterrupt` command behaviour; matrix grouping/filter/
+  chunking; artifact merge (gate-failed source keeps its snapshot
+  but its health/strikes merge); workflow YAML structure. The
+  workflow's assemble/merge/build/validate steps were also
+  simulated locally end-to-end on a temp copy with a fake fetcher.
+
 ## 2026-12-31 design revision (docs only — proposed, not implemented)
 
 DESIGN §11 records the user-approved direction approved 2026-12-31.

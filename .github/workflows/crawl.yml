@@ -1,20 +1,38 @@
-# Weekly vertical-index crawl + deterministic rebuild.
+# Weekly vertical-index crawl + deterministic rebuild (matrix edition).
 #
-# Flow: unit tests -> crawl (allowlist only, robots fail-closed,
-# <=1 req/s/host, per-source page caps) -> validate gates -> search smoke ->
-# commit data/catalog/manifests/_state on success only.
-# Host health (_state/hosts.json) is persisted even when the crawl or
-# validation fails, in a separate commit, so cooldowns/pauses survive
-# (DESIGN §5.5). Partial/shrunk crawls are stopped by the crawler's
-# retention + shrink gate before any index data is written.
-# If a scheduled run produces no data changes in the first week of a month,
-# a heartbeat commit touches updated_at fields (60-day inactivity guard).
-# No secrets: the default GITHUB_TOKEN with job-scoped
-# contents:write (+ actions:write to dispatch the Pages deploy) is
-# enough. All actions are pinned to full commit SHAs; runner is
-# ubuntu-24.04. Pushes made with GITHUB_TOKEN do not trigger other
-# workflows, so after a successful index/health commit this
-# workflow dispatches pages.yml explicitly (see the last steps).
+# Flow: prepare (unit tests -> dynamic matrix from the allowlist) ->
+# crawl matrix (one GitHub runner per source/host group, in parallel;
+# inside a group the crawler's --workers gives host-level parallelism)
+# -> merge (single writer: deterministic artifact merge -> build ->
+# validate -> search smoke -> commit index only when every selected
+# source succeeded; on partial failure only _state health/strikes are
+# persisted and the run fails, exactly like the serial workflow) ->
+# Pages dispatch (once, only when something was actually pushed).
+#
+# Invariants are unchanged and enforced where they always were:
+# robots fail-closed, allowlist/path prefixes, >=1 req/s/host (the
+# shared rate limiter inside a group; groups never split a host),
+# Retry-After/cooldown, 401/403/429/CAPTCHA stop, retention +
+# two-strike 404/410, per-source shrink gate (runs in the crawl job
+# before its shards are written), PII/determinism in build/validate.
+# A failed source therefore never destructively shrinks the index:
+# its base snapshot stays, its health is persisted, other sources'
+# index changes are held back until a fully successful run.
+#
+# Resources: prepare/crawl/merge jobs are all capped at 45 minutes
+# (prepare usually far less); the matrix is capped at 20 parallel
+# jobs (Free-plan ceiling) -- today 5 sources on 5 distinct hosts
+# means 5 parallel crawl runners. Artifacts are small (summary JSON,
+# per-source manifest/shards, _state slices; no bodies, no secrets)
+# and expire after 7 days. No secrets: the default GITHUB_TOKEN with
+# job-scoped contents:write (+ actions:write in merge, to dispatch
+# the Pages deploy) is enough. All actions are pinned to full
+# commit SHAs; runners are ubuntu-24.04. Pushes made with
+# GITHUB_TOKEN do not trigger other workflows, so the merge job
+# dispatches pages.yml explicitly, once, after its push.
+# Re-running the workflow (or workflow_dispatch with the same
+# inputs) is idempotent: every run starts from a fresh checkout and
+# the merge is a pure function of the allowlist + artifacts.
 
 name: crawl-index
 
@@ -52,14 +70,125 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  crawl:
+  prepare:
+    name: Prepare (tests + matrix)
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 45
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Plan crawl matrix from allowlist
+        id: plan
+        env:
+          GH_SOURCES: ${{ inputs.sources }}
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare_matrix.py --sources "${GH_SOURCES:-}" --max-groups 20 > matrix.json
+          cat matrix.json
+          echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
+
+  crawl:
+    name: Crawl ${{ matrix.label }}
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Crawl source group (allowlist only, robots fail-closed, <=1 req/s/host)
+        id: crawl
+        env:
+          GH_SOURCES: ${{ matrix.sources }}
+          GH_LIMIT: ${{ inputs.limit_pages }}
+          GH_UNPAUSE: ${{ inputs.force_unpause }}
+        run: |
+          set -uo pipefail
+          # --workers is clamped to the group size inside the
+          # crawler, so 8 means "all hosts of this group in
+          # parallel" for multi-source groups and plain serial
+          # for single-source groups.
+          args=(crawl --workers 8 --source "$GH_SOURCES")
+          if [ -n "${GH_LIMIT:-}" ]; then args+=(--limit-pages "$GH_LIMIT"); fi
+          if [ "${GH_UNPAUSE:-false}" = "true" ]; then args+=(--force-unpause); fi
+          python3 scripts/crawler.py "${args[@]}" 2>&1 | tee crawl.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            echo "crawler exited $rc for group $GH_SOURCES (artifact still uploaded)"
+          fi
+          exit "$rc"
+
+      - name: Assemble crawl artifact
+        if: ${{ !cancelled() }}
+        env:
+          GH_SOURCES: ${{ matrix.sources }}
+          GH_LABEL: ${{ matrix.label }}
+          CRAWL_OUTCOME: ${{ steps.crawl.outcome }}
+        run: |
+          set -uo pipefail
+          mkdir -p artifact/state artifact/sources
+          cp results/crawl-latest.json artifact/result.json 2>/dev/null || true
+          IFS=',' read -ra SIDS <<< "$GH_SOURCES"
+          for sid in "${SIDS[@]}"; do
+            [ -d "sources/$sid" ] || continue
+            mkdir -p "artifact/sources/$sid"
+            cp "sources/$sid/manifest.json" "artifact/sources/$sid/" 2>/dev/null || true
+            cp "sources/$sid/source.json" "artifact/sources/$sid/" 2>/dev/null || true
+            if [ -d "sources/$sid/versions" ]; then
+              cp -r "sources/$sid/versions" "artifact/sources/$sid/versions"
+            fi
+          done
+          cp _state/hosts.json artifact/state/hosts.json 2>/dev/null || true
+          cp _state/pending-gone.json artifact/state/pending-gone.json 2>/dev/null || true
+          cp _state/conditional.json artifact/state/conditional.json 2>/dev/null || true
+          cp crawl.log artifact/crawl.log 2>/dev/null || true
+          printf '{"label":"%s","sources":"%s","crawl_outcome":"%s"}\n' \
+            "$GH_LABEL" "$GH_SOURCES" "$CRAWL_OUTCOME" > artifact/meta.json
+          find artifact -type f | sort
+
+      - name: Upload crawl artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crawl-${{ matrix.label }}
+          path: artifact
+          if-no-files-found: warn
+          retention-days: 7
+
+  merge:
+    name: Merge + validate + commit
+    needs: [prepare, crawl]
+    # Runs even when some crawl jobs failed (partial failure is
+    # handled below); skipped only when prepare failed or the run
+    # was cancelled.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.crawl.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: write
       actions: write
-    env:
-      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,36 +198,38 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Unit tests
-        run: python3 -m unittest discover -s tests -v
+      - name: Download crawl artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: crawl-*
+          path: artifacts
+          merge-multiple-files: false
 
-      - name: Crawl allowlisted sources
-        id: crawl
-        continue-on-error: true
+      - name: Merge crawl artifacts (deterministic, single writer)
+        id: merge
         env:
           GH_SOURCES: ${{ inputs.sources }}
-          GH_LIMIT: ${{ inputs.limit_pages }}
-          GH_UNPAUSE: ${{ inputs.force_unpause }}
         run: |
           set -euo pipefail
-          args=(crawl)
-          if [ -n "${GH_SOURCES:-}" ]; then args+=(--source "$GH_SOURCES"); fi
-          if [ -n "${GH_LIMIT:-}" ]; then args+=(--limit-pages "$GH_LIMIT"); fi
-          if [ "${GH_UNPAUSE:-false}" = "true" ]; then args+=(--force-unpause); fi
-          python3 scripts/crawler.py "${args[@]}"
+          python3 scripts/merge_crawl_artifacts.py --artifacts artifacts --sources "${GH_SOURCES:-}" | tee merge-summary.json
+
+      - name: Rebuild catalog deterministically
+        if: ${{ steps.merge.outcome == 'success' }}
+        run: python3 scripts/crawler.py build
 
       - name: Validate index gates
-        if: steps.crawl.outcome == 'success'
+        id: validate
+        if: ${{ steps.merge.outcome == 'success' }}
         run: python3 scripts/crawler.py validate
 
       - name: Search smoke test
-        if: steps.crawl.outcome == 'success'
+        if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' }}
         run: |
           python3 scripts/crawler.py search "HTTP" --limit 5 > results/search-smoke.json
           python3 scripts/search_eval.py || true
 
       - name: Heartbeat when unchanged (first week of month, scheduled only)
-        if: steps.crawl.outcome == 'success' && github.event_name == 'schedule'
+        if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' && github.event_name == 'schedule' }}
         run: |
           set -euo pipefail
           if git diff --quiet -- catalog.json sources _state; then
@@ -109,17 +240,9 @@ jobs:
             fi
           fi
 
-      - name: Upload crawl summary
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: crawl-summary
-          path: results/
-          if-no-files-found: ignore
-
       - name: Commit index updates (success only)
         id: commit-index
-        if: steps.crawl.outcome == 'success'
+        if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' }}
         run: |
           set -euo pipefail
           echo "pushed=false" >> "$GITHUB_OUTPUT"
@@ -130,17 +253,23 @@ jobs:
             echo "no changes to commit"
           else
             git commit -m "chore(index): scheduled crawl update [skip ci]"
-            git push
+            git fetch origin main
+            # Main may have advanced during the crawl; replay this
+            # commit on top, or fail cleanly (nothing pushed).
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            git push origin HEAD:main
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: "Persist host health (always: crawl, validation, or other failure)"
-        # Runs even when crawl succeeded but validation/commit failed;
-        # after a successful index commit the tree is clean for
-        # _state and this is a no-op. cmd_crawl persists health and
-        # pending-gone strikes in-process on gate failures too (§5.5).
+      - name: "Persist host health (partial failure: _state only)"
+        # Partial crawl failure: index changes are held back, but
+        # merged health/pending/conditional state is persisted so
+        # cooldowns, pauses and two-strike progress survive (the
+        # serial workflow's persist-health semantics). Runs even
+        # if validation failed, as long as the merge itself wrote
+        # state successfully.
         id: commit-health
-        if: always()
+        if: ${{ always() && steps.merge.outcome == 'success' && steps.merge.outputs.all_ok != 'true' }}
         run: |
           set -euo pipefail
           echo "pushed=false" >> "$GITHUB_OUTPUT"
@@ -151,15 +280,25 @@ jobs:
             echo "no host-health changes to commit"
           else
             git commit -m "chore(state): persist crawler host health [skip ci]"
-            git push
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            git push origin HEAD:main
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Dispatch Pages deploy after a data push
         # GITHUB_TOKEN pushes do not trigger push workflows, so
-        # the Pages publish is dispatched explicitly when (and only
-        # when) this run actually pushed index/state changes.
-        if: always() && (steps.commit-index.outputs.pushed == 'true' || steps.commit-health.outputs.pushed == 'true')
+        # the Pages publish is dispatched explicitly when (and
+        # only when) this run actually pushed index/state changes.
+        # This is the sole dispatch step, so a run can never
+        # dispatch twice.
+        if: ${{ !cancelled() && (steps.commit-index.outputs.pushed == 'true' || steps.commit-health.outputs.pushed == 'true') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
+
+      - name: Fail run on partial crawl failure
+        if: ${{ !cancelled() && steps.merge.outcome == 'success' && steps.merge.outputs.all_ok != 'true' }}
+        run: |
+          echo "partial crawl failure: index held back, _state persisted (see merge summary above)"
+          exit 1

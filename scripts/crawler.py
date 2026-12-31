@@ -5,10 +5,18 @@ Commands: crawl, build (alias index), validate, search, heartbeat.
 See docs/DESIGN.md; implementation notes in SCHEMA.md / docs/IMPLEMENTATION.md.
 Determinism: records serialized id-ascending with fixed key order, gzip
 mtime=0 level 9; unchanged records (core fields equal) are preserved
-byte-identically by merge_records, including fetched_at.
+byte-identically by merge_records, including fetched_at. Crawling is
+host/source-parallel (--workers / $VERTICAL_INDEX_CRAWL_WORKERS,
+default min(#sources, 8); 1 = serial): workers crawl independently
+and every write/merge then happens single-threaded in source-id
+order from one run timestamp, so outputs do not depend on worker
+count or scheduling. Per-host delay (>=1 req/s, stricter
+Crawl-delay), robots, cooldown and stop rules are unchanged and
+enforced across workers by the shared rate limiter.
 """
 import argparse
 import collections
+import concurrent.futures
 import copy
 import fnmatch
 import gzip
@@ -21,7 +29,9 @@ import re
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
+import traceback
 import unicodedata
 import urllib.error
 import urllib.request
@@ -98,6 +108,13 @@ DEFAULT_RETENTION = {
 }
 ROBOTS_MAX_BYTES = 500 * 1024
 ROBOTS_TTL_MAX_SECONDS = 24 * 3600
+# Source-parallel crawling (host-parallel): workers are a *runtime*
+# knob only (CLI --workers, else $VERTICAL_INDEX_CRAWL_WORKERS, else
+# min(#selected sources, cap)). They are deliberately NOT part of the
+# effective profile, so profile_id / schema v2 are unaffected, and
+# they never loosen per-host rate limiting (see RateLimitedFetcher).
+CRAWL_WORKERS_ENV = "VERTICAL_INDEX_CRAWL_WORKERS"
+DEFAULT_CRAWL_WORKERS_CAP = 8
 MAX_REDIRECTS = 5
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 CAPTCHA_MARKERS = ("cf-challenge", "/cdn-cgi/challenge-platform/",
@@ -1009,32 +1026,126 @@ class RealFetcher:
             return FetchResult(final_url=url, error="network_error")
 
 
+def resolve_crawl_workers(requested=None, n_sources=1, environ=None,
+                          cap=DEFAULT_CRAWL_WORKERS_CAP):
+    """Effective source-parallel worker count (>=1).
+
+    Order: explicit `requested` (CLI --workers) > env
+    $VERTICAL_INDEX_CRAWL_WORKERS > min(n_sources, cap). The result is
+    clamped to [1, max(1, n_sources)] so extra threads are never
+    spawned for sources that were not selected. This is a runtime
+    knob only: it is not part of any effective profile, so it cannot
+    change profile_id, budgets, or rate limits."""
+    n = max(1, int(n_sources or 1))
+    raw = requested
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        env = os.environ if environ is None else environ
+        raw = env.get(CRAWL_WORKERS_ENV) if hasattr(env, "get") else None
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return max(1, min(n, int(cap)))
+    if isinstance(raw, bool):
+        raise ValueError("workers must be a positive integer, got %r" % (raw,))
+    try:
+        value = int(str(raw).strip()) if isinstance(raw, str) else int(raw)
+    except (TypeError, ValueError):
+        raise ValueError("workers must be a positive integer, got %r" % (raw,))
+    if isinstance(raw, float) and not float(raw).is_integer():
+        raise ValueError("workers must be a positive integer, got %r" % (raw,))
+    if value < 1:
+        raise ValueError("workers must be >= 1, got %r" % (raw,))
+    return max(1, min(value, n))
+
+
+class _HostRateState:
+    """Thread-safe per-host reservation state shared by every
+    RateLimitedFetcher in one crawl run. Reservation (compute the
+    scheduled start under the lock, sleep outside it) guarantees
+    consecutive fetch *starts* to the same exact hostname are spaced
+    by at least the effective delay, no matter how many source
+    workers race, while different hosts never block each other.
+    The per-host delay ratchets up to the maximum of every fetcher's
+    default_delay and every robots Crawl-delay seen for that host,
+    so a low-delay source sharing a host cannot undercut a
+    high-delay one (and vice versa the first reservation made with
+    the larger delay sets the spacing for later ones)."""
+
+    def __init__(self, clock=time.monotonic, sleep_fn=time.sleep):
+        self.clock = clock
+        self.sleep_fn = sleep_fn
+        self._lock = threading.Lock()
+        self._last = {}    # host -> scheduled start (clock seconds)
+        self._delays = {}  # host -> effective minimum delay
+        self._fetch_locks = {}  # host -> in-flight lock (DESIGN: <=1 conn/host)
+
+    def fetch_lock(self, host):
+        h = (host or "").lower()
+        with self._lock:
+            lock = self._fetch_locks.get(h)
+            if lock is None:
+                lock = threading.Lock()
+                self._fetch_locks[h] = lock
+            return lock
+
+    def set_delay(self, hostname, delay):
+        h = (hostname or "").lower()
+        with self._lock:
+            cur = self._delays.get(h, 0.0)
+            self._delays[h] = max(cur, float(delay))
+
+    def reserve(self, host, default_delay=0.0):
+        """Reserve the next fetch slot for `host`; returns seconds
+        the caller must sleep before fetching (0 = go now)."""
+        h = (host or "").lower()
+        with self._lock:
+            delay = max(float(default_delay or 0.0),
+                        float(self._delays.get(h, 0.0)))
+            self._delays[h] = delay
+            now = float(self.clock())
+            last = self._last.get(h)
+            if last is None or delay <= 0:
+                self._last[h] = now
+                return 0.0
+            scheduled = max(now, float(last) + delay)
+            self._last[h] = scheduled
+            return max(0.0, scheduled - now)
+
+
 class RateLimitedFetcher:
     """Per-host minimum delay (exact hostname). Delay can be raised after
-    robots.txt (Crawl-delay) via set_delay."""
+    robots.txt (Crawl-delay) via set_delay. Thread-safe: pass one
+    shared `_HostRateState` as `host_state` to the fetchers of all
+    parallel source workers so the >=1 req/s/host (or stricter
+    Crawl-delay) invariant holds across workers, not just within a
+    source. Without `host_state` each instance owns its state, which
+    is the historical single-threaded behaviour."""
+
     def __init__(self, base, default_delay=1.0, sleep_fn=time.sleep,
-                 clock=time.monotonic):
+                 clock=time.monotonic, host_state=None):
         self.base = base
         self.default_delay = default_delay
         self.sleep_fn = sleep_fn
         self.clock = clock
-        self._last = {}
-        self._delays = {}
+        if host_state is None:
+            host_state = _HostRateState(clock=clock, sleep_fn=sleep_fn)
+        self.host_state = host_state
+        # Backward-compatible views onto the shared state.
+        self._last = host_state._last
+        self._delays = host_state._delays
 
     def set_delay(self, hostname, delay):
-        h = (hostname or "").lower()
-        cur = self._delays.get(h, self.default_delay)
-        self._delays[h] = max(cur, float(delay))
+        self.host_state.set_delay(hostname, delay)
 
     def fetch(self, url, max_bytes=None, headers=None):
         host = (urlsplit(url).hostname or "").lower()
-        delay = self._delays.get(host, self.default_delay)
-        if host in self._last and delay > 0:
-            wait = delay - (self.clock() - self._last[host])
+        # One in-flight fetch per exact host across all workers,
+        # with the >=delay spacing between starts enforced by the
+        # reservation inside the lock. Different hosts proceed in
+        # parallel; a single-threaded caller sees no change.
+        with self.host_state.fetch_lock(host):
+            wait = self.host_state.reserve(host, self.default_delay)
             if wait > 0:
                 self.sleep_fn(wait)
-        self._last[host] = self.clock()
-        return _fetch(self.base, url, max_bytes=max_bytes, headers=headers)
+            return _fetch(self.base, url, max_bytes=max_bytes, headers=headers)
 
 
 def _fetch(fetcher, url, max_bytes=None, headers=None):
@@ -2542,6 +2653,109 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
     }
 
 
+def _source_run_clock(run_dt):
+    """Deterministic per-source clock for one crawl run: the k-th
+    now_fn() call of a source returns run_dt + (k-1) seconds. Within
+    a source the call sequence is fixed given the same fetched data
+    (the crawl loop itself is serial), so records' fetched_at and
+    Retry-After/cooldown bases are identical for --workers 1 and
+    --workers N; only one source's worker thread ever calls its own
+    clock, so no locking is needed."""
+    state = {"n": 0}
+
+    def _now():
+        dt = run_dt + timedelta(seconds=state["n"])
+        state["n"] += 1
+        return dt
+
+    return _now
+
+
+def crawl_selected_sources(cfgs, *, fetcher_factory, workers=1,
+                           removals=(), hosts_state=None,
+                           conditional_by_source=None, allowlist=None,
+                           limit_pages=None, force_unpause=False,
+                           root=None, clock_factory=None):
+    """Phase 1 of a parallel crawl: run crawl_source() per source,
+    optionally concurrently, and return per-source outcomes sorted
+    by source id -- completion order never leaks into the result.
+
+    Each worker is fully independent: its own fetcher (built by
+    `fetcher_factory(cfg)` *in the worker thread*, so per-source
+    transports are never shared), its own clock (from
+    `clock_factory(cfg)`, default wall clock), a deep copy of the
+    read-only hosts-state snapshot and of its own conditional-GET
+    slice. A source raising, stopping its host (401/403/429/
+    CAPTCHA/...), or failing robots is captured in that source's
+    outcome only; other sources proceed unaffected. Nothing is
+    written to disk here (existing shards are only read, when
+    `root` is given): retention/shrink-gate/audit, shard and
+    manifest writes, and every shared-state update happen later,
+    single-threaded, in source-id order (see cmd_crawl), which is
+    what makes the outputs byte-identical between workers=1 and
+    workers=N given the same fetched data and run timestamp.
+
+    Outcome: {"cfg", "source_id", "existing", "result", "error",
+    "traceback"} with exactly one of result/error set. On
+    KeyboardInterrupt, pending futures are cancelled, running
+    workers are not waited for, nothing has been written, and the
+    interrupt propagates."""
+    ordered = sorted(cfgs, key=lambda c: c["id"])
+    # Callers normally pass an already-resolved count (cmd_crawl
+    # resolves CLI > env > default); resolve_crawl_workers keeps an
+    # explicit value authoritative and clamps it to the selection.
+    effective = resolve_crawl_workers(workers, len(ordered), environ={})
+    conditional_by_source = conditional_by_source or {}
+
+    def _one(cfg):
+        sid = cfg["id"]
+        try:
+            existing = load_existing_records(root, sid) if root else []
+            fetcher = fetcher_factory(cfg)
+            now_fn = clock_factory(cfg) if clock_factory else now_utc
+            result = crawl_source(
+                cfg, fetcher, removals=removals, now_fn=now_fn,
+                limit_pages=limit_pages,
+                hosts_state=copy.deepcopy(hosts_state) if hosts_state else None,
+                force_unpause=force_unpause,
+                conditional_state=copy.deepcopy(
+                    conditional_by_source.get(sid) or {}),
+                allowlist=allowlist)
+            return {"cfg": cfg, "source_id": sid, "existing": existing,
+                    "result": result, "error": None, "traceback": None}
+        except Exception as ex:  # per-source isolation (see docstring)
+            return {"cfg": cfg, "source_id": sid, "existing": [],
+                    "result": None, "error": str(ex),
+                    "traceback": traceback.format_exc()}
+
+    if effective <= 1 or len(ordered) <= 1:
+        return [_one(cfg) for cfg in ordered]
+    outcomes = {}
+    by_id = {c["id"]: c for c in ordered}
+    executor = concurrent.futures.ThreadPoolExecutor(
+        max_workers=effective, thread_name_prefix="vi-crawl")
+    futures = {}
+    try:
+        for cfg in ordered:
+            futures[executor.submit(_one, cfg)] = cfg["id"]
+        for fut in concurrent.futures.as_completed(futures):
+            sid = futures[fut]
+            try:
+                outcomes[sid] = fut.result()
+            except Exception as ex:  # belt-and-braces; _one captures
+                outcomes[sid] = {"cfg": by_id[sid],
+                                 "source_id": sid, "existing": [],
+                                 "result": None, "error": str(ex),
+                                 "traceback": traceback.format_exc()}
+    except KeyboardInterrupt:
+        for fut in futures:
+            fut.cancel()
+        executor.shutdown(wait=False, cancel_futures=True)
+        raise
+    executor.shutdown(wait=True)
+    return [outcomes[c["id"]] for c in ordered]
+
+
 # --------------------------------------------------------------------------
 # manifest / catalog / hosts state
 # --------------------------------------------------------------------------
@@ -2713,8 +2927,9 @@ def build_catalog(root, allowlist, fallback_now=None, hosts_state=None):
     }
 
 
-def write_catalog(root, allowlist, hosts_state=None):
-    cat = build_catalog(root, allowlist, hosts_state=hosts_state)
+def write_catalog(root, allowlist, hosts_state=None, fallback_now=None):
+    cat = build_catalog(root, allowlist, fallback_now=fallback_now,
+                        hosts_state=hosts_state)
     write_json(Path(root) / "catalog.json", cat)
     return cat
 
@@ -3555,35 +3770,76 @@ def cmd_crawl(args):
         for s in args.source:
             wanted.update(x.strip() for x in s.split(",") if x.strip())
         selected = [c for c in selected if c["id"] in wanted]
+    try:
+        workers = resolve_crawl_workers(getattr(args, "workers", None),
+                                        len(selected), environ=os.environ)
+    except ValueError as ex:
+        print("error: --workers: %s" % ex, file=sys.stderr)
+        return 2
     hosts_state = load_hosts_state(root)
     pending_state = load_pending_gone(root)
     conditional_state = load_conditional_state(root)
     _distribution = resolve_distribution(allowlist)
-    summary = {"sources": {}}
+    # One run timestamp for the whole crawl: every source's clocks,
+    # host-health updates, pending strikes, manifest built_at and
+    # saved _state updated_at derive from it, so the published tree
+    # does not depend on worker count or completion order. Fetched
+    # pages get fetched_at from their source's deterministic clock
+    # (run_dt + per-source call sequence; see _source_run_clock).
+    run_dt = now_utc()
+    summary = {"sources": {}, "workers": workers,
+               "run_at": iso_z(run_dt)}
     exit_code = 0
-    for cfg in selected:
+    # Phase 1 (parallel, no writes): crawl each source independently.
+    # All fetchers share one _HostRateState so the per-host delay
+    # invariant holds across workers; each source still builds its
+    # own RealFetcher from its own effective budget.
+    rate_state = _HostRateState()
+
+    def _make_fetcher(cfg):
+        _eff0, _pid0 = profile_and_id(cfg, allowlist=allowlist)
+        _b0 = _eff0["budget"]
+        base = RealFetcher(timeout=int(_b0.get("timeout_seconds", 18)),
+                           max_bytes=int(_b0.get("max_response_bytes", 2000000)))
+        return RateLimitedFetcher(
+            base, default_delay=float(_b0.get("delay_seconds", 1.0)),
+            host_state=rate_state)
+
+    def _clock_for(cfg):
+        return _source_run_clock(run_dt)
+
+    try:
+        outcomes = crawl_selected_sources(
+            selected, fetcher_factory=_make_fetcher, workers=workers,
+            removals=removals, hosts_state=hosts_state,
+            conditional_by_source=(conditional_state.get("sources") or {}),
+            allowlist=allowlist,
+            limit_pages=getattr(args, "limit_pages", None),
+            force_unpause=getattr(args, "force_unpause", False),
+            root=root, clock_factory=_clock_for)
+    except KeyboardInterrupt:
+        # Nothing has been written yet (phase 1 is in-memory only);
+        # pending futures were cancelled by crawl_selected_sources.
+        print("crawl interrupted; no shards, manifests or state "
+              "were written", file=sys.stderr)
+        return 130
+    # Phase 2 (single-threaded, source-id order): host health,
+    # retention, shrink gate, shards/manifests and every shared
+    # _state merge. One source's error/gate failure is recorded and
+    # skipped here exactly as in the serial crawler; it never
+    # blocks or aborts the remaining sources.
+    for outcome in outcomes:
+        cfg = outcome["cfg"]
         sid = cfg["id"]
         write_source_json(root, cfg)
-        existing = load_existing_records(root, sid)
-        run_dt = now_utc()
-        try:
-            _eff0, _pid0 = profile_and_id(cfg, allowlist=allowlist)
-            _b0 = _eff0["budget"]
-            base = RealFetcher(timeout=int(_b0.get("timeout_seconds", 18)),
-                               max_bytes=int(_b0.get("max_response_bytes", 2000000)))
-            fetcher = RateLimitedFetcher(base, default_delay=float(_b0.get("delay_seconds", 1.0)))
-            result = crawl_source(
-                cfg, fetcher, removals=removals, now_fn=now_utc,
-                limit_pages=args.limit_pages, hosts_state=hosts_state,
-                force_unpause=args.force_unpause,
-                conditional_state=(conditional_state.get("sources") or {}).get(sid) or {},
-                allowlist=allowlist)
-        except Exception as ex:
-            import traceback
-            traceback.print_exc()
-            summary["sources"][sid] = {"error": str(ex)}
+        if outcome["error"] is not None:
+            if outcome.get("traceback"):
+                sys.stderr.write(outcome["traceback"])
+            summary["sources"][sid] = {"error": outcome["error"]}
             exit_code = 3
             continue
+        result = outcome["result"]
+        existing = outcome["existing"]
         # Host health is updated (and persisted at end of run) even
         # when the shrink gate below rejects this source's data.
         update_hosts_state(hosts_state, cfg, result, run_dt)
@@ -3604,8 +3860,7 @@ def cmd_crawl(args):
                 merged_clean, result.get("profile"), result.get("profile_id"))
             merged, diff = merge_records(existing, merged_migrated)
         except Exception as ex:
-            import traceback
-            traceback.print_exc()
+            sys.stderr.write(traceback.format_exc())
             summary["sources"][sid] = {"error": str(ex)}
             exit_code = 3
             continue
@@ -3626,7 +3881,7 @@ def cmd_crawl(args):
             exit_code = 3
             continue
         files, stats = write_shards(root, sid, cfg.get("version", "current"), merged)
-        built_at = iso_z(now_utc())
+        built_at = iso_z(run_dt)
         crawl_info = {"fetched_from": result["fetched_from"],
                       "fetched_to": result["fetched_to"],
                       "requests": result["requests"],
@@ -3686,10 +3941,11 @@ def cmd_crawl(args):
             "requests": result["requests"],
             "noheadings_fallback": result["noheadings_fallback"],
         }
-    write_catalog(root, allowlist, hosts_state=hosts_state)
-    save_hosts_state(root, hosts_state)
-    save_pending_gone(root, pending_state)
-    save_conditional_state(root, conditional_state)
+    write_catalog(root, allowlist, hosts_state=hosts_state,
+                  fallback_now=run_dt)
+    save_hosts_state(root, hosts_state, at=run_dt)
+    save_pending_gone(root, pending_state, at=run_dt)
+    save_conditional_state(root, conditional_state, at=run_dt)
     results_dir = root / "results"
     results_dir.mkdir(exist_ok=True)
     (results_dir / "crawl-latest.json").write_text(
@@ -3885,6 +4141,12 @@ def main(argv=None):
     p = sub.add_parser("crawl")
     p.add_argument("--source", action="append",
                    help="source id (repeatable or comma-separated)")
+    p.add_argument("--workers", type=int, default=None,
+                   help="parallel source workers (host-parallel crawl; "
+                        "default: $VERTICAL_INDEX_CRAWL_WORKERS or "
+                        "min(#sources, %d); 1 = serial). Runtime only: "
+                        "per-host rate limits and outputs are unchanged"
+                        % DEFAULT_CRAWL_WORKERS_CAP)
     p.add_argument("--limit-pages", type=int, default=None)
     p.add_argument("--force-unpause", action="store_true")
     p.add_argument("--allow-shrink", action="store_true",

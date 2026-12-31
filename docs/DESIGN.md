@@ -383,7 +383,7 @@ vertical-index/
 
 ### 4.3 UA・レート・停止条件
 - UA 例: `vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: <repo issues>)`。連絡先は公開 issue URL とし、個人メールを書かない。
-- レート: **1 host あたり ≤1 req/s**、`Crawl-delay` があれば従う。host 跨ぎは最大 4 並列まで。同一 host への同時接続は 1。
+- レート: **1 host あたり ≤1 req/s**、`Crawl-delay` があれば従う。host 跨ぎの並列は実装済み（2026-12-31）: ローカルはソース単位の `ThreadPoolExecutor`（`crawler.py crawl --workers N` / `$VERTICAL_INDEX_CRAWL_WORKERS`、既定 `min(対象ソース数, 8)`、1=直列。プロファイルには含めないため `profile_id`/schema v2 は不変）、GitHub Actions はソース/host グループ単位の matrix（最大 20 グループ）。同一 host への同時接続は 1（共有レートリミッタの予約＋host 別 in-flight ロックで、並列時も開始間隔 ≥ profile/Crawl-delay を保証）。1 ソース内部の取得は BFS 順の直列のまま（並列単位はソース/host）。
 - タイムアウト: 18s。リダイレクト ≤5。レスポンスサイズ上限（HTML 2MB 等）。PDF はサイズ/ページ上限内のみ。
 - **停止条件**（いずれかでその host のジョブを即停止し、manifest の `failed` と `stopped_host` に理由を残す）:
   - HTTP 401 / 403 / 429（429 は `Retry-After` があれば従い、再試行しても続く場合は停止）
@@ -443,12 +443,13 @@ vertical-index/
 
 ### 5.2 ワークフロー案（`crawl.yml`）
 - トリガ: 週次 cron（例: 月 03:00 UTC）+ `workflow_dispatch(full: bool, sources: string?)`。
-- `concurrency: crawl-index`（`cancel-in-progress: false`）、`timeout-minutes: 240`（6h 上限に対する余裕）。
+- `concurrency: crawl-index`（`cancel-in-progress: false`）、ジョブ毎タイムアウト（旧単一ジョブ案の `timeout-minutes: 240` は matrix 化に伴い prepare/crawl/merge 各 45 分に置換、2026-12-31 実装）。
 - 流れ（現行 `.github/workflows/crawl.yml` を踏襲・分離）:
   1. checkout（`_state/hosts.json` を含む）
   2. `state`: `_state/hosts.json` を読み、クールダウン中・pause 中・連続失敗中の host を対象から外す。robots 取得情報が TTL 内なら再利用、期限切れなら再取得（失敗は fail closed、§4.2）。
   3. `hash_check`: 対象ソースの robots/sitemap/root（+ manifest の lastmod）で変更検知。`--force` で全件。**60 日 inactivity 対策**として、月 1 回は変更ゼロでも `updated_at` 更新の heartbeat コミットを行う（cron 無効化を防ぐ）。
-  4. `crawl`: 変更ソースのみ。host あたり 1 req/s、4 並列、`max_pages` 上限、停止条件付き。一時ディレクトリに取得、節抽出で heading/heading_path/snippet/メタデータを生成し、本文は破棄。skipped/failed を収集。robots 取得失敗 host はクロールせず `skipped: robots_unavailable`。
+  4. `crawl`: 変更ソースのみ。host あたり 1 req/s、並列（ローカル `--workers` / Actions matrix、§4.3）、`max_pages` 上限、停止条件付き。一時ディレクトリに取得、節抽出で heading/heading_path/snippet/メタデータを生成し、本文は破棄。skipped/failed を収集。robots 取得失敗 host はクロールせず `skipped: robots_unavailable`。
+  - 【実装済み 2026-12-31】`.github/workflows/crawl.yml` は `prepare`（単体テスト＋allowlist から動的 matrix を生成: host を共有するソースは同一グループ、最大 20 グループ、`scripts/prepare_matrix.py`）→ `crawl` matrix（`fail-fast: false`、最大 20 並列、各ジョブ 45 分、グループ内は `--workers 8`、artifact は結果 JSON・ソース別 manifest/shard・`_state` スライスのみで 7 日保持）→ `merge`（単一書き手で artifact を決定的にマージ→`build`→`validate`→検索スモーク→commit）という構成。全ソース成功時のみ索引を commit し、部分失敗時は失敗ソースの旧スナップショットを維持したまま `_state` の health/strike のみ永続化して run を失敗させる（従来の直列ワークフローの意味論を踏襲）。Pages dispatch は push が実際にあった場合に最大 1 回。週次 cron・concurrency・`workflow_dispatch` 入力は不変。
   5. `build`: 既存 docs と page_hash 比較 → 変更ページの節のみ再生成 → id 昇順で決定的に `docs.jsonl.gz` を書き出す → manifest（統計・diff・skipped/failed）→ catalog（counts, sha256, updated_at）を決定的に生成。
   6. `gate`: §4.6 の全 CI ゲート。加えて MCP 側の検索テスト（小規模）をここで実行可能。
   7. `commit`（成功時）: 変更があった場合のみ `git add`（docs/manifest/catalog/`_state/hosts.json` の fingerprint・health）→ コミット → push。失敗時は docs/manifest/catalog と fingerprint をコミットしない（次回再検知）。
@@ -684,7 +685,7 @@ vertical-index/
 
 - `/home/ubuntu/opencode-residency/job-outputs/official-docs-mcp/README.md`
   - 20 アクティブライブラリ、6,171 docs、`data/shards_bin` 39.55MB、`data/raw` 15MB（本文全文、最大 50,000 字/ページ、shard は先頭 2,000 字保持）。
-  - Actions: 週次 Mon 03:00 UTC、`hash_check → crawl_changed（≤300pp/host, 1req/s/host, 4 並列）→ build_from_raw → MCP test → commit`。既定 `GITHUB_TOKEN` のみ。
+  - Actions: 週次 Mon 03:00 UTC、`hash_check → crawl_changed（≤300pp/host, 1req/s/host、ローカル `--workers`/Actions matrix で host 並列）→ build_from_raw → MCP test → commit`。既定 `GITHUB_TOKEN` のみ。
   - `scripts/host_config.py`: `UA`, `HOST_BASES`, `MANUAL_SEEDS`。`src/registry.json`: ライブラリ/エイリアス/hosts。
 - `/home/ubuntu/opencode-residency/job-outputs/official-docs-mcp/.github/workflows/crawl.yml`
 - `/home/ubuntu/opencode-residency/job-outputs/official-docs-mcp/src/sbin/FORMAT.md`（SBIN 形式。本文 2,000 字保持）
