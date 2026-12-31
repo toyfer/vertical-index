@@ -37,13 +37,26 @@ shards (1–2 MiB target, global router, ≤3 chunks/~2 MB per query)
 bundled in the Worker / shipped as Static Assets across one or
 more Workers, light query-time; 10 ms CPU / 128 MB / 64 MiB
 bundle / Static Assets (20k files, 25 MiB/file) class limits,
-verified 2026-12-31. The Worker reader (`.sbin` + thin JS core)
-is the primary P0 deliverable/gate; the local Node FTS5 reader
-is evaluation/reference only. Auto-discovery growth is bounded
-by proposed hard caps + pruning as a pre-S1 gate (no unbounded
-promotion) — proposed in DESIGN §11.2.4/§11.3.6 (R13–R15) with a
-workerd-local + real-Free-Worker benchmark gate before adoption;
-local FTS5 performance does not count as evidence for it.
+verified 2026-12-31. GitHub-side infra (Actions, storage,
+distribution, trial volume) is assumed effectively unlimited for
+design — the Free Worker is the only hard constraint, so maximal
+precomputation happens in GitHub Actions. The shard format and
+query runtime are custom by default (`.sbin`-style purpose-built
+binary + thin JS core, zero/low runtime deps); existing
+libraries/formats are optional sanity references only, never a
+P0 gate. The Worker reader is the primary P0 deliverable/gate;
+the local Node FTS5 reader is evaluation/reference only.
+Auto-discovery growth comes first (growth KPIs: total
+pages/sections, coverage, zero-rate improvement, freshness/
+quality); proposed tiers are initial safety valves tied to
+scale-out (expand, then resume promotions), never permanent
+ceilings, and pruning is quality/rights/freshness only — never
+removal for size. Safety valves + scale-out + quality pruning
+tested at simulated 10x/100x growth are a pre-S1 gate (no
+unbounded auto-discovery, no permanent cap stop) — proposed in
+DESIGN §11.2.4/§11.3.6 (R13–R15) with a workerd-local +
+real-Free-Worker benchmark gate before adoption; local FTS5
+performance does not count as evidence for it.
 
 Design: [`docs/DESIGN.md`](docs/DESIGN.md). Implementation notes and
 deviations: [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).

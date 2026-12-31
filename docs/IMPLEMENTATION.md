@@ -315,10 +315,13 @@ future implementer, the deltas against the code described above are:
   transitional free search signals — no paid APIs), capped trial
   (proposed ≤20 pages/source, ephemeral/non-catalog, nothing
   committed as shards), auto-promotion/demotion, weekly/trial/new-
-  source quotas, plus proposed global hard caps + pruning as a
-  pre-S1 gate (below); 500 MB repo-data cap (shard splitting /
-  multiple Workers planned; Cloudflare use is Workers-only — no
-  R2/D1/KV/Durable Objects, no runtime Pages/raw shard fetch).
+  source quotas, plus proposed safety-valve tiers + scale-out +
+  quality-only pruning as a pre-S1 gate (below). GitHub-side
+  infra (Actions compute/time, trial counts, repo/Pages/Releases/
+  artifacts storage) is assumed effectively unlimited for design
+  — monitored at most, never a design cap; Cloudflare use is
+  Workers-only (no R2/D1/KV/Durable Objects, no runtime
+  Pages/raw shard fetch).
   Candidate cards would live in `_state/candidates.json` (metadata
   only; schema v3 proposal in SCHEMA.md). Reuse the crawl workflow
   and/or add CLI subcommands (`discover`/`trial`/`promote` are
@@ -405,18 +408,33 @@ future implementer, the deltas against the code described above are:
   current index (~2.3 MB gz / ~12.5 MB uncompressed, measured
   2026-12-31) fits those limits easily in total; a larger one is
   handled by shard splitting / multiple Workers / hot-subset +
-  local-reader fallback, never paid plans. Growth is bounded by
-  proposed hard caps (20k pages / 200k sections / 250 MiB deployed
-  shards / 5k files / per-host, per-source, per-category caps;
-  warnings at 80%/90%, promotion stop at 100%), trial expiry
-  (14 d) / quarantine expiry (30 d), and monthly pruning — and
-  **caps + pruning implemented and tested at simulated 10x/100x
-  growth are a pre-S1 gate**: unbounded auto-discovery is a NO-GO
-  (proposed values in DESIGN §11.2.4 / SCHEMA `growth_limits`,
-  to ratify). A plain Worker has no working local SQLite/FTS5
-  (`node:sqlite` is a stub in the checked docs); WASM SQLite is
-  at most a within-bundle fallback if `.sbin` proves
-  insufficient. Today's local search (Python `sqlite3` FTS5 in
+  local-reader fallback, never paid plans. Growth KPIs come
+  first (total pages/sections, coverage, zero-rate improvement,
+  freshness/quality); the proposed tiers (20k pages / 200k
+  sections / 250 MiB deployed shards at T1, scaling to T2/T3)
+  are initial **safety valves, not goals or permanent ceilings**
+  — at a threshold, execute scale-out (re-shard, more asset
+  files, more Workers/routes) and resume promotions, with
+  fair-share per-host/per-source/per-category valves triggering
+  slice-local expansion/rebalancing only. Pruning/demotion is
+  quality/rights/freshness only, plus trial expiry (14 d) /
+  quarantine expiry (30 d) — never removal because something is
+  large, and healthy high-value actives are not removed for size.
+  **Safety valves + scale-out + quality pruning implemented and
+  tested at simulated 10x/100x growth (threshold → expansion →
+  promotion resume) are a pre-S1 gate**: unbounded auto-discovery
+  is a NO-GO, and so is a permanent cap stop (proposed values in
+  DESIGN §11.2.4 / SCHEMA `growth_limits`, to ratify). A plain
+  Worker has no working local SQLite/FTS5 (`node:sqlite` is a stub
+  in the checked docs). Shard format/query runtime are **custom
+  by default** (`.sbin`-style compact binary tailored to this
+  snippet-only index, GA-side unlimited precompute, Free Worker
+  queries), specified briefly and deterministically with zero/low
+  runtime dependencies; existing libraries/formats (MiniSearch/
+  FlexSearch, FlatBuffers/Arrow/CBOR, WASM SQLite, JSON chunks)
+  are optional sanity references only — never a P0 gate or an
+  adoption requirement, though public ideas/math (BM25,
+  front-coding, varint) may be reused without adopting code. Today's local search (Python `sqlite3` FTS5 in
   `crawler.py search`, and the planned local Node reader) is
   **not** evidence of Worker performance: adoption requires
   benchmarks in workerd locally (with real bundle/asset loading)

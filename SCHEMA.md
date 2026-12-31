@@ -255,7 +255,14 @@ compact `.sbin` postings/shards), light deterministic work at
 query time in the Worker. **Cloudflare dependence is Workers
 only** — R2, D1, Workers KV, and Durable Objects are out of scope
 and must not be assumed (the D1-FTS5 comparison is removed from
-the plan). As checked against the official docs on 2026-12-31,
+the plan). GitHub-side infra (Actions compute/time, trial counts,
+repo/Pages/Releases/artifacts storage and distribution, index
+size) is assumed effectively unlimited for design purposes —
+those are monitoring signals at most, never design constraints;
+the **only** hard performance/scale constraint is the Free
+Worker itself, so maximal precomputation is pushed to GitHub
+Actions (multiple tokenization variants, field features/IDF/
+postings, index variants, eval loops, shard layouts). As checked against the official docs on 2026-12-31,
 Free limits include 100,000 requests/day, 10 ms CPU per invocation,
 128 MB memory per isolate, a 64 MiB uncompressed Worker bundle,
 Workers Static Assets (20,000 files/version, 25 MiB/file),
@@ -268,8 +275,9 @@ FTS5 reader is evaluation/reference only, never the P0 gate. A plain
 Worker isolate has no working local SQLite/FTS5 (`node:sqlite` is
 a non-functional stub in the checked docs), and with the
 Workers-only constraint D1/Durable Objects SQLite are not
-evaluated; WASM SQLite remains only a within-bundle fallback
-candidate if the `.sbin` approach proves insufficient.
+evaluated. Existing implementations (WASM SQLite, OSS search
+libraries, standard formats) are optional references only and
+are never a condition of adoption.
 
 Schema consequence (proposed): build-generated `.sbin`
 postings/shard artifacts are **derived files, not index records**.
@@ -282,13 +290,24 @@ catalog→manifest→shard record chain and the ≤240-char snippet
 invariant are unchanged). Proposed derived-manifest entries:
 `shards[]` (`id`, scope: source/category, term range or hash
 bucket, `bytes`, `sha256`, asset path, record/page counts, hot/
-cold flag) plus a small global **router/registry** artifact
-(sources/categories/domains/languages/trust + term→shard routing
-ranges/buckets + per-shard bloom filters). Each `.sbin` shard
-targets 1–2 MiB (split by term blocks when larger; proposed hard
-split trigger to ratify, R14) and is internally blocked
-(header/dictionary/postings/record-refs) for partial reads — no
-whole-shard JSON parse or full decompression at query time. The
+cold flag, `format` id) plus a small global **router/registry**
+artifact (sources/categories/domains/languages/trust +
+term→shard routing ranges/buckets + per-shard bloom filters).
+**A custom purpose-built format is the default**: this project's
+unique path (snippet-only index + unlimited GA-side precompute +
+Free Worker 10 ms queries) calls for a custom `.sbin`-style
+compact binary tailored to it, specified briefly and generated
+deterministically, with zero/low runtime dependencies (public
+ideas/math such as BM25, front-coding, and varint may be reused
+without adopting their code). Comparing against existing options
+(JSON chunks, MiniSearch/FlexSearch-style libraries,
+FlatBuffers/Arrow/CBOR, WASM SQLite) is an optional sanity
+reference only — never a P0 gate and never a requirement to
+adopt an existing library/format. The derived manifest still
+carries a `format` id so generated variants remain identifiable. Each shard targets 1–2 MiB (split by term blocks when
+larger; proposed split trigger to ratify, R14) and must support
+partial reads (dictionary/block offsets or chunk-level selection)
+— never whole-index parse/decompression at query time. The
 current index (~2.3 MB gz / ~12.5 MB uncompressed JSONL, 10,392
 records, measured 2026-12-31) fits the bundle/static-asset limits
 easily in total, but queries must never assume the whole index is
@@ -297,9 +316,10 @@ subrequests — proposed caps, R14), fetches only those from its
 own bundle/Assets, reranks ≤50 candidates, and otherwise returns
 a coverage signal for fallback (search-mcp during transition,
 query-driven discovery, or the local reader). Auto-discovery
-growth is bounded by proposed hard caps + pruning (next
-subsection); a larger index is handled by shard splitting,
-multiple Workers, and — past the caps — the local full reader,
+growth is governed by safety-valve tiers + scale-out (next
+subsection), not by GitHub-side size caps; a larger index is
+handled by shard splitting and multiple Workers, with the local
+full reader as fallback only if Worker budgets still fail —
 never by paid plans or other Cloudflare products. A future
 implementation must pass a benchmark in both workerd locally
 (with real bundle/asset loading) and on a real Free Worker
@@ -309,27 +329,52 @@ pre-set pass/fail budgets before the Worker reader is adopted;
 local Node `node:sqlite` FTS5 performance is not evidence for
 Worker performance (DESIGN §11.3.6, open decisions R13).
 
-### Growth hard caps + pruning params (proposed, ratify before S1)
+### Growth safety valves + scale-out + quality pruning (proposed)
 
-Auto-discovery must not be unbounded (DESIGN §11.2.4). Proposed
-global config (`growth_limits`, initial values to ratify — R15):
-`max_total_pages` 20,000; `max_total_sections` 200,000;
-`max_total_shard_bytes` 250 MiB; `max_repo_data_bytes` 500 MiB;
-`max_shard_files` 5,000; per-host caps (1,000 pages / 10,000
-sections / 25 MiB); per-source caps (500 pages / 5,000 sections /
-10 MiB); `max_category_share` 0.40 of deployed shard bytes;
-soft warnings at 0.80/0.90 of any cap (recorded in a manifest
-`growth{}` block with totals and per-host/category maxima);
-**hard stop at 1.00 — no new promotions until pruning/demotion
-frees headroom**. Candidate expiry: `trial_expires_days` 14,
-`quarantine_max_days` 30 (recorded as `trial.expires_at` /
-`quarantine.until` on the candidate card; stale threshold 180
-days and near-duplicate similarity 0.80 for pruning triggers,
-DESIGN §11.2.3). Validation (proposed): promotion and build
-check every cap fail-closed; exceeding a cap blocks promotions
-rather than silently growing. **Pre-S1 gate:** caps + pruning
-implemented and tested with simulated 10x/100x growth before
-auto-promotion is enabled — unlimited auto-discovery is a NO-GO.
+Growth is the purpose of auto-discovery: track growth KPIs first
+(total pages/sections, coverage, zero-rate improvement on broad
+queries, freshness/quality — DESIGN §11.2.4). The tiers below are
+**initial safety valves, not goals and not permanent ceilings**:
+at a threshold, execute the scale-out procedure (re-shard, more
+asset files, more Workers/routes), then resume promotions — "cap
+reached" must never mean "growth stops". Proposed global config
+(`growth_limits`, initial values to ratify — R15), expressed as
+per-tier thresholds T0 (current ~800 pages / ~10k sections) →
+T1 (`tier1_max_pages` 20,000, `tier1_max_sections` 200,000,
+`tier1_max_shard_bytes` 250 MiB) → T2 (100,000 / 1,000,000 /
+~1 GiB) → T3 (1,000,000 / 10,000,000 / ~10 GiB; estimates from
+current gz/format ratios, refined by benchmark). No repo/index
+size cap is a design constraint: GitHub-side storage, compute,
+and trial volume are assumed effectively unlimited (monitor
+only); shards are CI-generated derived artifacts deployed into
+Worker assets (whether shard files are also kept in git, Pages,
+Releases, artifacts, or multiple repos/branches is an operational
+choice at build/deploy time — runtime serving stays Workers-only,
+and public GitHub fetch by the Worker remains not assumed). Per-host/per-source/per-category values are
+fair-share safety valves (initial: per-host 1,000 pages / 10,000
+sections / 25 MiB; per-source 500 / 5,000 / 10 MiB; category
+share 0.40) that trigger slice-local expansion/rebalancing, not
+global freezes. Behaviour at thresholds (proposed): warnings +
+pre-scale at 0.80, scale-out queued/started at 0.90, and at 1.00
+new promotions pause **only while the automatic rescale/deploy
+runs**, then resume automatically (recorded in a manifest
+`growth{}` block with totals, per-host/category maxima, KPI
+counters, and any rescale failure made visible — never a silent
+indefinite freeze). Pruning/demotion is **quality/rights/
+freshness only** (robots/noindex/takedown signals, repeated
+failures, near-duplicate >0.80 similarity, chrome pollution,
+staleness) — never removal because something is large, and
+healthy high-value actives are not removed for size. Candidate
+expiry: `trial_expires_days` 14, `quarantine_max_days` 30
+(recorded as `trial.expires_at` / `quarantine.until`; stale
+threshold 180 days, DESIGN §11.2.3). Validation (proposed):
+promotion and build check thresholds fail-closed *for that
+promotion* while a rescale is pending, and verify the
+expand-then-resume path in tests. **Pre-S1 gate:** safety
+valves + scale-out + quality pruning implemented and tested
+with simulated 10x/100x growth (threshold → expansion →
+promotion resume) before auto-promotion is enabled — unbounded
+auto-discovery is a NO-GO, and so is a permanent cap stop.
 Nothing here is implemented in v2 today (only per-source
 `max_pages`-style profile budgets exist).
 
