@@ -781,6 +781,7 @@ class TestWorkflowYaml(unittest.TestCase):
         self.assertEqual(doc["jobs"]["merge"]["needs"], ["prepare", "crawl"])
         self.assertEqual(doc["jobs"]["prepare"]["timeout-minutes"], 45)
         self.assertEqual(doc["jobs"]["merge"]["timeout-minutes"], 45)
+        self.assertIn("mkdir -p results", text)
         self.assertIn("merge-multiple: false", text)
         self.assertNotIn("merge-multiple-files", text)
         # No secret material is referenced beyond the Pages dispatch token.

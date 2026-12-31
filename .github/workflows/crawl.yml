@@ -225,6 +225,7 @@ jobs:
       - name: Search smoke test
         if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' }}
         run: |
+          mkdir -p results
           python3 scripts/crawler.py search "HTTP" --limit 5 > results/search-smoke.json
           python3 scripts/search_eval.py || true
 
