@@ -316,8 +316,9 @@ subrequests — proposed caps, R14), fetches only those from its
 own bundle/Assets, reranks ≤50 candidates, and otherwise returns
 a coverage signal for fallback (search-mcp during transition,
 query-driven discovery, or the local reader). Auto-discovery
-growth is governed by safety-valve tiers + scale-out (next
-subsection), not by GitHub-side size caps; a larger index is
+growth is unbounded by design — monitored via growth KPIs with
+automatic scale-out near Workers physical limits (next
+subsection), never size-capped; a larger index is
 handled by shard splitting and multiple Workers, with the local
 full reader as fallback only if Worker budgets still fail —
 never by paid plans or other Cloudflare products. A future
@@ -329,52 +330,50 @@ pre-set pass/fail budgets before the Worker reader is adopted;
 local Node `node:sqlite` FTS5 performance is not evidence for
 Worker performance (DESIGN §11.3.6, open decisions R13).
 
-### Growth safety valves + scale-out + quality pruning (proposed)
+### Growth monitoring + automatic scale-out + quality pruning (proposed)
 
-Growth is the purpose of auto-discovery: track growth KPIs first
-(total pages/sections, coverage, zero-rate improvement on broad
-queries, freshness/quality — DESIGN §11.2.4). The tiers below are
-**initial safety valves, not goals and not permanent ceilings**:
-at a threshold, execute the scale-out procedure (re-shard, more
-asset files, more Workers/routes), then resume promotions — "cap
-reached" must never mean "growth stops". Proposed global config
-(`growth_limits`, initial values to ratify — R15), expressed as
-per-tier thresholds T0 (current ~800 pages / ~10k sections) →
-T1 (`tier1_max_pages` 20,000, `tier1_max_sections` 200,000,
-`tier1_max_shard_bytes` 250 MiB) → T2 (100,000 / 1,000,000 /
-~1 GiB) → T3 (1,000,000 / 10,000,000 / ~10 GiB; estimates from
-current gz/format ratios, refined by benchmark). No repo/index
+Growth is the purpose of auto-discovery, and it is **unbounded by
+design**: there are no total/per-host/per-source/per-category
+size caps and no size-based promotion stops or gates anywhere in
+this design. Track growth KPIs first (total pages/sections,
+coverage, zero-rate improvement on broad queries,
+freshness/quality — DESIGN §11.2.4) and record scale metrics
+(total pages/sections, deployed shard bytes, shard/file counts,
+per-host/per-source/per-category shares) in a manifest `growth{}`
+monitoring block for observability only — never as stop/threshold
+gates. Scale illustrations from current ratios (~800 pages /
+~10k sections today; ~20k/200k/~250 MiB, ~100k/1M/~1 GiB, and
+~1M/10M/~10 GiB as the index grows; refined by benchmark) are
+planning references for shard/Worker placement, not limits.
+Automatic scale-out triggers only on proximity to **Workers
+physical limits** (files per Worker version, per-file size,
+practical per-Worker asset volume, Worker count, CPU benchmark
+budgets): the normal build/deploy pipeline then re-shards,
+adds asset files, and splits across more Workers/routes —
+promotions are not size-gated while this runs. No repo/index
 size cap is a design constraint: GitHub-side storage, compute,
 and trial volume are assumed effectively unlimited (monitor
 only); shards are CI-generated derived artifacts deployed into
 Worker assets (whether shard files are also kept in git, Pages,
 Releases, artifacts, or multiple repos/branches is an operational
 choice at build/deploy time — runtime serving stays Workers-only,
-and public GitHub fetch by the Worker remains not assumed). Per-host/per-source/per-category values are
-fair-share safety valves (initial: per-host 1,000 pages / 10,000
-sections / 25 MiB; per-source 500 / 5,000 / 10 MiB; category
-share 0.40) that trigger slice-local expansion/rebalancing, not
-global freezes. Behaviour at thresholds (proposed): warnings +
-pre-scale at 0.80, scale-out queued/started at 0.90, and at 1.00
-new promotions pause **only while the automatic rescale/deploy
-runs**, then resume automatically (recorded in a manifest
-`growth{}` block with totals, per-host/category maxima, KPI
-counters, and any rescale failure made visible — never a silent
-indefinite freeze). Pruning/demotion is **quality/rights/
-freshness only** (robots/noindex/takedown signals, repeated
-failures, near-duplicate >0.80 similarity, chrome pollution,
-staleness) — never removal because something is large, and
-healthy high-value actives are not removed for size. Candidate
-expiry: `trial_expires_days` 14, `quarantine_max_days` 30
-(recorded as `trial.expires_at` / `quarantine.until`; stale
-threshold 180 days, DESIGN §11.2.3). Validation (proposed):
-promotion and build check thresholds fail-closed *for that
-promotion* while a rescale is pending, and verify the
-expand-then-resume path in tests. **Pre-S1 gate:** safety
-valves + scale-out + quality pruning implemented and tested
-with simulated 10x/100x growth (threshold → expansion →
-promotion resume) before auto-promotion is enabled — unbounded
-auto-discovery is a NO-GO, and so is a permanent cap stop.
+and public GitHub fetch by the Worker remains not assumed).
+Pruning/demotion is **quality/rights/freshness only**
+(robots/noindex/takedown signals, repeated failures,
+near-duplicate >0.80 similarity, chrome pollution, staleness) —
+never removal because something is large, and healthy high-value
+actives are not removed for size. Candidate expiry is operational
+cleanup of unpromoted candidates, not a growth cap:
+`trial_expires_days` 14, `quarantine_max_days` 30 (recorded as
+`trial.expires_at` / `quarantine.until`, stale threshold 180
+days, DESIGN §11.2.3; expired candidates may be re-probed).
+Validation (proposed): build reports the `growth{}` monitoring
+block; no size-based promotion stop exists to validate.
+**Pre-S1 check:** scale-out + quality pruning implemented and
+tested with simulated 10x/100x growth verifying that expansion
+happens automatically and no size-based promotion stop occurs
+before auto-promotion is enabled continuously — growth itself is
+never gated on size.
 Nothing here is implemented in v2 today (only per-source
 `max_pages`-style profile budgets exist).
 

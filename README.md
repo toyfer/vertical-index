@@ -48,12 +48,15 @@ P0 gate. The Worker reader is the primary P0 deliverable/gate;
 the local Node FTS5 reader is evaluation/reference only.
 Auto-discovery growth comes first (growth KPIs: total
 pages/sections, coverage, zero-rate improvement, freshness/
-quality); proposed tiers are initial safety valves tied to
-scale-out (expand, then resume promotions), never permanent
-ceilings, and pruning is quality/rights/freshness only — never
-removal for size. Safety valves + scale-out + quality pruning
-tested at simulated 10x/100x growth are a pre-S1 gate (no
-unbounded auto-discovery, no permanent cap stop) — proposed in
+quality) and is unbounded by design — no size caps and no
+size-based promotion stops; scale figures are planning
+references only, with totals/shares recorded as monitoring
+telemetry, automatic scale-out near Workers physical limits,
+and pruning for quality/rights/freshness only (never removal
+for size; trial/quarantine expiry is cleanup of unpromoted
+candidates, re-probe allowed). Scale-out + quality pruning
+tested at simulated 10x/100x growth (expansion happens, no
+size-based stop) is a pre-S1 check — proposed in
 DESIGN §11.2.4/§11.3.6 (R13–R15) with a workerd-local +
 real-Free-Worker benchmark gate before adoption; local FTS5
 performance does not count as evidence for it.

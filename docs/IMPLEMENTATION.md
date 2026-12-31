@@ -315,8 +315,10 @@ future implementer, the deltas against the code described above are:
   transitional free search signals — no paid APIs), capped trial
   (proposed ≤20 pages/source, ephemeral/non-catalog, nothing
   committed as shards), auto-promotion/demotion, weekly/trial/new-
-  source quotas, plus proposed safety-valve tiers + scale-out +
-  quality-only pruning as a pre-S1 gate (below). GitHub-side
+  source quotas, plus growth monitoring and automatic scale-out
+  near Workers physical limits + quality-only pruning (pre-S1
+  check below; no size caps or size-based promotion stops).
+  GitHub-side
   infra (Actions compute/time, trial counts, repo/Pages/Releases/
   artifacts storage) is assumed effectively unlimited for design
   — monitored at most, never a design cap; Cloudflare use is
@@ -410,21 +412,24 @@ future implementer, the deltas against the code described above are:
   handled by shard splitting / multiple Workers / hot-subset +
   local-reader fallback, never paid plans. Growth KPIs come
   first (total pages/sections, coverage, zero-rate improvement,
-  freshness/quality); the proposed tiers (20k pages / 200k
-  sections / 250 MiB deployed shards at T1, scaling to T2/T3)
-  are initial **safety valves, not goals or permanent ceilings**
-  — at a threshold, execute scale-out (re-shard, more asset
-  files, more Workers/routes) and resume promotions, with
-  fair-share per-host/per-source/per-category valves triggering
-  slice-local expansion/rebalancing only. Pruning/demotion is
-  quality/rights/freshness only, plus trial expiry (14 d) /
-  quarantine expiry (30 d) — never removal because something is
-  large, and healthy high-value actives are not removed for size.
-  **Safety valves + scale-out + quality pruning implemented and
-  tested at simulated 10x/100x growth (threshold → expansion →
-  promotion resume) are a pre-S1 gate**: unbounded auto-discovery
-  is a NO-GO, and so is a permanent cap stop (proposed values in
-  DESIGN §11.2.4 / SCHEMA `growth_limits`, to ratify). A plain
+  freshness/quality); scale illustrations (~250 MiB at ~20k
+  pages/200k sections, ~1 GiB at ~100k/1M, ~10 GiB at ~1M/10M)
+  are **planning references, not caps or goals** — growth is
+  unbounded by design, with totals/per-host/per-category shares
+  recorded as monitoring telemetry only (no stop/threshold gate).
+  Near Workers physical limits (files per Worker, per-worker
+  asset volume, Worker count, CPU budgets) the build/deploy
+  pipeline automatically re-shards and splits across more asset
+  files/Workers/routes; promotions are not size-gated.
+  Pruning/demotion is quality/rights/freshness only, plus
+  trial/quarantine expiry as operational cleanup of unpromoted
+  candidates (14 d / 30 d, re-probe allowed — not a growth cap) —
+  never removal because something is large, and healthy
+  high-value actives are not removed for size. **Pre-S1 check:**
+  scale-out + quality pruning implemented and tested at simulated
+  10x/100x growth verifying expansion happens automatically and
+  no size-based promotion stop occurs (proposed parameters in
+  DESIGN §11.2.4 / SCHEMA growth monitoring, to ratify). A plain
   Worker has no working local SQLite/FTS5 (`node:sqlite` is a stub
   in the checked docs). Shard format/query runtime are **custom
   by default** (`.sbin`-style compact binary tailored to this
