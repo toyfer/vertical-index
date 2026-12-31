@@ -333,7 +333,7 @@ deterministic double-`build` hash check on an unchanged tree).
   artifact upload (e.g. job timeout) counts as a missing source —
   its health is not persisted that run (next run retries it);
   within-source fetching remains sequential by design.
-- **Tests** (`tests/test_parallel_crawl.py`, 23 new): worker
+- **Tests** (`tests/test_parallel_crawl.py`, 24 new): worker
   resolution (CLI > env > default, clamping, validation); shared
   limiter spacing/in-flight/cross-host parallelism with timed
   fakes; wall-time proof (4 sources × 0.2 s fake fetches: serial
