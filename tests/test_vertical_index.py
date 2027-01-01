@@ -2202,6 +2202,30 @@ class TestP1ConditionalGet(unittest.TestCase):
         self.assertEqual(crawler.evaluate_shrink_gate(
             merged1, merged2, r2, info), [])
 
+    def test_conditional_filtered_to_prior_snapshot(self):
+        # Live S1 finding: conditional validators persisted from a
+        # held-back partial merge (snapshot shards not published)
+        # made a first-publish crawl lose records to record-less
+        # 304s (doc-rust-lang-org published 1 of 4 docs). Only
+        # pages present in the prior snapshot may be conditioned.
+        cfg = self._cfg()
+        web = fake_web()
+        f1 = _ConditionalFakeFetcher(web, self._etags())
+        r1 = crawler.crawl_source(cfg, f1, now_fn=Clock())
+        state = r1["conditional"]
+        self.assertTrue(state)
+        prior = [r for r in r1["records"] if "/a.html" in r["canonical_url"]]
+        self.assertTrue(prior)
+        filtered = crawler._filter_conditional_to_snapshot(state, prior)
+        self.assertTrue(filtered)
+        for k, v in filtered.items():
+            self.assertIn("a.html", str(k) + str(v.get("canonical_url")))
+        self.assertEqual(
+            crawler._filter_conditional_to_snapshot(state, []), {})
+        self.assertEqual(
+            set(crawler._filter_conditional_to_snapshot(state, r1["records"])),
+            set(state))
+
     def test_etag_change_refetches_only_changed(self):
         cfg = self._cfg()
         web = fake_web()

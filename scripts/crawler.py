@@ -2764,13 +2764,24 @@ def crawl_selected_sources(cfgs, *, fetcher_factory, workers=1,
             existing = load_existing_records(root, sid) if root else []
             fetcher = fetcher_factory(cfg)
             now_fn = clock_factory(cfg) if clock_factory else now_utc
+            cond_state = copy.deepcopy(
+                conditional_by_source.get(sid) or {})
+            if root is not None:
+                # Only condition on pages present in the prior
+                # snapshot: validators persisted without their
+                # snapshot (e.g. conditional state merged from a
+                # held-back partial crawl of a first-publish source)
+                # would turn pages into record-less 304s that
+                # retention cannot restore (live S1 finding:
+                # doc-rust-lang-org first published 1 of 4 docs).
+                cond_state = _filter_conditional_to_snapshot(
+                    cond_state, existing)
             result = crawl_source(
                 cfg, fetcher, removals=removals, now_fn=now_fn,
                 limit_pages=limit_pages,
                 hosts_state=copy.deepcopy(hosts_state) if hosts_state else None,
                 force_unpause=force_unpause,
-                conditional_state=copy.deepcopy(
-                    conditional_by_source.get(sid) or {}),
+                conditional_state=cond_state,
                 allowlist=allowlist)
             return {"cfg": cfg, "source_id": sid, "existing": existing,
                     "result": result, "error": None, "traceback": None}
@@ -3123,6 +3134,30 @@ def merge_conditional_updates(existing, updates, kept_records, at_iso,
         if k in merged_keys or canon in merged_keys or final in merged_keys:
             pruned[k] = v
     return pruned
+
+
+def _filter_conditional_to_snapshot(conditional, existing_records):
+    """Keep only conditional-GET entries whose page is present in
+    the prior snapshot (by fetched key or entry canonical/final).
+    A 304 for a page with no prior records cannot be retained, so
+    such pages must be fetched unconditionally instead."""
+    cond = conditional or {}
+    if not cond:
+        return {}
+    keys = set()
+    for r in existing_records or []:
+        keys |= _record_page_keys([r])
+    if not keys:
+        return {}
+    out = {}
+    for k, v in cond.items():
+        if not isinstance(v, dict):
+            continue
+        canon = page_key(str(v.get("canonical_url"))) if v.get("canonical_url") else ""
+        final = page_key(str(v.get("final_url"))) if v.get("final_url") else ""
+        if k in keys or canon in keys or final in keys:
+            out[k] = v
+    return out
 
 
 _COOLDOWN_HOURS = [6, 24, 72, 168]
