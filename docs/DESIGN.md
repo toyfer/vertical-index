@@ -1,6 +1,6 @@
 # Vertical Index — 公開データリポジトリ + 薄い MCP リーダー 設計書
 
-- 状態: 改訂版（schema v2 / 5 ソース P1 は実装済み。2026-12-31 のユーザ承認による方向転換は §11 に「提案（未実装）」として反映）
+- 状態: 改訂版（schema v2 / 5 ソース P1 は実装済み。2026-12-31 のユーザ承認による方向転換 §11 は、S1（自動発見の縦切り）を 2027-01-01 に実装。§11.2.6 が実装付記。公開レコードは引き続き schema v2）
 - 文書版: 2026-12-31 revision（DESIGN §11 が現行の方向性の正本。schema の `schema_version` とは別物）
 - 日付: 2026-12-31（Muse レビュー反映版 + revision）
 - 対象: 公開 Web/ドキュメントの「縦型インデックス」を集約する公開データリポジトリと、それを読むだけの薄い MCP サーバー
@@ -20,8 +20,9 @@
 >   `license_status=unknown` でも信号が許容すれば自動収録を許す（§11.1.3）。
 > - §1.2 / §4.1 / §4.6 / §10 が示す「手動 allowlist のみ、PR 審査で追加」→ **現行実装の
 >   記述としてのみ有効**。将来前提は自動 prospecting → trial → auto-promotion（§11.2）。
->   S1 が着地するまで現行コードは引き続き allowlist-only であり、本改訂はコード・
->   スキーマ・データの変更を含まない（docs のみ）。
+>   S1（2027-01-01 実装、§11.2.6）で自動生成エントリが allowlist に
+>   追加されるようになったが、公開スキーマは v2 のままで、手動エントリと
+>   自動エントリは同形式である。
 > - §1.3 の「一般 Web 全体の検索エンジン化は非目標」→ **部分置換**。無差別クロールは
 >   引き続き非目標だが、信号・クォータ・スニペットのみというガードレール内の自動探索と、
 >   search-mcp 置換に向けたクエリ駆動発見（§11.3）は目標に昇格した。
@@ -299,7 +300,7 @@ vertical-index/
   - 制御文字・連続空白を正規化。HTML タグ残渣なし。個人情報パターンは CI で警告/除外。
 - `snippet_chars = len(snippet)` を記録し、schema の `maxLength: 240` とビルダーの両方で強制。
 - ランタイム検索では、FTS5 の `snippet()` を使い **保存済みフィールド（title / heading / heading_path / snippet）から**一致箇所を切り出す。保存スニペットが短いので検索時に元テキストは不要。
-- **モザイク予算（mosaic / aggregation 対策、2026-12-31 追加）**: 節ごとの ≤240 字だけでは、同一ページの多数の見出し+スニペットを集めれば本文を近似復元できてしまう。将来実装（S1、schema v3 提案）では **ページ単位の合計予算**を併せて強制する（現行 S0 コードは未 enforce）:
+- **モザイク予算（mosaic / aggregation 対策、2026-12-31 追加）**: 節ごとの ≤240 字だけでは、同一ページの多数の見出し+スニペットを集めれば本文を近似復元できてしまう。将来実装（S1、schema v3 提案）では **ページ単位の合計予算**を併せて強制する（現行 S0 コードは未 enforce）。**S1 実装付記**: 予算は trial 評価でのみ enforce 済み（落下率が閾値超の候補は quarantine）。公開クロールへの適用はランキング影響計測後（§11.2.6）:
   - プロファイル設定（configurable、デフォルトは大域値に対して締める方向のみ）: `page_snippet_budget_chars`（提案デフォルト **2,400 字/ページ**、大域ハード上限 2,400）と `max_sections_per_page`（提案デフォルト **24 節/ページ**、大域ハード上限 24）。数値は S1 実装時に現行スナップショット分布で検証して確定する提案値であり、検索評価（37 クエリ等）への影響測定なしに緩和しない。
   - 適用は決定的に: canonical ページ（同一性は §3.10）ごとに文書順で節を収録し、合計スニペット文字数が予算に達したら残りの末尾節の snippet を残予算へ切り詰める（切り詰め後に残るのが提案 80 字未満ならその節は収録しない）。節数上限に達した後の節も収録しない。除外した節は `skipped: page_snippet_budget_exceeded` として manifest に計上し、黙って落とさない（§3.3 の完全性原則を維持）。
   - 有効 snippet 上限 = `min(240, プロファイル上限, max-snippet 指令（§4.2）, ページ残予算)`。節単独の ≤240 字不変条件は維持する。
@@ -371,10 +372,10 @@ vertical-index/
   - `noarchive` → 収録しない（`skipped: noarchive`）。
   - `nosnippet` → 収録しない（`skipped: nosnippet`）。
   - `nofollow` → リンクを辿らない。
-  - `max-snippet:N`（メタ robots / `X-Robots-Tag`）→ **提案（§11.1.2、未実装）**: 現行実装は
-    未知トークンとして無害に保持するのみ。将来は有効 snippet 上限を
-    `min(240, N)` とし（N が 240 より厳しい場合のみ発効）、`max-snippet:0` は
-    `nosnippet` とみなして収録しない。
+  - `max-snippet:N`（メタ robots / `X-Robots-Tag`）→ **S1 で実装済み（2027-01-01）**:
+    有効 snippet 上限は `min(240, プロファイル上限, N)`、`max-snippet:0` は
+    `nosnippet` として収録しない（`extract.parse_max_snippet`、競合時は最小値）。
+    本節の旧「提案」表記は §11.2.6 の実装付記が置き換える。
   - 明示的な TDM / AI 利用 opt-out 信号（検出可能な場合）→ **提案（§11.1.2、未実装）**:
     best-effort で検出してハードブロック側に倒す。標準化途中の信号を過大主張せず、
     その不在を許容の証明とはみなさない。
@@ -724,7 +725,8 @@ vertical-index/
 | 区分 | 内容 | 状態 |
 |---|---|---|
 | S0 | 5 ソース（python/mdn/cloudflare/digital-agency/rfc）P1: schema v2、プロファイル、sitemap/llms 発見、条件付き GET、robots fail-closed、noindex/noarchive/nosnippet 収録除外、決定的ビルド、retention/shrink gate、Pages 配布 | **実装済み**（本書 §10 P1 付記、SCHEMA.md、IMPLEMENTATION.md） |
-| — | opt-out 方針 C（§11.1）、自動発見 3 層（§11.2）、クエリ駆動発見と search-mcp 置換（§11.3）、schema v3（§11.5） | **提案（未実装）**。ユーザ承認済みの方針・北極星であり、実装コード・スキーマファイル・データは本改訂では存在しない |
+| — | opt-out 方針 C（§11.1）、自動発見 3 層（§11.2）、クエリ駆動発見と search-mcp 置換（§11.3）、schema v3（§11.5） | **S1 部分実装（2027-01-01）**: 方針 C・自動発見 3 層・max-snippet は実装済み（§11.2.6）。クエリ駆動発見／search-mcp 置換（S2/S3）と v3 レコード項目は提案のまま |
+| S1 | 自動 prospecting + trial + auto-promotion/demotion、opt-out 信号拡張、モザイク予算（trial 限定）、候補プール | **実装済み（縦切り、§11.2.6）**。公開スキーマは v2 不変。残りは同節参照 |
 
 ### 11.1 opt-out 方針 C（2026-12-31 ユーザ承認）
 
@@ -795,7 +797,7 @@ vertical-index/
   その場合はリポジトリ単位の措置（DMCA による公開停止等）が当方の issue 対応に優先して
   発生しうる。このプロセスとリポジトリ存続のリスクを TAKEDOWN.md にも明記する。
 
-### 11.2 自動探索を前提とする 3 層アーキテクチャ（提案・未実装、S1）
+### 11.2 自動探索を前提とする 3 層アーキテクチャ（S1 実装済み、付記は §11.2.6）
 
 #### 11.2.1 Prospecting（自動プロスペクト）
 
@@ -949,6 +951,56 @@ Worker 物理制限に近づいたときに自動で拡張（shard 分割、Asse
   ではなく「ランキングに必要な材料を最小限にすること」で決める。予算で節が削られても、
   ランキング評価（§11.3.4）が維持できることが充足条件であり、本文の完全性を充足条件にしない。
   削除された節の本文も、必要なら `read` がライブ取得する（収録の有無と読めるか否かは分離する）。
+
+#### 11.2.6 S1 実装付記（2027-01-01、縦切り）
+
+本節が §11.1–§11.2 の提案に対する実装状況の正本である（詳細は
+SCHEMA.md「S1 auto-discovery state」と docs/IMPLEMENTATION.md の S1 節）。
+**公開スキーマは v2 のまま**: レコード/catalog/manifest/`profile_id` は
+不変で、v3 レコード項目（`license_status`/`page_type` 等）は未実装。
+追加されたのは運用状態のみ（`_state/candidates.json` 自身の
+`schema_version: 1`、`config/frontiers.json`）。
+
+- **Prospecting（実装済み）**: `scripts/prospect.py discover`。
+  源は (a) 手動 allowlist の backfill（active カードとして dedupe）、
+  (b) `config/frontiers.json` のカテゴリ別キュレーテッド frontier
+  （初期 9 件、https・公開ホストのみ検証）、(c) クロールが既に
+  観測したアウトバウンド証跡（`crawl_source` が allowlist-out
+  リンクを `(origin, target)` ペアで収集しサマリ/artifact に載せる
+  + manifest の `allowlist_out` 項目 + conditional links）、
+  (d) 任意のクエリミスファイル（**クエリ文は読まず URL のみ**）、
+  (e) `--fetch-signals` 時のみ robots + seed probe（+ 任意で
+  同一ホスト sitemap/`llms.txt`）。源 5（無料検索シグナル）は未実装。
+- **Trial（実装済み）**: 1 候補 ≤20 ページ（CLI 上限 30、単発の安全 bound で
+  サイズキャップではない）、≥1 req/s/host、robots fail-closed
+  （probe 結果をキャッシュとして引き継ぎ robots は 1 回取得）、
+  meta/X-Robots-Tag（noindex/noarchive/nosnippet/**max-snippet 実装済み**）、
+  ログイン/ペイウォール文言マーカー、TDM ヘッダ（名指しの
+  best-effort のみ）、CAPTCHA/401/403/429 停止、PII 伏字、snippet ≤240。
+  結果はメモリのみで catalog/shards には一切書かず、カードには
+  集計（抽出率・snippet/heading 比率・言語・モザイク落下率・
+  近重複率＝完全一致 `page_hash` または SimHash Hamming ≤3）のみ残す。
+  モザイク予算（2,400 字/24 節）は **trial 評価でのみ** enforce し、
+  公開クロールへの適用はランキング影響計測後に残る（プロファイル化すると
+  全 `profile_id` が変わるため）。
+- **Promotion/Demotion（実装済み）**: `promote` は既定 dry-run。
+  ゲートは信号許容 + 品質閾値 + 未期限切れ + removals 非一致 +
+  重複なしのみで、**サイズ・件数・期間のキャップは一切ない**。
+  `license_status=unknown` はゲートにしない（方針 C）。昇格時は
+  既存と同形式の v2 エントリを機械生成し（unknown は
+  `id="unknown"` + url=先頭 seed + attribution=ホスト fallback）、
+  データは次回クロールまで載らない。`demote` は自動昇格分のみを
+  removals/確定的な信号ブロックで取り下げる（手動ソースは対象外、
+  履歴書換えは TAKEDOWN.md 手順のまま）。trial 14 日 / quarantine 30 日の
+  期限切れは実装済み（再 probe 可能）。
+- **ワークフロー**: 新規タイマーは作らず、既存 `crawl.yml` の
+  merge ジョブ（単一書き手）に `discover` / `trial_candidates` /
+  `promote_candidates` の dispatch 入力（いずれも既定 false）を
+  相乗り。週次スケジュールでは prospecting/trial/promotion は
+  起きない。並列 crawl matrix には一切触れない。
+- **残り（S1 後）**: 公開クロールへのモザイク適用と manifest 算定、
+  v3 レコード項目への移行、源 5、クエリ駆動発見（S2）、Worker
+  リーダー（§11.3.6）。clean な初期 frontier の保守は config 編集で足りる。
 
 ### 11.3 クエリ駆動発見と search-mcp 置換ロードマップ（提案・未実装、S2/S3）
 
@@ -1391,14 +1443,16 @@ subrequests 数、rerank 候補数を測り、事前に定めた pass/fail 予�
 | 段階 | 内容 | 状態 |
 |---|---|---|
 | S0 | 現行 5 ソース P1（schema v2、自動 discovery はソース内のみ） | 実装済み |
-| S1 | 自動 prospecting + trial + auto-promotion/demotion（§11.2）、opt-out 信号の拡張（max-snippet、TDM best-effort）、モザイク予算（§11.1.4）、schema v3。サイズキャップは置かない。**確認事項**: scale-out（§11.2.4/§11.3.6）と品質専用 pruning の実装、および 10x/100x シミュレーションでサイズ理由の昇格停止が起きず拡張が自動実行されることの確認（キャップ停止のテストはしない） | 提案（未実装） |
+| S1 | 自動 prospecting + trial + auto-promotion/demotion（§11.2）、opt-out 信号の拡張（max-snippet、TDM best-effort）、モザイク予算（§11.1.4）、schema v3。サイズキャップは置かない。**確認事項**: scale-out（§11.2.4/§11.3.6）と品質専用 pruning の実装、および 10x/100x シミュレーションでサイズ理由の昇格停止が起きず拡張が自動実行されることの確認（キャップ停止のテストはしない） | **実装済み（縦切り、§11.2.6）**。ただしモザイクは trial 限定、v3 レコード項目と Worker scale-out は未実装。サイズキャップなしはテストで固定 |
 | S2 | クエリ駆動発見（§11.3.2）+ MCP リーダー（`search`/`read` 互換形状 §11.3.3）。**Worker リーダー（.sbin + 薄い JS コア、workerd/Free）が P0 の主成果物・ゲート**であり、事前計算中心の軽量クエリ経路として Free Worker 性能ゲート（§11.3.6）を満たす場合のみ採用する。ローカル Node FTS5 リーダーは評価/参照専用で P0 ゲートには使わない | 提案（未実装） |
 | S3 | 広い評価ゲート（§11.3.4）を満たした上での search-mcp 置換 | 提案（未実装） |
 
 ### 11.5 スキーマ v3 の提案（要点）
 
-詳細は SCHEMA.md の「Proposed schema v3」節が正本。本改訂ではスキーマファイル・データを
-変更せず、**現行 v2 スナップショットはそのまま有効**である。要点: 候補ステータス
+詳細は SCHEMA.md の「Proposed schema v3」節が正本。**S1 実装付記**:
+候補プールは `_state/candidates.json`（運用版 `schema_version: 1`）として
+実装済みで、公開 v2 スナップショットはそのまま有効（§11.2.6）。
+要点: 候補ステータス
 （`candidate`/`trial`/`active`/`quarantined`/`demoted`）、`license_status`（declared/unknown）、
 provenance と信号証跡、trial メタデータ、候補プールファイル（`_state/candidates.json`）、
 モザイク予算の算定と検証、成長 KPI/telemetry と scale-out・品質 pruning のパラメータ

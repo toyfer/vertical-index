@@ -30,22 +30,33 @@ by migration itself. Readers must reject (or explicitly handle)
 is `schema_version = 2` (a v1 allowlist with only the legacy fields
 still loads: missing defaults/profiles fall back to built-ins).
 
-**2026-12-31 docs revision:** the opt-out / auto-discovery direction
-(DESIGN §11) is **proposed, not implemented**. Schema v2 below remains
-the only valid, implemented schema; the `schema/*.json` files and all
-data are unchanged by that revision, and `validate` still enforces v2.
-The v3 sketch further below is a proposal for a future implementation
-(see its status banner) — do not write v3 records today.
+**2026-12-31 docs revision, implemented as S1 on 2027-01-01:** the
+opt-out / auto-discovery direction (DESIGN §11) now has its S1 slice
+in code (`scripts/prospect.py`), but the **published record schema
+stays v2**: no record, catalog or manifest fields changed, no
+`schema/*.json` file changed, and `validate` still enforces v2
+exactly (plus the new candidates-state checks). What S1 adds is
+operational state only — `_state/candidates.json`
+(own `schema_version: 1`, like `_state/hosts.json`) and the curated
+frontier config `config/frontiers.json` — following the candidate
+shape sketched in the v3 proposal below. The v3 *record* fields
+(`license_status`/`page_type` on records, mosaic accounting in
+manifests) remain **not implemented**; see the banner below and the
+"S1 auto-discovery state" section further down for exactly what
+landed. Do not write v3 records today.
 
-## Proposed schema v3 (NOT implemented — 2026-12-31 design revision)
+## Proposed schema v3 (candidate pool implemented in S1; record fields still proposed)
 
-> Status: **proposal only** (DESIGN §11.5 is the summary; this section
-> is the detailed sketch). No `schema/*.json` file, data file, or
-> `validate` rule implements any of this yet. Until an implementation
-> change lands, v2 above/below is authoritative and `_state/candidates.json`
-> does not exist. Field names, the unknown-license URL
-> representation (`null` vs `""`), and numeric defaults below are
-> proposals to be fixed at implementation time (DESIGN §11.6).
+> Status: **partially implemented** (DESIGN §11.5 is the summary;
+> this section is the detailed sketch). Implemented since S1: the
+> candidate pool (`_state/candidates.json`, operational
+> `schema_version: 1` — see "S1 auto-discovery state" below),
+> `max-snippet` enforcement in the crawler, trial-only mosaic
+> accounting, and auto-generated v2 allowlist entries for promoted
+> candidates. Still proposal-only: record/catalog/manifest v3
+> fields (`license_status`/`page_type` on records, `signal_evidence{}`
+> and `page_snippet_budget{}` in manifests, Worker `.sbin` derived
+> artifacts). V2 remains authoritative for all published data.
 
 Layer separation (DESIGN §11.2.5): v3 records stay **discovery/
 ranking records only** — URL, title, headings, snippet ≤240, metadata.
@@ -54,8 +65,14 @@ record field (the forbidden-field list below still applies in v3)
 and is never cached in this repo; snippet budgets exist to support
 ranking, not content reproduction.
 
-### Candidate pool (`_state/candidates.json`, proposed)
+### Candidate pool (`_state/candidates.json`)
 
+Implemented in S1 with operational `schema_version: 1` (not 3 — the
+file is internal state, not published schema; bumps are independent,
+like `_state/hosts.json`). The binding field reference is the "S1
+auto-discovery state" section below; the illustrative shape here
+predates S1 and differs in field names (`seed_urls` ->
+`seed_observations`/`inlinks`, `trial.pages_cap` -> `pages_cap`, …).
 Operational state for auto-discovery (like `_state/hosts.json`, not
 part of `catalog.json`, not distributed via Pages/mirrors). Metadata
 only — no page bodies, snippets, or HTML. Illustrative shape:
@@ -141,7 +158,13 @@ only — no page bodies, snippets, or HTML. Illustrative shape:
   fields, the ≤240-char snippet invariant, forbidden fields, ≤4 KiB
   record size, id derivation, and ordering are unchanged. Signal
   evidence is **not** duplicated per record (manifest/candidate-card
-  level only, to bound record size).
+  level only, to bound record size). **S1 interim representation
+  (no record change):** a promoted unknown-license source is a
+  plain v2 allowlist entry with `license.id = "unknown"`,
+  `license.url` = its first seed URL (attribution fallback URL,
+  never null, so v2 record validation is unchanged), and
+  `license.attribution` = the card attribution (host fallback).
+  The card keeps `license_status` + detected license links.
 - **Catalog**: `sources[].status` keeps `active`/`paused` for
   published sources; `trial` never appears in the catalog. A demoted
   source leaves the catalog (its candidate card records `demoted`).
@@ -156,7 +179,18 @@ only — no page bodies, snippets, or HTML. Illustrative shape:
   file's own `schema_version` bump (2 → 3) is part of the future
   implementation, not of this docs revision.
 
-### Mosaic budget (proposed profile params + validation)
+### Mosaic budget (proposed profile params + validation; S1: trial-only)
+
+S1 status: the budget (2400 chars / 24 sections per page) is
+enforced **in trial evaluation only** — `compute_trial_quality`
+counts sections that would be dropped per trial page and a drop
+ratio above the promotion threshold quarantines the candidate.
+It is deliberately **not** applied to the published crawl yet:
+adding it to the effective profile would change every
+`profile_id`, and applying it to existing sources needs the
+ranking-impact measurement described below. Manifest
+`page_snippet_budget{}` accounting and the
+`page_snippet_budget_exceeded` skip reason remain proposed.
 
 Per-page aggregation guard (DESIGN §3.6): even at ≤240 chars/section,
 many sections of one page can approximate its full text.
@@ -375,7 +409,10 @@ happens automatically and no size-based promotion stop occurs
 before auto-promotion is enabled continuously — growth itself is
 never gated on size.
 Nothing here is implemented in v2 today (only per-source
-`max_pages`-style profile budgets exist).
+`max_pages`-style profile budgets exist). S1 adds no size caps
+either: growth monitoring remains a reporting concern for the
+Worker scale-out work, and trial/quarantine expiry (implemented,
+see the S1 section) is operational cleanup only.
 
 ### Migration v2 → v3 (proposed plan)
 
@@ -398,6 +435,20 @@ Nothing here is implemented in v2 today (only per-source
    tests) in the same implementation change.
 4. Until that change lands, v2 remains fully valid: this section
    changes no files and no validation behaviour.
+
+**S1 interim migration (implemented, non-destructive):** no
+v2 -> v3 record bump happened. Existing records, catalog,
+manifests and `profile_id`s are byte-unchanged; the only new
+data file is `_state/candidates.json`, backfilled by
+`prospect.py discover` with the five current allowlist sources
+as `active`/`manual_seed` cards (signal evidence fields start
+at their `unknown`/null defaults — nothing is fabricated
+retroactively). A future v3 record migration remains stamp-only
+as planned above: `license_status`/`page_type` are not id
+inputs, so ids/URLs/hashes/counts stay unchanged, and any
+snippet changes from max-snippet/mosaic enforcement happen at
+crawl time. Readers must still reject `schema_version != 2`
+for published data until a real v3 lands.
 
 ## Record (`docs.jsonl.gz`, one JSON object per line, `id` ascending)
 
@@ -551,6 +602,16 @@ percent-decoding the basename — are skipped and counted as
 entries, in/out-of-scope, duplicates, truncations, per-reason
 errors) land in the manifest version's `crawl.discovery` — a
 failed/huge/disallowed sitemap degrades to seeds+BFS, visibly.
+
+External outlinks (S1 prospecting evidence): during the BFS
+link pass, every distinct `(origin_url, target_url)` pair whose
+target classifies `allowlist_out` is collected (URLs only, never
+followed) into the crawl result's `external_outlinks` and the
+per-source crawl summary (`results/crawl-latest.json`, workflow
+artifact `result.json`). `scripts/prospect.py discover`
+aggregates these (plus manifest `allowlist_out` items and stored
+conditional links) into candidate inlinks. In-scope handling,
+accounting and the manifest itself are unchanged.
 
 Conditional GET: for each queued page the crawler looks up
 validators in `_state/conditional.json` (keyed by page key, with
@@ -734,6 +795,11 @@ variant, so `Disallow: /x/` blocks a slashless `/x` fetch that
 normalization would otherwise store under the stripped form; the
 RFC 9309 parser itself remains prefix-exact).
 `X-Robots-Tag`/meta `none` expands to `noindex` + `noarchive`.
+Since S1, `max-snippet:N` is enforced per page: the snippet cap
+becomes `min(profile snippet_max_chars, N, 240)`, and
+`max-snippet:0` is accounted as `nosnippet` (policy skip);
+`max-snippet:-1` means no limit. Conflicting declarations
+resolve to the strictest (minimum).
 
 ## `_state/pending-gone.json`
 
@@ -763,6 +829,152 @@ sources whose snapshot passed the shrink gate; pruned by
 `build`/`crawl` to pages still in the snapshot. Sites that send no
 validators simply have no entries (conditional GET is then a
 no-op for their pages).
+
+## S1 auto-discovery state (`_state/candidates.json`, `config/frontiers.json`)
+
+Implemented by `scripts/prospect.py` (stdlib only; commands
+`discover` / `trial` / `promote` / `expire` / `demote` /
+`validate`). Operational state, not published schema: this file
+is not in `catalog.json`, not distributed via Pages/mirrors, and
+`schema_version: 1` is independent of the published v2. `validate`
+checks its shape when present (status/license enums, no duplicate
+hosts, attribution never empty, parseable timestamps, and a
+recursive scan rejecting the record forbidden fields plus
+`snippet` anywhere in the file).
+
+**Frontier config** (`config/frontiers.json`, `schema_version: 1`):
+`categories[] {id, name, entries[] {name, url, path_prefixes?,
+languages?, license_hint?{id,url,attribution}}}` plus `settings`
+(trial caps/days/delay, mosaic budget, promotion thresholds;
+defaults in `prospect.DEFAULT_SETTINGS`). Entries must be https
+URLs on public hosts (loopback/private/reserved rejected);
+`llms-full.txt` entries are rejected. Loading a missing file
+yields no entries and the default settings.
+
+**Candidate card** (one per normalized host, `candidate_id ==
+host`, www-insensitive; list sorted by `candidate_id`, JSON keys
+sorted, 2-space — deterministic for a fixed `--now` and inputs):
+
+- `host`, `name`, `languages[]`, `path_prefixes[]` (config/manual
+  prefixes unioned with prefixes inferred from seed/discovered
+  example URLs: first two path segments).
+- `status`: `candidate` | `trial` | `active` | `quarantined` |
+  `rejected` | `demoted`. `rejected` is the permanent removals
+  guard; `demoted` applies only to auto-promoted sources.
+- `provenance[]`: subset of `manual_seed` | `frontier_list` |
+  `outbound_link` | `sitemap` | `llms_txt` | `query_miss`.
+  (`free_search_signal` from DESIGN §11.2.1 is not implemented.)
+- `seed_observations[]`: deduplicated `{url, kind, category,
+  source_id, name}` for `manual_seed` + `frontier_list` seeds.
+- `inlinks[]`: deduplicated `{origin_url, target_url, source_id}`
+  outbound observations (origin is the indexed page URL when
+  known, else `null` for manifest audit items). Full list, not
+  examples — counts derive from it.
+- `discovered_urls[]`: at most 20 example URLs (outbound targets
+  + sitemap/llms examples), sorted. Examples only; totals live
+  in `counts`/`discovery_evidence`.
+- `discovery_evidence{}`: per-kind snapshots
+  (`sitemap {fetches, entry_count, in_scope_count, errors,
+  example_urls}`, `llms_txt {..., llms_full_skipped}`,
+  `query_miss {in_scope_count}`), replaced on each fetch.
+- `frontiers[]`: category ids that listed this host.
+- `counts {observations, by_kind{}}`: derived from the lists
+  above (frontier/manual seed counts, inlink count, in-scope
+  discovery counts). Re-running `discover` on the same evidence
+  is idempotent.
+- `signals {robots {verdict allowed|unavailable|unknown,
+  fetched_at, http_status, sha256}, meta_robots[], x_robots_tag[],
+  max_snippet {declared, effective_cap}, tdm_signals[{name,value}],
+  login_wall_detected, paywall_detected, license_links[],
+  hard_blocks[], canonical_url?, final_url?}`: audit evidence
+  only (robots body never stored; meta/header values truncated).
+  `hard_blocks` codes: `robots_unavailable`, `robots_disallowed`,
+  `noindex`, `noarchive`, `nosnippet`, `http_401/403/429`,
+  `captcha_challenge`, `tdm_optout`, `login_wall`, `paywall`,
+  redirect/network codes from the probe.
+- `license_status`: `declared` | `unknown`; `license {id, url,
+  attribution}` (unknown: `id="unknown"`, `url=null` **on the
+  card only**, attribution = host fallback, never empty).
+  Declared sources are rel=license links found by the probe,
+  CCP/SPDX-style id detection, or a curated frontier
+  `license_hint`. Declared is a preference, never a gate.
+- `trial {started_at, expires_at (start+14d), pages_cap,
+  pages_fetched, extractable_pages, sections, skipped{},
+  failed{}, quality{...}, score, decision
+  (qualify|quarantine|expired|rejected|null), decided_at,
+  reason_codes[]}` or `null`. `quality` is numeric only:
+  `extractable_ratio`, `snippet_ratio`, `heading_ratio`,
+  `near_duplicate_pages/ratio` (exact `page_hash` or SimHash
+  Hamming <=3 vs the published index), `mosaic_dropped_sections/
+  overrun_pages/drop_ratio` (2400 chars / 24 sections per page),
+  `languages[]`, `score` (weighted sum, see `prospect.py`).
+  Trial records themselves are never persisted.
+- `quarantine {reason, since, until (since+30d)}` or `null`;
+  `promotion {auto: true, promoted_at, provenance}` or `null`;
+  `source_id` (active source id), `demoted_source_id?`;
+  `score` (prospect heuristic before trial, trial score after,
+  1.0 when active); `reason_codes[]` (current status reasons);
+  `first_seen_at`, `last_seen_at`, `last_checked_at`;
+  `transitions[{from, to, at, reason}]` (append-only audit).
+
+**Prospecting sources** (`discover`, offline by default):
+manual backfill from the allowlist; frontier entries; outbound
+evidence already persisted by crawls — per-run
+`external_outlinks` (`{origin_url, target_url}` collected by
+`crawl_source` for allowlist-out links, carried in
+`results/crawl-latest.json` and workflow artifact `result.json`),
+manifest `allowlist_out` audit items, and stored conditional-GET
+links; plus an optional query-misses file whose **query text is
+never read** (only explicit URL fields). With `--fetch-signals`
+(and optionally `--fetch-discovery-docs`) each targeted
+candidate additionally gets a robots fetch (fail-closed), one
+robots-checked seed probe (meta/X-Robots-Tag/max-snippet/TDM
+headers/login-paywall markers/license links), and same-host
+sitemap (robots entries or `/sitemap.xml`, one index level,
+bounded) / `llms.txt` link evidence. No fetch ever follows a
+candidate link outside its own host during prospecting, and
+private/loopback hosts are refused as observation targets.
+
+**Trial** (`trial --host H|--all-eligible [--max-pages N]`,
+N in 1..30, default settings 20): seeds the normal
+`crawl_source` with a synthetic single-host config
+(host-wide trial scope `["/"]`, sitemap/llms off, BFS depth 2)
+behind a shared >=1 req/s/host rate limiter, removals applied,
+robots fail-closed (probe result is handed over as the cached
+robots entry), `max-snippet` enforced per page, CAPTCHA/401/
+403/429 stopping the host. Records exist only in memory; the
+card keeps aggregates. A qualifying trial leaves the card in
+`trial` with `decision="qualify"` pending promotion; hard
+blocks and quality failures move it to `quarantined` (30 d);
+a removals match moves it to `rejected`. Trial expiry (14 d)
+returns the card to `candidate` via `expire` (re-probeable).
+
+**Promotion gate** (`promote`, dry-run unless `--apply`):
+qualify = status `trial` + `decision="qualify"` + trial not
+expired + robots verdict `allowed` + no `hard_blocks` + no
+removals match + host/source-id not already active + all
+`settings.promotion` quality thresholds re-checked + non-empty
+attribution. **No size/count cap of any kind is consulted.**
+On apply, a plain v2 allowlist entry is generated (slug
+source id from the host, card prefixes/seeds capped to 10
+seed *examples* — BFS/sitemap still expand coverage — legacy
+budget fields mirroring the manual sources, profile
+`llms_txt=links/max_depth=3/sitemap=auto`, unknown license as
+described under the v3 proposal above), `config/allowlist.json`
+is rewritten (existing entries byte-content unchanged),
+`sources/<id>/source.json` is written, and the card flips to
+`active` with `promotion{auto:true}`. The source publishes
+data only from the next crawl that selects it
+(`build_catalog` skips manifest-less sources meanwhile);
+trial records are never published directly.
+
+**Demotion** (`demote`, dry-run unless `--apply`): only
+auto-promoted cards (`promotion.auto`) can demote, on removals
+matches (offline) or definitive new probe blocks (with a
+fetcher; transient `robots_unavailable` alone never demotes).
+Applying removes the allowlist entry; deleting the source's
+files/history follows TAKEDOWN.md, not this command. Manual
+sources are never auto-demoted here.
 
 ## Local search contract (P0 + P1 diversification)
 

@@ -3,15 +3,18 @@
 DESIGN.md remains the source of truth. This PoC implements it with the
 following pragmatic simplifications, all covered by tests:
 
-> **2026-12-31 docs revision (no code/schema/data change):** DESIGN §11
+> **2026-12-31 docs revision; S1 implemented 2027-01-01:** DESIGN §11
 > (opt-out policy C, automated exploration, search-mcp replacement
-> north star, schema v3) is **proposed, not implemented**. Everything
-> below still describes the current P0/P1 code accurately: five
-> manually allowlisted sources, schema v2, no `max-snippet`
-> enforcement (unknown robots tokens are kept harmlessly), no TDM/AI
-> signal detection, no candidate pool / trial / auto-promotion, and
-> no page-level mosaic budget. See the closing section of this file
-> for what a future implementation must add/change.
+> north star, schema v3) is the direction. S1 landed the
+> prospecting → trial → auto-promotion slice
+> (`scripts/prospect.py`, `_state/candidates.json`,
+> `config/frontiers.json`), `max-snippet` enforcement, and
+> best-effort TDM/login/paywall signal detection. Still **not**
+> implemented: v3 record/catalog/manifest fields (published
+> schema stays v2, `profile_id`s unchanged), mosaic budget in the
+> published crawl (trial-only in S1), Worker serving, and
+> search-mcp replacement. See the S1 section below for the exact
+> deviations; the older sections still describe P0/P1 accurately.
 
 - **Config format**: DESIGN shows `sources/<id>/source.yml`. The PoC uses
   JSON (`config/allowlist.json` is canonical; `sources/<id>/source.json`
@@ -532,6 +535,105 @@ future implementer, the deltas against the code described above are:
   action). Issue-driven takedown is best-effort; no global-deletion
   promise. The public issue template is
   `.github/ISSUE_TEMPLATE/takedown.yml`.
+
+## S1 auto-discovery (2027-01-01, prospecting → trial → promotion)
+
+`scripts/prospect.py` is the whole S1 slice (stdlib only, no new
+service/timer/dependency). Published data stays **schema v2**:
+records, catalog, manifests and every `profile_id` are
+byte-unchanged by this work; the only new data files are
+operational (`_state/candidates.json`, `config/frontiers.json`).
+Decisions and deliberate deviations from the DESIGN §11 sketch:
+
+- **Candidate file version**: `_state/candidates.json` uses its
+  own `schema_version: 1` (like `hosts.json`), not the sketched
+  v3 — v-numbers there are independent of published schema.
+  Cards are sorted by host (= `candidate_id`), keys sorted;
+  a fixed `--now` + fixed inputs reproduce identical bytes
+  (tested), including idempotent re-discovery.
+- **Outbound evidence without a second crawl**: the crawler
+  already counted/recorded external links; S1 adds
+  `external_outlinks` (distinct origin→target URL pairs) to the
+  crawl result/summary only. Counts/accounting/manifests are
+  unchanged, and the matrix workflow carries the pairs through
+  the existing `result.json` artifact to the merge job, where
+  discovery runs (single writer). `discover` also reads the
+  older persisted evidence (manifest `allowlist_out` items,
+  conditional links) so it works on pre-S1 trees. Stored
+  conditional links remain in-scope-only (unchanged); they
+  mostly re-observe active hosts.
+- **Trial = real crawl, zero publication**:
+  `crawler.crawl_source` runs with a synthetic trial config
+  (host-wide scope, sitemap/llms off, depth 2, ≤20 pages by
+  default, hard single-trial bound 30, ≥1 req/s/host via the
+  shared limiter) and its records are dropped in memory after
+  quality scoring. Nothing trial-shaped reaches
+  catalog/manifests/shards (tested by tree-hash comparison).
+  The signal probe (robots + one seed page) runs first and its
+  robots result is handed to the trial as the cached entry, so
+  robots is fetched once per trial; the seed page itself is
+  fetched twice (probe + trial) — accepted for signal evidence.
+- **`max-snippet` now enforced in the main crawl** (was a
+  no-op token): effective cap `min(profile, declared, 240)`,
+  `0` ⇒ `nosnippet` skip, `-1` ⇒ unlimited, conflicts take the
+  minimum. This is the one behavioural change to existing
+  sources on their *next* crawl; stored snapshots are untouched.
+- **Mosaic budget is trial-only in S1.** Applying
+  2400 chars/24 sections to published sources needs the
+  ranking-impact measurement (37-query eval) and — if done via
+  the effective profile — would change every `profile_id`.
+  Trial cards record would-drop counts/ratios instead, and a
+  candidate whose pages mostly overrun is quarantined.
+- **Near-duplicate = SimHash** (char-5-gram, Hamming ≤3) over
+  the title/headings/snippet surrogate of each page, plus exact
+  `page_hash` matches, vs fingerprints rebuilt from the
+  published records at trial time. No new stored fingerprints.
+- **License handling (policy C)**: detection = `rel=license`
+  links from the probe (CC/SPDX id sniffed from the URL, else
+  `declared-license`), or a curated frontier `license_hint`.
+  Unknown never blocks promotion; the generated v2 entry uses
+  `license.id="unknown"`, `url=`first seed,
+  `attribution=`host fallback — the card retains
+  `license_status` and the detected links. Declared only adds
+  +0.05 to the pre-trial ordering score.
+- **Promotion/demotion bounds**: the gate checks signals,
+  quality thresholds, expiry, removals and duplicates only —
+  no size/count/period caps anywhere (growth-first per
+  DESIGN §11.2.4; a 25-candidate promotion test pins this).
+  Promotion writes plain v2 entries (existing entries'
+  content untouched) + `source.json` mirrors; data arrives at
+  the next crawl. Demote only ever removes *auto-promoted*
+  entries (removals always; signal blocks only when a fetcher
+  is supplied and blocks are definitive — transient
+  `robots_unavailable` never demotes); deleting files/history
+  stays with TAKEDOWN.md. Manual sources cannot be demoted
+  by this tool.
+- **Workflow**: three opt-in `workflow_dispatch` inputs
+  (`discover` / `trial_candidates` / `promote_candidates`, all
+  default false) run in the merge job after validate; the
+  commit step now also stages `config/` (allowlist changes
+  from promotion). Scheduled runs are byte-for-byte the old
+  behaviour. `--all-eligible` trials in one merge job are
+  sequential per host (1 req/s each); targeted CLI trials are
+  the recommended path for large sets.
+- **Privacy guards**: non-public hosts (loopback/private/
+  reserved/`.local`) are refused as frontier entries and as
+  observation targets; query-miss files contribute URLs only
+  (query text is never read into a card); stored URLs are
+  PII-redacted; cards reject the record forbidden fields plus
+  `snippet` in `validate`. TDM detection covers only the
+  explicitly named headers in `prospect.TDM_HEADER_NAMES`
+  (best-effort per DESIGN R3; absence proves nothing).
+- **Tests**: `tests/test_prospecting.py` (24 new; suite now
+  158 Python + 11 Node) covers frontier validation, dedupe/
+  backfill, outbound sources, query-miss privacy, removals
+  guard, determinism, trial caps, robots fail-closed,
+  noindex/login/TDM blocks, low-quality/mosaic/
+  near-duplicate quarantine, no-body/PII persistence,
+  no-index-tree-touch, max-snippet, external-outlink
+  collection, promote dry-run/apply/idempotence, expiry
+  (14 d/30 d), demote, cap-free growth, and the
+  `crawler.validate` candidates gate.
 
 ## Web search test UI (Pages, client-side prototype)
 

@@ -142,18 +142,21 @@ copy `web/index.html web/style.css web/core.mjs web/app.mjs` into
 ```
 catalog.json                 single entry point → sources → manifests → shards
 config/allowlist.json        global profile defaults + per-source profile overrides (schema v2)
+config/frontiers.json        S1 curated frontier seeds + prospecting/trial/promotion settings
 sources/<id>/source.json     per-source mirror of its allowlist entry
 sources/<id>/manifest.json   snapshot stats, files+sha256, diff, profile, discovery/retention accounting
 sources/<id>/versions/current/docs.jsonl.gz   section records (id-sorted, gzip mtime=0)
 _state/hosts.json            crawler operational state (fingerprints, health, robots cache summary)
 _state/conditional.json      per-page ETag/Last-Modified validators + stored outlinks (URLs only)
 _state/pending-gone.json     two-strike 404/410 confirmation strikes
+_state/candidates.json       S1 auto-discovery candidate cards (metadata only, operational state)
 removals.json                permanent removals (applied on every crawl/build)
 schema/*.schema.json         JSON Schemas (v2) for record/catalog/manifest
 scripts/crawler.py           crawl/build/validate/search CLI (host/source-parallel crawl)
 scripts/prepare_matrix.py    CI: dynamic Actions matrix groups from the allowlist
 scripts/merge_crawl_artifacts.py  CI: deterministic single-writer merge of crawl artifacts
 scripts/discovery.py         sitemap (incl. gzipped/index) + llms.txt link parsing, stdlib XML
+scripts/prospect.py          S1 auto-discovery CLI: discover / trial / promote / expire / demote (stdlib only)
 scripts/extract.py           heading-section extraction + snippet generation
 scripts/urlnorm.py           URL normalization (DESIGN §3.10)
 scripts/robots9309.py        RFC 9309 robots parser
@@ -188,9 +191,11 @@ readers verify manifest/shard sha256 as documented there.
 | digital-agency | digital.go.jp | JP Government Standard Terms | デジタル庁 (Digital Agency) |
 | rfc | rfc-editor.org | IETF Trust Legal Provisions | IETF Trust / RFC Editor |
 
-Currently only these hosts/path-prefixes are crawled (the proposed
-auto-discovery in DESIGN §11 would later generate and update such
-entries automatically under the opt-out policy). Per-source `profile`
+Currently only these hosts/path-prefixes are crawled. Since S1
+(below), new entries can also be generated automatically under
+the opt-out policy (DESIGN §11) by `scripts/prospect.py` — the
+five manual sources above remain the published snapshot until a
+promoted source's first crawl lands. Per-source `profile`
 overrides (discovery/sitemap/llms.txt/depth, scope include/exclude,
 budget, extraction selectors/table-mode/snippet, metadata) may only
 **tighten** the global defaults in `config/allowlist.json` — unknown
@@ -269,6 +274,54 @@ budgets and stop rules are per-source serial logic).
   `force_unpause`) are unchanged. Splitting a *single* large host's
   pages across runners is not implemented (BFS state is per-source
   serial); the matrix unit is the source/host group.
+
+## Auto-discovery (S1: prospecting → trial → auto-promotion)
+
+`scripts/prospect.py` implements the DESIGN §11.2 three layers
+against `_state/candidates.json` (metadata only — no bodies,
+snippets or HTML) and `config/frontiers.json` (small curated
+seed list + trial/promotion settings). Published schema stays
+**v2**: promoted sources are ordinary v2 allowlist entries, and
+no record/catalog/`profile_id` changes. There are **no size
+caps** — candidate counts, index size and promotions are never
+gated on size; pruning is quality/rights/freshness only, and
+trial (14 d) / quarantine (30 d) expiry is operational cleanup
+(re-probing stays allowed).
+
+- `discover` (offline by default): backfills the manual sources
+  as `active` cards, adds frontier seeds, and aggregates
+  outbound-link evidence the crawl already persisted (per-run
+  `external_outlinks`, manifest `allowlist_out` items, stored
+  conditional links). `--fetch-signals` additionally probes
+  robots (fail-closed) + one seed page per candidate
+  (meta/X-Robots-Tag, `max-snippet`, best-effort TDM headers,
+  login/paywall markers, license links); `--fetch-discovery-docs`
+  also probes same-host sitemap/`llms.txt`. A query-misses file
+  contributes URLs only — query text is never read into a card.
+- `trial --host H` (or `--all-eligible`): capped (default 20,
+  hard max 30 pages; ≥1 req/s/host), robots/meta/removals/PII
+  enforced through the normal crawler, records kept **in memory
+  only** (catalog/shards untouched). Quality = extractable/
+  snippet/heading ratios, language, mosaic-budget impact
+  (2400 chars/24 sections per page, trial-only for now) and
+  near-duplicates vs the index (exact `page_hash` or SimHash).
+  `license_status=unknown` alone never quarantines (policy C).
+- `promote` (**dry-run unless `--apply`**): qualifying trial
+  cards (signals allow + quality thresholds + not expired +
+  no removals match) become v2 allowlist entries with
+  provenance/attribution carried over; everything else is
+  reported with reason codes. `expire` recycles stale trials/
+  quarantines; `demote` removes only auto-promoted sources on
+  removals/new hard blocks.
+- **Workflow**: rides the merge job of `crawl.yml` behind
+  explicit `workflow_dispatch` inputs (`discover`,
+  `trial_candidates`, `promote_candidates` — all default
+  **false**, so the weekly schedule never prospects/trials/
+  promotes unprompted and the crawl matrix is untouched).
+  A promoted source publishes data from its first subsequent
+  crawl; trial output is never published directly.
+
+Field reference: SCHEMA.md "S1 auto-discovery state".
 
 ## Takedown
 

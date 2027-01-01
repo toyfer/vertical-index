@@ -43,8 +43,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from discovery import is_llms_full_url, parse_llms_links, parse_sitemap
 from extract import (CHROME_HEADINGS, EMAIL_RE, MAX_HEADING_PATH,
                      SNIPPET_STRATEGIES, collapse_ws, contains_pii,
-                     expand_robots_directives, extract, parse_robots_directives,
-                     parse_simple_selector, redact_pii, section_snippet)
+                     expand_robots_directives, extract, parse_max_snippet,
+                     parse_robots_directives, parse_simple_selector,
+                     redact_pii, section_snippet)
 from extract import trunc as _extract_trunc
 from robots9309 import Robots9309
 from urlnorm import (display_url, host_of, normalize_host, normalize_url,
@@ -1398,7 +1399,7 @@ def make_record_id(source_id, canonical_url, heading_path, occurrence=1):
 
 def build_records(cfg, extraction, final_display_url, canonical_key,
                   fetched_at, status, content_type, lastmod,
-                  effective=None, profile_id=None):
+                  effective=None, profile_id=None, snippet_max_override=None):
     source_id = cfg["id"]
     version = cfg.get("version", "current")
     if effective is None or profile_id is None:
@@ -1410,6 +1411,10 @@ def build_records(cfg, extraction, final_display_url, canonical_key,
     extr_cfg = effective.get("extraction") or {}
     snippet_max = min(int(extr_cfg.get("snippet_max_chars") or SNIPPET_MAX),
                       SNIPPET_MAX)
+    if snippet_max_override is not None:
+        # Per-page max-snippet directive (S1): may only tighten the
+        # profile cap, never raise it past the 240 hard cap.
+        snippet_max = min(snippet_max, max(0, int(snippet_max_override)))
     strategy_order = extr_cfg.get("snippet_strategy_order") or None
     title = _extract_trunc(redact_pii(extraction["title"]), 300)
     page_hash = sha256_hex(redact_pii(extraction["whole_text"]))
@@ -1898,6 +1903,12 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
     skipped_items, failed_items, not_modified_items = [], [], []
     conditional_updates = {}
     stop_reasons = set()
+    # S1 prospecting evidence: external (allowlist-out) outlinks of
+    # fetched pages as (origin_url, target_url) observations, URLs
+    # only -- never bodies. Aggregated into _state/candidates.json
+    # by scripts/prospect.py; never followed by this crawl.
+    external_outlinks = []
+    _external_seen = set()
 
     def record_skip(key, reason, url, final_url=None, canonical_url=None):
         if key in counted:
@@ -2547,6 +2558,16 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                 record_skip(key, "nosnippet", disp,
                             final_url=final_disp, canonical_url=canonical_key)
                 continue
+            # S1 max-snippet (DESIGN §11.1.2): 0 behaves like
+            # nosnippet; a positive cap tightens this page's
+            # snippets via build_records below (never loosens).
+            _max_snippet = parse_max_snippet(
+                list(extraction.get("meta_robots") or [])
+                + [res.headers.get("x-robots-tag", "")])
+            if _max_snippet == 0:
+                record_skip(key, "nosnippet", disp,
+                            final_url=final_disp, canonical_url=canonical_key)
+                continue
             if canonical_key in processed_canonical and \
                     processed_canonical[canonical_key] != key:
                 record_skip(key, "duplicate", disp,
@@ -2557,7 +2578,8 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
             page_records = build_records(cfg, extraction, final_disp,
                                          canonical_key, fetched_at, status,
                                          ctype or "text/html", lastmod,
-                                         effective=eff, profile_id=profile_id)
+                                         effective=eff, profile_id=profile_id,
+                                         snippet_max_override=_max_snippet)
         except Exception:
             record_fail(key, "extract_error", disp, status,
                         final_url=final_disp, canonical_url=final_key)
@@ -2617,10 +2639,22 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
                 if urlsplit(abs_url).scheme.lower() not in ("http", "https"):
                     continue
                 lk = key_of(abs_url)
-                if not lk or lk in seen or lk in queued or lk in counted:
+                if not lk:
                     continue
                 ldisp = disp_of(abs_url)
                 _lreason = classify(ldisp)
+                if _lreason == "allowlist_out":
+                    # S1 prospecting observation (not followed):
+                    # record every distinct (origin, target) pair
+                    # even when the target was already counted from
+                    # another origin this run.
+                    _obs = (final_disp, ldisp)
+                    if _obs not in _external_seen:
+                        _external_seen.add(_obs)
+                        external_outlinks.append(
+                            {"origin_url": final_disp, "target_url": ldisp})
+                if lk in seen or lk in queued or lk in counted:
+                    continue
                 if _lreason is not None:
                     record_skip(lk, _lreason, ldisp)
                     continue
@@ -2647,6 +2681,9 @@ def crawl_source(cfg, fetcher, removals=(), now_fn=now_utc, limit_pages=None,
         "failed_items": failed_items,
         "not_modified_items": not_modified_items,
         "conditional": conditional_updates,
+        "external_outlinks": sorted(external_outlinks,
+                                     key=lambda o: (o["origin_url"],
+                                                    o["target_url"])),
         "discovery": discovery_info,
         "profile": eff,
         "profile_id": profile_id,
@@ -3311,6 +3348,67 @@ def validate(root):
                                           % (_sid2, _k2))
         except Exception as _ex:
             errors.append("conditional.json unreadable: %s" % _ex)
+    # S1 candidate pool (operational state, when present): metadata
+    # only -- shape/status/license checks plus a recursive
+    # prohibited-field scan (no bodies/snippets/HTML anywhere).
+    candidates_path = root / "_state" / "candidates.json"
+    if candidates_path.exists():
+        try:
+            _cand_data = read_json(candidates_path)
+            if _cand_data.get("schema_version") != 1 \
+                    or not isinstance(_cand_data.get("candidates"), list):
+                errors.append("candidates.json: bad header")
+            else:
+                _allowed_status = {"candidate", "trial", "active",
+                                   "quarantined", "rejected", "demoted"}
+
+                def _scan_prohibited(obj):
+                    # Candidate cards are metadata only: the record
+                    # forbidden-field list plus `snippet` itself.
+                    forbidden = PROHIBITED_FIELDS | {"snippet"}
+                    if isinstance(obj, dict):
+                        if set(obj) & forbidden:
+                            return True
+                        return any(_scan_prohibited(v) for v in obj.values())
+                    if isinstance(obj, list):
+                        return any(_scan_prohibited(v) for v in obj)
+                    return False
+
+                if _scan_prohibited(_cand_data):
+                    errors.append("candidates.json: prohibited field present")
+                _seen_hosts = set()
+                for _card in _cand_data["candidates"]:
+                    if not isinstance(_card, dict) \
+                            or _card.get("status") not in _allowed_status \
+                            or not _card.get("host") \
+                            or _card.get("license_status") not in (
+                                "declared", "unknown") \
+                            or (_card.get("license") or {}).get("attribution") in (None, ""):
+                        errors.append("candidates.json: bad card %r"
+                                      % (_card.get("candidate_id"),))
+                        continue
+                    if _card["host"] in _seen_hosts:
+                        errors.append("candidates.json: duplicate host %s"
+                                      % _card["host"])
+                    _seen_hosts.add(_card["host"])
+                    for _when in (_card.get("first_seen_at"),
+                                  _card.get("last_seen_at")):
+                        if _when is not None and _parse_iso_z(_when) is None:
+                            errors.append("candidates.json: bad timestamp %r"
+                                          % (_when,))
+                    _trial = _card.get("trial")
+                    if isinstance(_trial, dict):
+                        for _when in (_trial.get("started_at"),
+                                      _trial.get("expires_at")):
+                            if _when is not None and _parse_iso_z(_when) is None:
+                                errors.append("candidates.json: bad trial timestamp")
+                    _quar = _card.get("quarantine")
+                    if isinstance(_quar, dict):
+                        for _when in (_quar.get("since"), _quar.get("until")):
+                            if _when is not None and _parse_iso_z(_when) is None:
+                                errors.append("candidates.json: bad quarantine timestamp")
+        except Exception as _ex:
+            errors.append("candidates.json unreadable: %s" % _ex)
     catalog_path = root / "catalog.json"
     if not catalog_path.exists():
         return errors + ["catalog.json missing"], warnings
@@ -3950,6 +4048,9 @@ def cmd_crawl(args):
             "failed": result["failed_counter"],
             "not_modified": result["counts"].get("not_modified", 0),
             "discovery": result.get("discovery") or {},
+            # S1 prospecting evidence for scripts/prospect.py
+            # (URLs only; flows to crawl-latest.json / artifacts).
+            "external_outlinks": result.get("external_outlinks") or [],
             "profile_id": result.get("profile_id"),
             "stopped": result["stopped"],
             "requests": result["requests"],

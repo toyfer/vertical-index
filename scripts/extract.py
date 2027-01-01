@@ -312,6 +312,7 @@ class _Extractor(HTMLParser):
         self.in_title = False
         self.meta_description = ""
         self.meta_robots = []          # list of content strings (lowered later)
+        self.license_hrefs = []        # <link>/<a rel="license"> hrefs (S1)
         self.canonical_href = None
         self.lang_attr = ""
         self.links = []
@@ -450,8 +451,12 @@ class _Extractor(HTMLParser):
             if "canonical" in (ad.get("rel") or "").lower().split():
                 if not self.canonical_href:
                     self.canonical_href = ad.get("href") or ""
+            if "license" in (ad.get("rel") or "").lower().split() and ad.get("href"):
+                self.license_hrefs.append(ad["href"])
         elif tag == "a":
             href = ad.get("href") or ""
+            if href and "license" in (ad.get("rel") or "").lower().split():
+                self.license_hrefs.append(href)
             if href and self._in_content() and not (
                     self._cur is not None and self._cur.discarded):
                 self.links.append(href)
@@ -589,6 +594,24 @@ def parse_robots_directives(directives):
     return out
 
 
+def parse_max_snippet(values):
+    """Declared ``max-snippet:N`` across meta-robots / X-Robots-Tag
+    values (S1, DESIGN §11.1.2). Returns the strictest declared
+    non-negative cap, or None when no capping directive is present.
+    ``max-snippet:-1`` means "no limit" in the robots spec and is
+    ignored; ``max-snippet:0`` is returned as 0 (callers treat it
+    like ``nosnippet``). Multiple conflicting declarations resolve
+    to the minimum (strictest wins)."""
+    best = None
+    for v in values or []:
+        for m in re.finditer(r"max-snippet\s*:\s*(-?\d+)", str(v or ""), re.I):
+            n = int(m.group(1))
+            if n < 0:
+                continue
+            best = n if best is None else min(best, n)
+    return best
+
+
 def expand_robots_directives(directives):
     """Expand combined directives: `none` means noindex + noarchive
     (Google/Meta robots spec). Unknown tokens are kept harmlessly."""
@@ -600,7 +623,8 @@ def expand_robots_directives(directives):
 
 def extract(html_text, page_url, extraction_profile=None):
     """Parse HTML -> dict(title, meta_description, meta_robots(list),
-    canonical_href, lang, links, sections[list[Section]], noheadings_fallback).
+    license_hrefs(list, S1), canonical_href, lang, links,
+    sections[list[Section]], noheadings_fallback).
     Sections have lead/heading rules applied (lead dropped if empty prose and
     other sections exist; no-heading page -> single lead section).
     `extraction_profile` (P1, optional) may set content_selectors
@@ -667,6 +691,7 @@ def extract(html_text, page_url, extraction_profile=None):
         "title": title,
         "meta_description": redact_pii(collapse_ws(_html.unescape(parser.meta_description or ""))),
         "meta_robots": parser.meta_robots,
+        "license_hrefs": list(parser.license_hrefs),
         "canonical_href": parser.canonical_href,
         "lang": detect_lang(parser.lang_attr, whole_text),
         "links": parser.links,

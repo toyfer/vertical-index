@@ -33,6 +33,11 @@
 # Re-running the workflow (or workflow_dispatch with the same
 # inputs) is idempotent: every run starts from a fresh checkout and
 # the merge is a pure function of the allowlist + artifacts.
+#
+# S1 auto-discovery (scripts/prospect.py) rides the merge job only
+# behind explicit workflow_dispatch inputs (discover /
+# trial_candidates / promote_candidates, all default false): the
+# weekly schedule never prospects, trials or promotes.
 
 name: crawl-index
 
@@ -58,6 +63,21 @@ on:
         default: ""
       force_unpause:
         description: "Ignore paused hosts from _state/hosts.json"
+        required: false
+        type: boolean
+        default: false
+      discover:
+        description: "S1: run prospecting (offline by default) in the merge job"
+        required: false
+        type: boolean
+        default: false
+      trial_candidates:
+        description: "S1: trial eligible candidates (capped, robots-checked, <=1 req/s/host)"
+        required: false
+        type: boolean
+        default: false
+      promote_candidates:
+        description: "S1: auto-promote qualifying trialed candidates (--apply)"
         required: false
         type: boolean
         default: false
@@ -229,6 +249,36 @@ jobs:
           python3 scripts/crawler.py search "HTTP" --limit 5 > results/search-smoke.json
           python3 scripts/search_eval.py || true
 
+      # S1 auto-discovery rides this workflow (no new timer/daemon).
+      # All three steps default OFF via workflow_dispatch inputs, so
+      # scheduled crawls never prospect/trial/promote unprompted.
+      # They run here, in the single-writer merge job, after the
+      # index gates -- never in the parallel crawl matrix (which
+      # would race on _state/candidates.json). Promotion appends
+      # allowlist entries only; the new source's first data arrives
+      # with the next scheduled/manual crawl (prepare_matrix picks
+      # it up from config/allowlist.json).
+      - name: S1 prospecting / trial / promotion (opt-in)
+        if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' && (inputs.discover || inputs.trial_candidates || inputs.promote_candidates) }}
+        env:
+          GH_DISCOVER: ${{ inputs.discover }}
+          GH_TRIAL: ${{ inputs.trial_candidates }}
+          GH_PROMOTE: ${{ inputs.promote_candidates }}
+        run: |
+          set -euo pipefail
+          if [ "${GH_DISCOVER:-false}" = "true" ]; then
+            python3 scripts/prospect.py discover --artifacts artifacts
+            python3 scripts/prospect.py expire
+          fi
+          if [ "${GH_TRIAL:-false}" = "true" ]; then
+            python3 scripts/prospect.py trial --all-eligible --max-pages 20
+          fi
+          if [ "${GH_PROMOTE:-false}" = "true" ]; then
+            python3 scripts/prospect.py promote --apply
+            python3 scripts/crawler.py build
+            python3 scripts/crawler.py validate
+          fi
+
       - name: Heartbeat when unchanged (first week of month, scheduled only)
         if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' && github.event_name == 'schedule' }}
         run: |
@@ -249,7 +299,7 @@ jobs:
           echo "pushed=false" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.json sources _state
+          git add catalog.json sources _state config
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else

@@ -1,0 +1,1123 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "developer.mozilla.org",
+      "counts": {
+        "by_kind": {
+          "manual_seed": 4
+        },
+        "observations": 4
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [],
+      "host": "developer.mozilla.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "MDN contributors / Mozilla",
+        "id": "CC-BY-SA-2.5",
+        "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses"
+      },
+      "license_status": "declared",
+      "name": "MDN Web Docs",
+      "path_prefixes": [
+        "/en-US/docs/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "manual_seed"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 1.0,
+      "seed_observations": [
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "MDN Web Docs",
+          "source_id": "mdn",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "MDN Web Docs",
+          "source_id": "mdn",
+          "url": "https://developer.mozilla.org/en-US/docs/Web"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "MDN Web Docs",
+          "source_id": "mdn",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "MDN Web Docs",
+          "source_id": "mdn",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": "mdn",
+      "status": "active",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "developers.cloudflare.com",
+      "counts": {
+        "by_kind": {
+          "manual_seed": 4
+        },
+        "observations": 4
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [],
+      "host": "developers.cloudflare.com",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "Cloudflare, Inc.",
+        "id": "Cloudflare-Website-Terms",
+        "url": "https://www.cloudflare.com/terms/"
+      },
+      "license_status": "declared",
+      "name": "Cloudflare Developer Docs",
+      "path_prefixes": [
+        "/",
+        "/d1/",
+        "/pages/",
+        "/workers/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "manual_seed"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 1.0,
+      "seed_observations": [
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Cloudflare Developer Docs",
+          "source_id": "cloudflare",
+          "url": "https://developers.cloudflare.com/"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Cloudflare Developer Docs",
+          "source_id": "cloudflare",
+          "url": "https://developers.cloudflare.com/d1"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Cloudflare Developer Docs",
+          "source_id": "cloudflare",
+          "url": "https://developers.cloudflare.com/pages"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Cloudflare Developer Docs",
+          "source_id": "cloudflare",
+          "url": "https://developers.cloudflare.com/workers"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": "cloudflare",
+      "status": "active",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "digital.go.jp",
+      "counts": {
+        "by_kind": {
+          "manual_seed": 2
+        },
+        "observations": 2
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [],
+      "host": "digital.go.jp",
+      "inlinks": [],
+      "languages": [
+        "ja"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "デジタル庁 (Digital Agency)",
+        "id": "JP-Government-Standard-Terms",
+        "url": "https://www.digital.go.jp/site-policy"
+      },
+      "license_status": "declared",
+      "name": "Digital Agency (デジタル庁)",
+      "path_prefixes": [
+        "/",
+        "/resources/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "manual_seed"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 1.0,
+      "seed_observations": [
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Digital Agency (デジタル庁)",
+          "source_id": "digital-agency",
+          "url": "https://www.digital.go.jp/"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Digital Agency (デジタル庁)",
+          "source_id": "digital-agency",
+          "url": "https://www.digital.go.jp/resources"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": "digital-agency",
+      "status": "active",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "doc.rust-lang.org",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "programming"
+      ],
+      "host": "doc.rust-lang.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "doc.rust-lang.org",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "The Rust Programming Language (Book)",
+      "path_prefixes": [
+        "/book/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "programming",
+          "kind": "frontier_list",
+          "name": "The Rust Programming Language (Book)",
+          "source_id": null,
+          "url": "https://doc.rust-lang.org/book"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "docs.docker.com",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "cloud-native"
+      ],
+      "host": "docs.docker.com",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "docs.docker.com",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "Docker Documentation",
+      "path_prefixes": [
+        "/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "cloud-native",
+          "kind": "frontier_list",
+          "name": "Docker Documentation",
+          "source_id": null,
+          "url": "https://docs.docker.com/"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "docs.python.org",
+      "counts": {
+        "by_kind": {
+          "manual_seed": 3
+        },
+        "observations": 3
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [],
+      "host": "docs.python.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "Python Software Foundation",
+        "id": "PSF-2.0",
+        "url": "https://docs.python.org/3/license.html"
+      },
+      "license_status": "declared",
+      "name": "Python Documentation",
+      "path_prefixes": [
+        "/3/",
+        "/3/library/",
+        "/3/tutorial/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "manual_seed"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 1.0,
+      "seed_observations": [
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Python Documentation",
+          "source_id": "python",
+          "url": "https://docs.python.org/3"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Python Documentation",
+          "source_id": "python",
+          "url": "https://docs.python.org/3/library"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "Python Documentation",
+          "source_id": "python",
+          "url": "https://docs.python.org/3/tutorial"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": "python",
+      "status": "active",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "go.dev",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "programming"
+      ],
+      "host": "go.dev",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "go.dev",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "Go Documentation",
+      "path_prefixes": [
+        "/doc/",
+        "/ref/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "programming",
+          "kind": "frontier_list",
+          "name": "Go Documentation",
+          "source_id": null,
+          "url": "https://go.dev/doc"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "kubernetes.io",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "cloud-native"
+      ],
+      "host": "kubernetes.io",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "kubernetes.io",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "Kubernetes Documentation",
+      "path_prefixes": [
+        "/docs/",
+        "/docs/home/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "cloud-native",
+          "kind": "frontier_list",
+          "name": "Kubernetes Documentation",
+          "source_id": null,
+          "url": "https://kubernetes.io/docs/home"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "nodejs.org",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "programming"
+      ],
+      "host": "nodejs.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "nodejs.org",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "Node.js Documentation",
+      "path_prefixes": [
+        "/api/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "programming",
+          "kind": "frontier_list",
+          "name": "Node.js Documentation",
+          "source_id": null,
+          "url": "https://nodejs.org/api"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "postgresql.org",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "data"
+      ],
+      "host": "postgresql.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "postgresql.org",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "PostgreSQL Documentation",
+      "path_prefixes": [
+        "/docs/",
+        "/docs/current/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "data",
+          "kind": "frontier_list",
+          "name": "PostgreSQL Documentation",
+          "source_id": null,
+          "url": "https://www.postgresql.org/docs/current"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "rfc-editor.org",
+      "counts": {
+        "by_kind": {
+          "manual_seed": 10
+        },
+        "observations": 10
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [],
+      "host": "rfc-editor.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "IETF Trust / RFC Editor",
+        "id": "IETF-Trust-Legal-Provisions",
+        "url": "https://trustee.ietf.org/documents/legal-provisions/"
+      },
+      "license_status": "declared",
+      "name": "RFC Editor",
+      "path_prefixes": [
+        "/info/",
+        "/rfc/",
+        "/rfc/rfc6265.html/",
+        "/rfc/rfc6455.html/",
+        "/rfc/rfc6570.html/",
+        "/rfc/rfc8259.html/",
+        "/rfc/rfc8446.html/",
+        "/rfc/rfc9000.html/",
+        "/rfc/rfc9110.html/",
+        "/rfc/rfc9111.html/",
+        "/rfc/rfc9112.html/",
+        "/rfc/rfc9113.html/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "manual_seed"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 1.0,
+      "seed_observations": [
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc6570.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "category": null,
+          "kind": "manual_seed",
+          "name": "RFC Editor",
+          "source_id": "rfc",
+          "url": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": "rfc",
+      "status": "active",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "sqlite.org",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "data"
+      ],
+      "host": "sqlite.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "sqlite.org",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "SQLite Documentation",
+      "path_prefixes": [
+        "/",
+        "/docs.html/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "data",
+          "kind": "frontier_list",
+          "name": "SQLite Documentation",
+          "source_id": null,
+          "url": "https://www.sqlite.org/docs.html"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "typescriptlang.org",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "programming"
+      ],
+      "host": "typescriptlang.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "typescriptlang.org",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "TypeScript Documentation",
+      "path_prefixes": [
+        "/docs/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "programming",
+          "kind": "frontier_list",
+          "name": "TypeScript Documentation",
+          "source_id": null,
+          "url": "https://www.typescriptlang.org/docs"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    },
+    {
+      "candidate_id": "w3.org",
+      "counts": {
+        "by_kind": {
+          "frontier_list": 1
+        },
+        "observations": 1
+      },
+      "discovered_urls": [],
+      "first_seen_at": "2027-01-01T09:39:59Z",
+      "frontiers": [
+        "web-standards"
+      ],
+      "host": "w3.org",
+      "inlinks": [],
+      "languages": [
+        "en"
+      ],
+      "last_checked_at": null,
+      "last_seen_at": "2027-01-01T09:39:59Z",
+      "license": {
+        "attribution": "w3.org",
+        "id": "unknown",
+        "url": null
+      },
+      "license_status": "unknown",
+      "name": "W3C Technical Reports",
+      "path_prefixes": [
+        "/TR/"
+      ],
+      "promotion": null,
+      "provenance": [
+        "frontier_list"
+      ],
+      "quarantine": null,
+      "reason_codes": [],
+      "score": 0.4,
+      "seed_observations": [
+        {
+          "category": "web-standards",
+          "kind": "frontier_list",
+          "name": "W3C Technical Reports",
+          "source_id": null,
+          "url": "https://www.w3.org/TR"
+        }
+      ],
+      "signals": {
+        "hard_blocks": [],
+        "license_links": [],
+        "login_wall_detected": false,
+        "max_snippet": {
+          "declared": null,
+          "effective_cap": 240
+        },
+        "meta_robots": [],
+        "paywall_detected": false,
+        "robots": {
+          "fetched_at": null,
+          "http_status": null,
+          "sha256": null,
+          "verdict": "unknown"
+        },
+        "tdm_signals": [],
+        "x_robots_tag": []
+      },
+      "source_id": null,
+      "status": "candidate",
+      "transitions": [],
+      "trial": null
+    }
+  ],
+  "schema_version": 1,
+  "updated_at": "2027-01-01T09:39:59Z"
+}

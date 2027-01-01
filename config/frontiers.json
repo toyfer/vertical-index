@@ -1,0 +1,141 @@
+{
+  "categories": [
+    {
+      "entries": [
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "Node.js Documentation",
+          "path_prefixes": [
+            "/api/"
+          ],
+          "url": "https://nodejs.org/api/"
+        },
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "TypeScript Documentation",
+          "path_prefixes": [
+            "/docs/"
+          ],
+          "url": "https://www.typescriptlang.org/docs/"
+        },
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "Go Documentation",
+          "path_prefixes": [
+            "/doc/",
+            "/ref/"
+          ],
+          "url": "https://go.dev/doc/"
+        },
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "The Rust Programming Language (Book)",
+          "path_prefixes": [
+            "/book/"
+          ],
+          "url": "https://doc.rust-lang.org/book/"
+        }
+      ],
+      "id": "programming",
+      "name": "Programming languages"
+    },
+    {
+      "entries": [
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "PostgreSQL Documentation",
+          "path_prefixes": [
+            "/docs/"
+          ],
+          "url": "https://www.postgresql.org/docs/current/"
+        },
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "SQLite Documentation",
+          "path_prefixes": [
+            "/"
+          ],
+          "url": "https://www.sqlite.org/docs.html"
+        }
+      ],
+      "id": "data",
+      "name": "Data systems"
+    },
+    {
+      "entries": [
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "Kubernetes Documentation",
+          "path_prefixes": [
+            "/docs/"
+          ],
+          "url": "https://kubernetes.io/docs/home/"
+        },
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "Docker Documentation",
+          "path_prefixes": [
+            "/"
+          ],
+          "url": "https://docs.docker.com/"
+        }
+      ],
+      "id": "cloud-native",
+      "name": "Cloud-native platforms"
+    },
+    {
+      "entries": [
+        {
+          "languages": [
+            "en"
+          ],
+          "name": "W3C Technical Reports",
+          "path_prefixes": [
+            "/TR/"
+          ],
+          "url": "https://www.w3.org/TR/"
+        }
+      ],
+      "id": "web-standards",
+      "name": "Web standards"
+    }
+  ],
+  "schema_version": 1,
+  "settings": {
+    "mosaic": {
+      "max_sections_per_page": 24,
+      "page_snippet_budget_chars": 2400
+    },
+    "promotion": {
+      "max_mosaic_drop_ratio": 0.5,
+      "max_near_duplicate_ratio": 0.5,
+      "min_extractable_pages": 3,
+      "min_extractable_ratio": 0.5,
+      "min_heading_ratio": 0.3,
+      "min_score": 0.5,
+      "min_snippet_ratio": 0.5
+    },
+    "quarantine_days": 30,
+    "trial_days": 14,
+    "trial_delay_seconds": 1.0,
+    "trial_max_pages": 20,
+    "trial_max_response_bytes": 2000000,
+    "trial_timeout_seconds": 18
+  }
+}
