@@ -608,14 +608,11 @@ Decisions and deliberate deviations from the DESIGN §11 sketch:
   `robots_unavailable` never demotes); deleting files/history
   stays with TAKEDOWN.md. Manual sources cannot be demoted
   by this tool.
-- **Workflow**: three opt-in `workflow_dispatch` inputs
+- **Workflow**: originally three opt-in `workflow_dispatch` inputs
   (`discover` / `trial_candidates` / `promote_candidates`, all
-  default false) run in the merge job after validate; the
-  commit step now also stages `config/` (allowlist changes
-  from promotion). Scheduled runs are byte-for-byte the old
-  behaviour. `--all-eligible` trials in one merge job are
-  sequential per host (1 req/s each); targeted CLI trials are
-  the recommended path for large sets.
+  default false) in the merge job after validate; the commit step
+  also stages `config/` (allowlist changes from promotion).
+  Superseded by the recurring schedule below (2027-01-01 follow-up).
 - **Privacy guards**: non-public hosts (loopback/private/
   reserved/`.local`) are refused as frontier entries and as
   observation targets; query-miss files contribute URLs only
@@ -634,6 +631,93 @@ Decisions and deliberate deviations from the DESIGN §11 sketch:
   collection, promote dry-run/apply/idempotence, expiry
   (14 d/30 d), demote, cap-free growth, and the
   `crawler.validate` candidates gate.
+
+## Recurring auto-discovery + broad outbound frontier (2027-01-01 follow-up)
+
+The one-off S1 cycle is now a **recurring, self-feeding** loop on
+the existing weekly crawl (no new timer/daemon/service, stdlib
+only, published schema still v2):
+
+- **Schedule**: every scheduled run (Mon 03:00 UTC) now runs, in
+  the single-writer merge job after the crawl merge + validate
+  gates: `discover --artifacts artifacts --auto-candidates`
+  (fresh outbound evidence from the crawl that just merged) →
+  `expire` → `trial --all-eligible --batch N --max-pages 20` →
+  `promote --apply` (+ rebuild/validate). Manual dispatch keeps
+  explicit inputs (`discover`/`trial_candidates`/
+  `promote_candidates` default false, plus `auto_discovery` for
+  the scheduled-style bundle and `trial_batch` to override the
+  batch size). Order note: the run's own crawl matrix is planned
+  before promotion exists, so newly promoted sources are crawled
+  by an immediate **follow-up dispatch** of the same workflow
+  (sources = new ids only, all auto-discovery inputs false, so
+  no recursion) after the promotion commit -- same-day
+  publication without restructuring the matrix/prepare flow.
+- **Fail-safe**: the prospect step is `continue-on-error` with a
+  backup of `config/allowlist.json`, `_state/candidates.json`
+  and `catalog.json` (plus a pre-prospect untracked-sources
+  list) taken first. On any prospect failure a revert step
+  restores those files, removes only newly created untracked
+  source dirs, rebuilds + revalidates, and warns -- the crawl
+  index commit then proceeds from the merged crawl exactly as
+  before. A prospect failure can thus never corrupt or block
+  index data/health; it is reported, not silent.
+- **Unbounded queue, no category exclusion**: `discover` persists
+  **every** discovered public host (frontier, seed-list, outbound
+  links, query-miss URLs). Outbound-only cards get an inferred
+  seed + prefix (`infer_auto_seed` link-cluster rule, SCHEMA.md)
+  as `auto_candidate` observations -- S1's "do not persist
+  outbound-only cards" workaround and the `--no-outbound`
+  live-cycle stance are retired for the scheduled path.
+  Platform/social/CDN/login-style hosts are ordering-deprioritised
+  (-0.25 in `_priority_components`), never dropped; safety
+  refusals remain non-public hosts, non-http(s) targets and
+  `removals.json` (permanent `rejected`). Self-links (origin
+  host == target host, mostly stored conditional links of active
+  sources) are skipped as evidence -- they otherwise bloat active
+  cards (measured: persisted pool drops from ~3.7 MB to ~0.65 MB
+  of candidates JSON on the 2027-01-01 tree).
+- **Batch + priority + retry**: `select_trial_batch` orders the
+  queue by prospect priority (curated/operator seeds, repeated
+  distinct-origin/source inlinks, frequency, https targets,
+  small docs-like/institutional bonuses, capped age bonus so
+  long-queued hosts rise) then host, and trials at most
+  `--batch` hosts this run (default settings
+  `trial_batch_size=5`; an operational throughput bound, **not**
+  a corpus/candidate/promotion cap -- remainder reported
+  `deferred`). Quarantined hosts become eligible again after
+  their 30 d expiry, expired trials after 14 d, qualifying
+  trials are skipped (awaiting promotion), and hosts
+  paused/in-cooldown in `_state/hosts.json` are skipped --
+  cooldowns are honoured, never force-unpaused by the selector.
+  `--max-seconds` additionally bounds wall-clock trial starts
+  in one CLI run. Throughput honesty: one trial is ≤20 pages at
+  1 req/s/host (tens of seconds to minutes/host), so the default
+  batch of 5 drains low-frequency hosts slowly at weekly
+  cadence; raising the batch (within the 45 min merge job) is
+  the intended scaling knob -- the queue is never capped, it
+  accumulates by design.
+- **Seed lists**: `--seed-list` accepts a text file (one
+  URL/domain per line, `#` comments, bare domains → https) or
+  JSON (`urls`/`seeds`); entries become `seed_list` cards. This
+  is the $0 extensible seam for public lists (e.g. an operator-
+  supplied Tranco extract); prospecting never fetches a
+  third-party list itself (source terms, daily churn and queue
+  scale are operator decisions, and a fetched top-1M list would
+  create cards far faster than any sane weekly batch drains).
+- **Tests**: `TestBroadAutoDiscovery` (8 new) + workflow-structure
+  assertions cover all-host persistence with auto seeds,
+  self-link skipping, prefix/http-upgrade inference, seed-list
+  txt/json + private refusal, priority ordering without
+  exclusion (platform host reachable in a large batch),
+  selector skip/retry/cooldown/defer semantics, CLI
+  `--batch`/`--max-seconds` with a fake fetcher, and repeated
+  discover determinism with outbound evidence. Quality gates are
+  unchanged: hard signals (robots/noindex/noarchive/nosnippet/
+  max-snippet:0/TDM/login/paywall/CAPTCHA/401/403/429) and the
+  trial quality thresholds (extractable/snippet/heading ratios,
+  near-duplicate, mosaic drop, score) quarantine with reason
+  codes; `license_status=unknown` never blocks (policy C).
 
 ## Web search test UI (Pages, client-side prototype)
 

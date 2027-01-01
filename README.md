@@ -289,21 +289,30 @@ trial (14 d) / quarantine (30 d) expiry is operational cleanup
 (re-probing stays allowed).
 
 - `discover` (offline by default): backfills the manual sources
-  as `active` cards, adds frontier seeds, and aggregates
-  outbound-link evidence the crawl already persisted (per-run
+  as `active` cards, adds frontier seeds and an optional
+  operator seed list (`--seed-list`), and aggregates outbound-link
+  evidence the crawl already persisted (per-run
   `external_outlinks`, manifest `allowlist_out` items, stored
-  conditional links). `--fetch-signals` additionally probes
+  conditional links). **Every discovered public host is persisted
+  as a candidate** (no category exclusion) and outbound-only
+  hosts get a seed URL + path prefix inferred from their inbound
+  links (`auto_candidate`), so new domains keep feeding the
+  queue automatically. `--fetch-signals` additionally probes
   robots (fail-closed) + one seed page per candidate
   (meta/X-Robots-Tag, `max-snippet`, best-effort TDM headers,
   login/paywall markers, license links); `--fetch-discovery-docs`
   also probes same-host sitemap/`llms.txt`. A query-misses file
   contributes URLs only — query text is never read into a card.
-- `trial --host H` (or `--all-eligible`): capped (default 20,
-  hard max 30 pages; ≥1 req/s/host), robots/meta/removals/PII
-  enforced through the normal crawler, records kept **in memory
-  only** (catalog/shards untouched). Quality = extractable/
-  snippet/heading ratios, language, mosaic-budget impact
-  (2400 chars/24 sections per page, trial-only for now) and
+- `trial --host H` (or `--all-eligible`): trials the next
+  **batch** of the persisted queue (`--batch N`, default settings
+  `trial_batch_size=5`; per-run operational bound, not a cap —
+  remainder stays queued, quarantines/trials retry after expiry,
+  paused/cooldown hosts are skipped). Capped (default 20, hard
+  max 30 pages; ≥1 req/s/host), robots/meta/removals/PII enforced
+  through the normal crawler, records kept **in memory only**
+  (catalog/shards untouched). Quality = extractable/snippet/
+  heading ratios, language, mosaic-budget impact (2400
+  chars/24 sections per page, trial-only for now) and
   near-duplicates vs the index (exact `page_hash` or SimHash).
   `license_status=unknown` alone never quarantines (policy C).
 - `promote` (**dry-run unless `--apply`**): qualifying trial
@@ -313,13 +322,18 @@ trial (14 d) / quarantine (30 d) expiry is operational cleanup
   reported with reason codes. `expire` recycles stale trials/
   quarantines; `demote` removes only auto-promoted sources on
   removals/new hard blocks.
-- **Workflow**: rides the merge job of `crawl.yml` behind
-  explicit `workflow_dispatch` inputs (`discover`,
-  `trial_candidates`, `promote_candidates` — all default
-  **false**, so the weekly schedule never prospects/trials/
-  promotes unprompted and the crawl matrix is untouched).
-  A promoted source publishes data from its first subsequent
-  crawl; trial output is never published directly.
+- **Workflow (recurring)**: rides the merge job of `crawl.yml`.
+  **Scheduled weekly runs always** discover → trial a bounded
+  batch → promote qualifying sources (fresh outbound evidence
+  from that run's own crawl), then a crawl-only follow-up
+  dispatch publishes the newly promoted sources the same day.
+  Manual dispatches opt in via `auto_discovery` or the individual
+  `discover`/`trial_candidates`/`promote_candidates` inputs
+  (all default false) and may override the batch with
+  `trial_batch`. Auto-discovery failures are fail-safe (prospect
+  changes reverted, crawl commit proceeds, warning reported);
+  the crawl matrix itself is untouched. Trial output is never
+  published directly.
 
 Field reference: SCHEMA.md "S1 auto-discovery state".
 

@@ -970,7 +970,9 @@ SCHEMA.md「S1 auto-discovery state」と docs/IMPLEMENTATION.md の S1 節）�
   + manifest の `allowlist_out` 項目 + conditional links）、
   (d) 任意のクエリミスファイル（**クエリ文は読まず URL のみ**）、
   (e) `--fetch-signals` 時のみ robots + seed probe（+ 任意で
-  同一ホスト sitemap/`llms.txt`）。源 5（無料検索シグナル）は未実装。
+  同一ホスト sitemap/`llms.txt`）、(f) 任意の `--seed-list` 運用者リスト。
+  アウトバウンドのみのホストは全て候補カードとして永続化され、リンククラスタ
+  から seed/prefix を自動推論する（上記「無制限フロンティア」項）。源 5（無料検索シグナル）は未実装。
 - **Trial（実装済み）**: 1 候補 ≤20 ページ（CLI 上限 30、単発の安全 bound で
   サイズキャップではない）、≥1 req/s/host、robots fail-closed
   （probe 結果をキャッシュとして引き継ぎ robots は 1 回取得）、
@@ -993,11 +995,38 @@ SCHEMA.md「S1 auto-discovery state」と docs/IMPLEMENTATION.md の S1 節）�
   removals/確定的な信号ブロックで取り下げる（手動ソースは対象外、
   履歴書換えは TAKEDOWN.md 手順のまま）。trial 14 日 / quarantine 30 日の
   期限切れは実装済み（再 probe 可能）。
-- **ワークフロー**: 新規タイマーは作らず、既存 `crawl.yml` の
-  merge ジョブ（単一書き手）に `discover` / `trial_candidates` /
-  `promote_candidates` の dispatch 入力（いずれも既定 false）を
-  相乗り。週次スケジュールでは prospecting/trial/promotion は
-  起きない。並列 crawl matrix には一切触れない。
+- **ワークフロー（定期自動探査、2027-01-01 追補）**: 新規タイマーは作らず、既存 `crawl.yml`
+  の merge ジョブ（単一書き手）に相乗り。**週次スケジュール（月曜 03:00 UTC）では
+  毎回、クロール→discover→trial→promote が自動実行される**（手動 dispatch は
+  `discover`/`trial_candidates`/`promote_candidates`/`auto_discovery` の明示入力で制御し、
+  既定は false）。discover はその実行でマージされたばかりの fresh な outbound
+  証跡（artifact）を使うため、matrix の再計画は不要で、昇格された新規ソースは
+  コミット後に発火する **crawl-only のフォローアップ dispatch**（新規 source id のみ、
+  自動探査入力は false で再帰なし）が同日にクロールして公開する。並列 crawl matrix
+  自体には触れない。
+- **無制限フロンティアと自己供給（2027-01-01 追補）**: 候補はキュレーションされた
+  frontier だけではなく、**発見した全ての公開ホストを無制限に永続化**する
+  （`_state/candidates.json`）。キュレート済みでないアウトバウンドのみのホストには、
+  入ってくるリンクのクラスタから seed URL と path prefix を自動推論して
+  trial 可能にする（推論は §11.2.6 の「推測された example URL から scope を広げない」
+  規則を守り、実観測ターゲットの多数派クラスタのみ。https が無い場合は https seed へ
+  アップグレードして probe し、失敗は trial の quarantine 理由になる）。運用者向けの
+  拡張口として `--seed-list`（1 行 1 URL/ドメイン、または JSON）も実装した
+  （Tranco 等の公開リストは自動取得しない。取得元条件・規模・順序保証を別途判断する
+  ためで、リスト自体はファイル投入で足りる）。カテゴリによる除外はしない:
+  プラットフォーム/ログイン/CDN 様のホストは**優先順位を下げるだけ**で（deprioritize）、
+  キューからは落とさない。trial は信号・品質ゲート（robots/noindex/max-snippet/TDM/
+  ログイン/ペイウォール、抽出率・snippet/heading 比率・近重複・モザイク落下率）でのみ
+  quarantine し、ライセンス不明は引き続きブロックにしない（方針 C）。
+- **スループットと運用 bound（2027-01-01 追補、正直な見積もり）**: 1 trial は
+  ≤20 ページを 1 req/s/host で取るため、単一ホストで数十秒〜数分。既定バッチ
+  （`trial_batch_size=5`、設定・dispatch 入力で変更可）は merge ジョブ（45 分上限）内に
+  安全に収まる規模で、**累積キャップではなく運用上の 1 回あたりの処理量**にすぎない。
+  キューは毎週のクロールで増え続け、優先順位（curated seed > 反復した独立 inlink >
+  docs 様シグナル > 長期滞留ボーナス）の順に消化されるため、低頻度のホストの消化は
+  週次・既定バッチでは遅い。バッチを上げれば（ジョブ時間・1 req/s/host の範囲で）
+  線形に速くなる。ホスト数頭打ちの計画ではなく、Actions の時間と対象ホストへの
+  礼儀が実効上限である。
 - **残り（S1 後）**: 公開クロールへのモザイク適用と manifest 算定、
   v3 レコード項目への移行、源 5、クエリ駆動発見（S2）、Worker
   リーダー（§11.3.6）。clean な初期 frontier の保守は config 編集で足りる。

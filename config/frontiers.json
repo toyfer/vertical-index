@@ -133,6 +133,7 @@
       "min_snippet_ratio": 0.5
     },
     "quarantine_days": 30,
+    "trial_batch_size": 5,
     "trial_days": 14,
     "trial_delay_seconds": 1.0,
     "trial_max_pages": 20,

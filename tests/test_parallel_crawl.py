@@ -768,6 +768,20 @@ class TestWorkflowYaml(unittest.TestCase):
         inputs = triggers["workflow_dispatch"]["inputs"]
         for key in ("full", "sources", "limit_pages", "force_unpause"):
             self.assertIn(key, inputs)
+        # Recurring auto-discovery: scheduled runs always prospect/
+        # trial/promote; manual dispatch opts in explicitly.
+        for key in ("discover", "trial_candidates", "promote_candidates",
+                    "auto_discovery", "trial_batch"):
+            self.assertIn(key, inputs)
+        self.assertFalse(inputs["auto_discovery"]["default"])
+        merge_text = text[text.index("\n  merge:"):]
+        self.assertIn("github.event_name == 'schedule'", merge_text)
+        self.assertIn("continue-on-error: true", merge_text)
+        self.assertIn("Revert prospect changes on auto-discovery failure",
+                      merge_text)
+        self.assertEqual(text.count("gh workflow run crawl.yml"), 1)
+        self.assertIn("--auto-candidates", merge_text)
+        self.assertIn("promoted_sources", merge_text)
         self.assertEqual(doc["concurrency"]["group"], "crawl-index")
         self.assertFalse(doc["concurrency"]["cancel-in-progress"])
         self.assertEqual(set(doc["jobs"]), {"prepare", "crawl", "merge"})

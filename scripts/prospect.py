@@ -5,16 +5,29 @@ auto-promotion for vertical-index. Stdlib only.
 Pipeline (all state is metadata-only in _state/candidates.json --
 no page bodies, snippets or HTML are ever stored there):
 
-- ``discover`` collects candidate hosts from curated frontiers
-  (``config/frontiers.json``), outbound links already observed by
-  the crawl (per-run ``external_outlinks`` in the crawl summary /
-  workflow artifacts, manifest ``allowlist_out`` items, stored
+- ``discover`` builds an **unbounded candidate frontier**: every
+  public host discovered from curated frontiers
+  (``config/frontiers.json``), an optional operator seed list
+  (``--seed-list``, one URL/domain per line or JSON), outbound
+  links already observed by the crawl (per-run
+  ``external_outlinks`` in the crawl summary / workflow
+  artifacts, manifest ``allowlist_out`` items, stored
   conditional-GET links), an optional query-misses file (URLs
   only -- query text is never read into the card), and -- only
   with ``--fetch-signals`` -- each candidate's robots.txt plus an
   optional sitemap/llms.txt probe. Active allowlist sources are
   backfilled as ``manual_seed`` cards (deduplicated, never
-  duplicated as new sources).
+  duplicated as new sources). **No discovered public host is
+  excluded by category**: outbound-only cards get an automatically
+  inferred seed URL + path prefix (link-cluster inference,
+  ``auto_candidate`` observations) and stay queued for trial;
+  docs-like/platform signals only affect *priority ordering*
+  (platform/login/CDN-style hosts are deprioritised, never
+  dropped), and the queue accumulates across runs, draining in
+  automatic per-run trial batches (see ``trial --batch``). The
+  only safety exclusions are non-public hosts (loopback/private/
+  reserved/``.local``), non-http(s) targets, and ``removals.json``
+  matches (permanent ``rejected``).
 - ``trial`` runs a capped, robots fail-closed, >=1 req/s/host
   crawl of one candidate through the normal ``crawl_source``
   machinery (allowlist scope, removals, meta/X-Robots-Tag
@@ -42,10 +55,14 @@ no page bodies, snippets or HTML are ever stored there):
 There are deliberately **no size caps** anywhere: no limits on
 candidate counts, index size, per-host/source/category totals,
 or promotions per period. The only bounds are safety bounds on
-a single trial crawl (pages/rate/bytes, as in the main crawler)
-and hygiene bounds on *example* URL lists stored in cards
-(counts are derived from the full deduplicated observation
-lists, so nothing is hidden by the examples cap).
+a single trial crawl (pages/rate/bytes, as in the main crawler),
+the **per-run operational trial batch** (``trial_batch_size`` /
+``--batch``: how many queued hosts one scheduled run trials --
+remainder stays queued for later runs, this is a throughput
+knob, never a corpus cap), and hygiene bounds on *example* URL
+lists stored in cards (counts are derived from the full
+deduplicated observation lists, so nothing is hidden by the
+examples cap).
 
 Published schema stays v2: candidate metadata is operational
 state (``_state/candidates.json``, schema_version 1), promoted
@@ -62,6 +79,7 @@ import ipaddress
 import json
 import re
 import sys
+import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -105,6 +123,11 @@ DEFAULT_SETTINGS = {
     "trial_delay_seconds": 1.0,
     "trial_timeout_seconds": 18,
     "trial_max_response_bytes": 2000000,
+    # Operational per-run trial batch (NOT a size/corpus cap):
+    # a scheduled run trials at most this many queued hosts;
+    # the rest remain queued for later runs. Operators raise it
+    # freely; there is no cumulative candidate/promotion limit.
+    "trial_batch_size": 5,
     "mosaic": {"page_snippet_budget_chars": MOSAIC_DEFAULT_CHARS,
                "max_sections_per_page": MOSAIC_DEFAULT_SECTIONS},
     "promotion": {
@@ -205,6 +228,11 @@ def load_frontiers(root):
         raise ValueError("frontiers.json schema_version != %d"
                          % FRONTIERS_SCHEMA)
     settings = _merged_settings(data.get("settings"))
+    batch = settings.get("trial_batch_size")
+    if not isinstance(batch, int) or isinstance(batch, bool) or batch < 1:
+        raise ValueError("frontiers settings.trial_batch_size must be "
+                         "a positive integer (per-run operational "
+                         "batch, not a size cap)")
     delay = settings.get("trial_delay_seconds")
     if not isinstance(delay, (int, float)) or isinstance(delay, bool) \
             or float(delay) < 1:
@@ -303,6 +331,7 @@ def _new_card(host, now_iso):
         },
         "license_status": "unknown",
         "license": {"id": "unknown", "url": None, "attribution": host},
+        "auto_discovery": None,
         "trial": None,
         "quarantine": None,
         "promotion": None,
@@ -359,6 +388,273 @@ def infer_path_prefixes(urls):
     return sorted(out)
 
 
+# ----------------------------------------------------------------------
+# broad outbound auto-candidates: seed inference + priority ordering
+# (ordering only -- tiers below are never an eligibility gate; every
+# discovered public host stays queued and is trialed in batch order)
+# ----------------------------------------------------------------------
+_DOCS_HOST_LABELS = {"docs", "developer", "dev", "manual", "man",
+                     "manpages", "help", "reference", "documentation",
+                     "api"}
+_DOCS_PATH_SEGMENTS = {"docs", "doc", "documentation", "manual",
+                       "man", "reference", "ref", "api", "guide",
+                       "guides", "tutorial", "tutorials", "handbook",
+                       "book", "spec", "specs"}
+# Platform / non-content hosts are *deprioritised* in the trial
+# queue (they are usually linked for attribution, embed or social
+# reasons, not as primary documentation), never excluded: within
+# a large enough batch (or after the higher-priority queue drains)
+# they are probed/trialed like everything else and the normal
+# robots/signal/quality gates decide.
+_DEPRIORITIZE_HOSTS = {
+    "github.com", "raw.githubusercontent.com", "google.com",
+    "youtube.com", "youtu.be", "x.com", "twitter.com",
+    "facebook.com", "instagram.com", "linkedin.com", "reddit.com",
+    "tiktok.com", "twitch.tv", "vimeo.com", "pinterest.com",
+    "amazon.com", "amazon.co.jp", "amazon.de", "amazon.co.uk",
+    "stackoverflow.com", "news.ycombinator.com", "medium.com",
+    "wordpress.com", "gstatic.com", "googlesyndication.com",
+    "doubleclick.net", "google-analytics.com",
+}
+_DEPRIORITIZE_SUFFIXES = (".wikipedia.org", ".wikimedia.org",
+                          ".blogspot.com", ".slack.com",
+                          ".amazonaws.com", ".cloudfront.net")
+_DEPRIORITIZE_LABELS = {"login", "signin", "signup", "accounts",
+                        "auth", "chat", "addons", "marketplace",
+                        "shop", "store"}
+
+
+def _inlink_stats(card):
+    origins = set()
+    sources = set()
+    https_targets = 0
+    targets = []
+    for link in card.get("inlinks") or []:
+        t = link.get("target_url") or ""
+        if t:
+            targets.append(t)
+            if urlsplit(t).scheme.lower() == "https":
+                https_targets += 1
+        if link.get("origin_url"):
+            origins.add(link["origin_url"])
+        if link.get("source_id"):
+            sources.add(link["source_id"])
+    return {"targets": targets, "distinct_origins": len(origins),
+            "distinct_sources": len(sources),
+            "https_targets": https_targets}
+
+
+def _docs_like_reasons(card):
+    """(host_docs_like, path_docs_like) ordering bonuses only."""
+    host = card.get("host") or ""
+    labels = set(host.split("."))
+    docs_host = any(lbl in _DOCS_HOST_LABELS
+                    or lbl.startswith("docs") for lbl in labels)
+    docs_path = False
+    for t in _inlink_stats(card)["targets"]:
+        segs = [s.lower() for s in urlsplit(t).path.split("/") if s]
+        if any(seg in _DOCS_PATH_SEGMENTS or "docs" in seg
+               for seg in segs[:2]):
+            docs_path = True
+            break
+    return docs_host, docs_path
+
+
+def _deprioritized_reason(card):
+    """Ordering-only penalty reason for platform/non-content hosts."""
+    host = normalize_host(card.get("host") or "", True)
+    if host in _DEPRIORITIZE_HOSTS:
+        return "platform_host"
+    if any(host.endswith(suf) for suf in _DEPRIORITIZE_SUFFIXES):
+        return "platform_host"
+    labels = set(host.split("."))
+    if labels & _DEPRIORITIZE_LABELS:
+        return "non_content_label:%s" % sorted(
+            labels & _DEPRIORITIZE_LABELS)[0]
+    return None
+
+
+def _priority_components(card):
+    """Deterministic queue-ordering components (never a gate)."""
+    by_kind = (card.get("counts") or {}).get("by_kind") or {}
+    stats = _inlink_stats(card)
+    docs_host, docs_path = _docs_like_reasons(card)
+    reasons = []
+    score = 0.0
+    if by_kind.get("frontier_list"):
+        score += 0.4
+        reasons.append("frontier_seeded")
+    if by_kind.get("manual_seed"):
+        score += 0.4
+        reasons.append("manual_seeded")
+    if by_kind.get("seed_list"):
+        score += 0.3
+        reasons.append("seed_list_seeded")
+    if by_kind.get("auto_candidate"):
+        score += 0.05
+        reasons.append("auto_seeded")
+    score += min(0.25, 0.02 * stats["distinct_origins"])
+    if stats["distinct_origins"]:
+        reasons.append("repeated_inlinks")
+    score += min(0.10, 0.03 * stats["distinct_sources"])
+    if stats["distinct_sources"] >= 2:
+        reasons.append("multi_source_inlinks")
+    score += min(0.15, 0.01 * len(stats["targets"]))
+    if len(stats["targets"]) >= 3:
+        reasons.append("frequent_inlinks")
+    if stats["https_targets"]:
+        score += 0.05
+        reasons.append("https_target")
+    if docs_host:
+        score += 0.05
+        reasons.append("docs_like_host")
+    if docs_path:
+        score += 0.05
+        reasons.append("docs_like_path")
+    host = card.get("host") or ""
+    if host.endswith((".gov", ".go.jp", ".edu", ".org")) \
+            or ".ac." in host:
+        score += 0.05
+        reasons.append("institutional_host")
+    penalty = _deprioritized_reason(card)
+    if penalty:
+        score -= 0.25
+        reasons.append("deprioritized:%s" % penalty)
+    return score, reasons, stats
+
+
+def infer_auto_seed(target_urls):
+    """Infer (seed_url, [prefix], stats) for an outbound-only host
+    from its observed inbound link targets (link-cluster inference).
+
+    Candidate prefixes are ``/``, the first path segment, the
+    parent directory of file-like targets and (depth <= 3) the
+    full directory path. A specific prefix wins only when at
+    least half of the distinct considered targets (https subset
+    when any https target exists, else all targets upgraded to
+    https) sit under it and it has support >= 2 -- otherwise the
+    grounded scope is ``/``. The seed is a real observed target
+    under the chosen prefix (https preferred, then shortest path,
+    then lexicographic), never a guessed homepage. Returns
+    ``(None, [], {...})`` when no usable http(s) target exists."""
+    distinct = []
+    seen = set()
+    for u in target_urls or []:
+        parts = urlsplit(u or "")
+        if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
+            continue
+        clean = _clean_url(u)
+        if clean and clean not in seen:
+            seen.add(clean)
+            distinct.append(clean)
+    # Prefix support counts every distinct target (http links are
+    # still grounded evidence of where the inbound links point);
+    # the https preference applies to the chosen seed below.
+    considered = distinct
+    if not considered:
+        return None, [], {"targets_considered": 0, "prefix_support": 0}
+
+    def _prefixes_of(u):
+        path = urlsplit(u).path or "/"
+        segs = [s for s in path.split("/") if s]
+        if any(s in (".", "..") or "%2e" in s.lower() for s in segs):
+            return set()
+        out = {"/"}
+        if segs:
+            first = segs[0]
+            suffix = (first.rsplit(".", 1)[-1].lower()
+                      if "." in first else "")
+            if suffix not in _FILE_SUFFIXES:
+                out.add("/" + first + "/")
+            last = segs[-1]
+            last_suffix = (last.rsplit(".", 1)[-1].lower()
+                           if "." in last else "")
+            if last_suffix in _FILE_SUFFIXES:
+                parent = path.rstrip("/").rsplit("/", 1)[0]
+                out.add(parent + "/" if parent else "/")
+            elif len(segs) <= 3:
+                out.add("/" + "/".join(segs) + "/")
+        return out
+
+    counts = collections.Counter()
+    for u in considered:
+        for p in _prefixes_of(u):
+            counts[p] += 1
+    total = len(considered)
+    specific = [p for p, c in counts.items()
+                if p != "/" and c >= 2 and c * 2 >= total]
+    if specific:
+        chosen = sorted(specific,
+                        key=lambda p: (-len(p), -counts[p], p))[0]
+    else:
+        chosen = "/"
+    under = [u for u in considered
+             if chosen == "/" or (urlsplit(u).path or "/").startswith(chosen)
+             or (urlsplit(u).path or "/").rstrip("/") + "/" == chosen]
+    if not under:
+        under = considered
+
+    def _seed_key(u):
+        parts = urlsplit(u)
+        upgrade = "https://" + parts.netloc + (parts.path or "/")
+        return (0 if parts.scheme.lower() == "https" else 1,
+                len([s for s in parts.path.split("/") if s]),
+                len(upgrade), upgrade)
+
+    seed = min(under, key=_seed_key)
+    parts = urlsplit(seed)
+    if parts.scheme.lower() != "https":
+        seed = "https://" + parts.netloc + (parts.path or "/")
+    return _clean_url(seed), [chosen], {
+        "targets_considered": total,
+        "prefix_support": int(counts.get(chosen, 0)),
+    }
+
+
+def materialize_auto_seeds(state, now_dt):
+    """Give every outbound-only candidate (no manual/frontier/
+    seed-list/query-miss seed yet) an inferred seed + prefix from
+    its inbound links. Returns the number materialized/updated.
+    Frontier/manual/seed-list cards are untouched (their prefixes
+    come from curated config), and no host is ever dropped here:
+    hosts without usable targets simply stay unseeded until a
+    later observation gives them a seed (the trial selector skips
+    unseeded outbound-only cards with a reason, never silently)."""
+    now_iso = _now_iso(now_dt)
+    done = 0
+    for card in sorted(state.get("candidates", []),
+                       key=lambda c: c.get("host", "")):
+        if card.get("status") in ("active", "rejected", "demoted"):
+            continue
+        kinds = {s.get("kind") for s in card.get("seed_observations", [])}
+        if kinds & {"manual_seed", "frontier_list", "seed_list",
+                    "query_miss"}:
+            continue
+        if not card.get("inlinks"):
+            continue
+        stats = _inlink_stats(card)
+        seed, prefixes, inf = infer_auto_seed(stats["targets"])
+        if not seed:
+            continue
+        observe(state, card["host"], now_dt, "auto_candidate",
+                seed_url=seed)
+        # Replace (not union) any earlier auto inference: the
+        # current link cluster is the grounded scope.
+        card["_config_prefixes"] = list(prefixes)
+        card["auto_discovery"] = {
+            "seed_url": seed,
+            "inferred_prefixes": list(prefixes),
+            "targets_considered": inf["targets_considered"],
+            "prefix_support": inf["prefix_support"],
+            "distinct_origin_pages": stats["distinct_origins"],
+            "distinct_sources": stats["distinct_sources"],
+            "https_targets": stats["https_targets"],
+            "materialized_at": now_iso,
+        }
+        done += 1
+    return done
+
+
 def _refresh_card_derived(card):
     kinds = set()
     by_kind = {}
@@ -372,6 +668,11 @@ def _refresh_card_derived(card):
                    if s.get("kind") == "manual_seed")
     if n_manual:
         by_kind["manual_seed"] = n_manual
+    for extra_kind in ("seed_list", "auto_candidate"):
+        n_extra = sum(1 for s in card.get("seed_observations", [])
+                      if s.get("kind") == extra_kind)
+        if n_extra:
+            by_kind[extra_kind] = n_extra
     if card.get("inlinks"):
         kinds.add("outbound_link")
         by_kind["outbound_link"] = len(card["inlinks"])
@@ -397,41 +698,43 @@ def _refresh_card_derived(card):
     # signal probing) must fall back to the already-computed
     # path_prefixes instead of dropping config-only prefixes such
     # as go.dev's /ref/ or sqlite.org's / (live S1 finding).
-    # Inference uses curated seed URLs only -- never discovered /
-    # sitemap example URLs, whose alphabetically-first examples
-    # (/ , /about/..., /blog/...) widened promoted scope to the
-    # whole host in the first live cycle.
+    # Inference uses curated/operator seed URLs only (manual,
+    # frontier, seed-list) -- never discovered / sitemap example
+    # URLs, whose alphabetically-first examples (/ , /about/...,
+    # /blog/...) widened promoted scope to the whole host in the
+    # first live cycle. Outbound-only cards instead carry the
+    # link-cluster prefix chosen by materialize_auto_seeds() in
+    # _config_prefixes (then preserved via path_prefixes).
     prefixes = set(card.get("_config_prefixes")
                    or card.get("path_prefixes") or [])
     prefixes.update(infer_path_prefixes(
-        [s.get("url") for s in card.get("seed_observations", [])]))
+        [s.get("url") for s in card.get("seed_observations", [])
+         if s.get("kind") in ("manual_seed", "frontier_list",
+                              "seed_list")]))
     card["path_prefixes"] = sorted(prefixes)
     card.pop("_config_prefixes", None)
 
 
 def _prospect_score(card):
-    """Pre-trial ranking heuristic (ordering only, never a gate):
-    frontier/manual seeds and independent inlinks raise a card;
-    trialed/active cards carry their trial/active score instead."""
+    """Pre-trial queue priority (ordering only, never a gate):
+    curated/operator seeds, repeated independent inlinks, https
+    targets and discovery evidence raise a card; platform-style
+    hosts are deprioritised; trialed/active cards carry their
+    trial/active score instead."""
     if card.get("status") == "active":
         return 1.0
     trial = card.get("trial") or {}
     if trial.get("score") is not None:
         return float(trial["score"])
     by_kind = (card.get("counts") or {}).get("by_kind") or {}
-    score = 0.0
-    if by_kind.get("frontier_list"):
-        score += 0.4
-    if by_kind.get("manual_seed"):
-        score += 0.4
-    score += min(0.3, 0.02 * int(by_kind.get("outbound_link", 0)))
+    score, _reasons, _stats = _priority_components(card)
     if by_kind.get("sitemap") or by_kind.get("llms_txt"):
         score += 0.2
     if by_kind.get("query_miss"):
         score += 0.1
     if card.get("license_status") == "declared":
         score += 0.05  # preference only, never a gate (policy C)
-    return round(min(1.0, score), 4)
+    return round(max(0.0, min(1.0, score)), 4)
 
 
 def observe(state, host, now_dt, kind, seed_url=None, origin_url=None,
@@ -817,8 +1120,54 @@ def _query_miss_urls(path):
     return [u for u in urls if urlsplit(u).scheme.lower() in ("http", "https")]
 
 
+def _seed_list_urls(path):
+    """URLs from an operator seed list (extensible frontier source):
+    a text file with one URL or bare domain per line (``#``
+    comments allowed, bare domains get ``https://``), or a JSON
+    list / ``{"urls": [...]}`` / ``{"seeds": [...]}`` value.
+    Normalised to https; private/loopback hosts are refused by
+    ``observe`` downstream. This is the $0 extensible seam for
+    public lists (e.g. a Tranco extract dropped in by an operator)
+    -- prospecting itself never fetches a third-party list."""
+    p = Path(path)
+    if p.suffix.lower() == ".json":
+        data = _read_json_required(p)
+        items = data
+        if isinstance(data, dict):
+            items = data.get("urls") or data.get("seeds") or []
+        out = []
+        for it in items or []:
+            if isinstance(it, str):
+                out.append(it)
+            elif isinstance(it, dict) and isinstance(it.get("url"), str):
+                out.append(it["url"])
+            elif isinstance(it, dict) and isinstance(it.get("host"), str):
+                out.append("https://" + it["host"].strip("/"))
+        raw = out
+    else:
+        raw = []
+        for line in p.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if s and not s.startswith("#"):
+                raw.append(s.split()[0])
+    out = []
+    for u in raw:
+        u = (u or "").strip().strip(",")
+        if not u:
+            continue
+        if "://" not in u:
+            u = "https://" + u
+        parts = urlsplit(u)
+        if parts.scheme.lower() == "http":
+            u = "https://" + u.split("://", 1)[1]
+        if urlsplit(u).scheme.lower() == "https" and urlsplit(u).hostname:
+            out.append(u)
+    return out
+
+
 def discover(root, now_dt=None, *, include_frontier=True,
              include_outbound=True, query_misses_path=None,
+             seed_list_path=None, materialize_auto_seeds_flag=True,
              artifacts_dir=None, fetcher=None, settings=None,
              fetch_signals=False, fetch_discovery_docs=False,
              host_filter=None, limit=None):
@@ -836,6 +1185,7 @@ def discover(root, now_dt=None, *, include_frontier=True,
     allowlist = crawler.load_allowlist(root)
     removals = crawler.load_removals(root)
     counts = {"frontier": 0, "outbound": 0, "query_miss": 0,
+              "seed_list": 0, "auto_seeds": 0,
               "active_backfill": 0, "signals_fetched": 0}
 
     # (a) backfill active manual sources (deduped by host).
@@ -872,11 +1222,17 @@ def discover(root, now_dt=None, *, include_frontier=True,
                     license_hint=e.get("license_hint"))
             counts["frontier"] += 1
 
-    # (c) outbound links from persisted crawl evidence.
+    # (c) outbound links from persisted crawl evidence. Self-links
+    # (origin host == target host, e.g. stored conditional links
+    # of an active source pointing at itself) are not candidate
+    # evidence and are skipped -- they would otherwise bloat
+    # active cards with thousands of in-scope self references.
     if include_outbound:
         for sid, origin, target in _outbound_observations(root, artifacts_dir):
             thost = host_of(target, True)
             if not thost:
+                continue
+            if origin and host_of(origin, True) == thost:
                 continue
             observe(state, thost, now_dt, "outbound_link",
                     origin_url=origin, target_url=target, source_id=sid)
@@ -900,6 +1256,22 @@ def discover(root, now_dt=None, *, include_frontier=True,
                     "example_urls": [],
                 }
                 counts["query_miss"] += ev_by_host[card["host"]]
+
+    # (d2) optional operator seed list (extensible frontier source:
+    # one URL/domain per line or JSON; normalised to https).
+    if seed_list_path:
+        for u in _seed_list_urls(seed_list_path):
+            h = host_of(u, True)
+            if h:
+                observe(state, h, now_dt, "seed_list", seed_url=u)
+                counts["seed_list"] += 1
+
+    # (d3) self-feeding materialisation: outbound-only hosts gain
+    # an inferred seed + prefix from their inbound links. Nothing
+    # is dropped here -- every public host discovered above stays
+    # in the persisted candidate pool with provenance.
+    if materialize_auto_seeds_flag:
+        counts["auto_seeds"] = materialize_auto_seeds(state, now_dt)
 
     # (e) removals are a permanent guard for non-active candidates.
     for card in state["candidates"]:
@@ -970,6 +1342,120 @@ def _default_fetcher(settings):
         max_bytes=int(s.get("trial_max_response_bytes", 2000000)))
     return crawler.RateLimitedFetcher(
         base, default_delay=float(s.get("trial_delay_seconds", 1.0)))
+
+
+def _load_hosts_state(root):
+    """Best-effort _state/hosts.json health map for the trial
+    selector (cooldown/pause honouring); {} when absent/broken --
+    selector then simply has no cooldown evidence to skip on."""
+    p = Path(root) / "_state" / "hosts.json"
+    if not p.exists():
+        return {}
+    try:
+        data = _read_json_required(p)
+    except Exception:
+        return {}
+    return data.get("hosts") or {}
+
+
+def select_trial_batch(state, now_dt=None, batch_size=None,
+                       hosts_state=None, settings=None):
+    """Pick the next per-run trial batch from the persisted queue.
+
+    Eligibility (never by category/size): status must not be
+    active/rejected/demoted, a quarantined card is eligible again
+    only after ``quarantine.until`` (retry after expiry), a
+    qualifying unexpired trial is skipped (it awaits promotion),
+    an expired trial is eligible for re-trial, hosts paused or
+    in cooldown in ``hosts_state`` are skipped (cooldowns are
+    honoured, never forced), and outbound-only cards need a seed
+    (curated/operator/auto/query) -- unseeded cards are reported
+    skipped with ``no_seed`` until a later discover materialises
+    one. Eligible hosts are ordered by queue priority
+    (``_prospect_score`` + a capped age bonus, so long-queued
+    hosts steadily rise) then host name; the first ``batch_size``
+    (default ``settings.trial_batch_size``) are selected, the rest
+    are reported ``deferred`` for later runs -- nothing is dropped.
+    Returns {selected, selected_details, deferred, skipped}."""
+    now_dt = now_dt or crawler.now_utc()
+    if batch_size is None:
+        batch_size = int((settings or DEFAULT_SETTINGS).get(
+            "trial_batch_size", 5))
+    batch_size = int(batch_size)
+    if batch_size < 1:
+        raise ValueError("trial batch size must be >= 1 (per-run "
+                         "operational bound, not a corpus cap)")
+    paused, cooldown = set(), set()
+    for h, entry in (hosts_state or {}).items():
+        health = (entry or {}).get("health") or {}
+        nh = normalize_host(h, True)
+        if health.get("paused"):
+            paused.add(nh)
+        cd = crawler._parse_iso_z(health.get("cooldown_until"))
+        if cd is not None and now_dt < cd:
+            cooldown.add(nh)
+    eligible, skipped = [], []
+    for card in state.get("candidates", []):
+        host = card.get("host") or ""
+        status = card.get("status")
+        reasons = []
+        trial = card.get("trial") or {}
+        trial_exp = crawler._parse_iso_z(trial.get("expires_at"))
+        trial_expired = trial_exp is not None and now_dt >= trial_exp
+        if status == "active":
+            reasons.append("already_active")
+        elif status == "rejected":
+            reasons.append("rejected_removals")
+        elif status == "demoted":
+            reasons.append("demoted")
+        elif status == "quarantined":
+            until = crawler._parse_iso_z(
+                (card.get("quarantine") or {}).get("until"))
+            if until is not None and now_dt < until:
+                reasons.append("quarantined:%s" % (
+                    (card.get("quarantine") or {}).get("reason")
+                    or (card.get("reason_codes") or ["?"])[0]))
+        if status == "trial" and trial.get("decision") == "qualify" \
+                and not trial_expired:
+            reasons.append("already_trialed_qualifying")
+        seeded_kinds = {s.get("kind") for s in
+                        card.get("seed_observations", [])}
+        if not (seeded_kinds & {"manual_seed", "frontier_list",
+                                "seed_list", "auto_candidate",
+                                "query_miss"}):
+            # Legacy fallback: a card with only discovered example
+            # URLs can still be seeded by its oldest observation;
+            # cards with neither stay queued (reported, not dropped).
+            if not any((u or "").startswith("https://")
+                       for u in card.get("discovered_urls") or []):
+                reasons.append("no_seed")
+        nh = normalize_host(host, True)
+        if nh in paused:
+            reasons.append("host_paused")
+        elif nh in cooldown:
+            reasons.append("host_cooldown")
+        if reasons:
+            skipped.append({"host": host,
+                            "reasons": sorted(set(reasons))})
+            continue
+        priority = _prospect_score(card)
+        first = crawler._parse_iso_z(card.get("first_seen_at"))
+        if first is not None and now_dt > first:
+            weeks = (now_dt - first).days // 7
+            priority = round(min(1.0, priority
+                                 + min(0.2, 0.02 * weeks)), 4)
+        eligible.append({"host": host, "priority": priority,
+                         "status": status})
+    eligible.sort(key=lambda e: (-e["priority"], e["host"]))
+    selected = eligible[:batch_size]
+    deferred = eligible[batch_size:]
+    return {
+        "selected": [e["host"] for e in selected],
+        "selected_details": selected,
+        "deferred": [e["host"] for e in deferred],
+        "skipped": sorted(skipped, key=lambda s: s["host"]),
+        "batch_size": batch_size,
+    }
 
 
 # ----------------------------------------------------------------------
@@ -1527,6 +2013,13 @@ def validate_state(state):
         if host in seen:
             errors.append("%s: duplicate host" % host)
         seen.add(host)
+        auto = card.get("auto_discovery")
+        if auto is not None:
+            if not isinstance(auto, dict) \
+                    or not str(auto.get("seed_url") or "").startswith("https://") \
+                    or not isinstance(auto.get("inferred_prefixes"), list) \
+                    or not auto.get("inferred_prefixes"):
+                errors.append("%s: bad auto_discovery" % host)
     return errors
 
 
@@ -1548,6 +2041,13 @@ def main(argv=None):
     p.add_argument("--no-outbound", action="store_true")
     p.add_argument("--query-misses", default=None,
                    help="optional JSON file with candidate URLs (query text ignored)")
+    p.add_argument("--seed-list", default=None,
+                   help="optional operator seed list (txt: one URL/domain "
+                        "per line; or JSON urls/seeds list)")
+    p.add_argument("--auto-candidates", action=argparse.BooleanOptionalAction,
+                   default=True,
+                   help="materialise inferred seeds for outbound-only "
+                        "hosts (default on; --no-auto-candidates disables)")
     p.add_argument("--artifacts", default=None,
                    help="crawl artifacts dir (result.json external_outlinks)")
     p.add_argument("--host", default=None)
@@ -1560,7 +2060,14 @@ def main(argv=None):
     p.add_argument("--now", default=None)
     p.add_argument("--host", default=None)
     p.add_argument("--all-eligible", action="store_true",
-                   help="trial every candidate/trial/quarantined card")
+                   help="trial the next eligible batch from the queue "
+                        "(priority-ordered; see --batch)")
+    p.add_argument("--batch", type=int, default=None,
+                   help="max hosts to trial this run (operational batch; "
+                        "default settings.trial_batch_size)")
+    p.add_argument("--max-seconds", type=float, default=None,
+                   help="wall-clock budget: stop starting new trials "
+                        "after this many seconds (rest deferred)")
     p.add_argument("--max-pages", type=int, default=None)
 
     p = sub.add_parser("promote", help="auto-promote qualifying trials")
@@ -1594,6 +2101,8 @@ def main(argv=None):
                 root, now_dt, include_frontier=not args.no_frontier,
                 include_outbound=not args.no_outbound,
                 query_misses_path=args.query_misses,
+                seed_list_path=args.seed_list,
+                materialize_auto_seeds_flag=args.auto_candidates,
                 artifacts_dir=args.artifacts,
                 settings=settings,
                 fetch_signals=args.fetch_signals,
@@ -1611,11 +2120,23 @@ def main(argv=None):
                 return 2
             fetcher = _default_fetcher(settings)
             fingerprints = load_index_fingerprints(root)
-            hosts = [args.host] if args.host else sorted(
-                c["host"] for c in state["candidates"]
-                if c.get("status") in ("candidate", "trial", "quarantined"))
+            batch_info = None
+            if args.host:
+                hosts = [args.host]
+            else:
+                batch_info = select_trial_batch(
+                    state, now_dt, batch_size=args.batch,
+                    hosts_state=_load_hosts_state(root),
+                    settings=settings)
+                hosts = list(batch_info["selected"])
+            deadline = (time.monotonic() + float(args.max_seconds)
+                        if args.max_seconds is not None else None)
             results = []
-            for h in hosts:
+            deferred_extra = []
+            for idx, h in enumerate(hosts):
+                if deadline is not None and time.monotonic() >= deadline:
+                    deferred_extra = hosts[idx:]
+                    break
                 try:
                     card = run_trial(root, state, h, fetcher=fetcher,
                                      now_dt=now_dt,
@@ -1628,7 +2149,16 @@ def main(argv=None):
                 except ValueError as ex:
                     results.append({"host": h, "error": str(ex)})
             save_state(root, state, now_dt)
-            print(json.dumps({"trials": results}, ensure_ascii=False,
+            payload = {"trials": results}
+            if batch_info is not None:
+                payload["batch"] = {
+                    "selected": batch_info["selected"],
+                    "deferred": list(batch_info["deferred"])
+                    + deferred_extra,
+                    "skipped": batch_info["skipped"],
+                    "batch_size": batch_info["batch_size"],
+                }
+            print(json.dumps(payload, ensure_ascii=False,
                              indent=2, sort_keys=True))
             return 0
         if args.cmd == "promote":

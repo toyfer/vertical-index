@@ -34,10 +34,21 @@
 # inputs) is idempotent: every run starts from a fresh checkout and
 # the merge is a pure function of the allowlist + artifacts.
 #
-# S1 auto-discovery (scripts/prospect.py) rides the merge job only
-# behind explicit workflow_dispatch inputs (discover /
-# trial_candidates / promote_candidates, all default false): the
-# weekly schedule never prospects, trials or promotes.
+# S1 auto-discovery (scripts/prospect.py) rides the merge job on
+# every **scheduled** run (discover -> bounded trial batch ->
+# promote qualifying), using the fresh outbound evidence from
+# the crawl that just merged; manual dispatches keep explicit
+# opt-in inputs (discover / trial_candidates /
+# promote_candidates / auto_discovery, all default false). The
+# trial batch is a per-run operational bound only (settings
+# trial_batch_size or the trial_batch input) -- the candidate
+# queue persists unbounded in _state/candidates.json and drains
+# across runs. Auto-discovery is fail-safe: any prospect failure
+# reverts only prospect-mutated files and the crawl commit still
+# proceeds from the merged crawl. Sources promoted in a run are
+# crawled by an immediate follow-up dispatch of this workflow
+# restricted to the new source ids (crawl-only inputs), so they
+# publish the same day instead of waiting for next Monday.
 
 name: crawl-index
 
@@ -81,6 +92,16 @@ on:
         required: false
         type: boolean
         default: false
+      auto_discovery:
+        description: "S1: scheduled-style auto-discovery (discover + bounded trial + promote) on manual dispatch; scheduled runs always do this"
+        required: false
+        type: boolean
+        default: false
+      trial_batch:
+        description: "S1: max candidates to trial this run (empty = settings trial_batch_size; per-run operational bound, not a cap)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -249,35 +270,80 @@ jobs:
           python3 scripts/crawler.py search "HTTP" --limit 5 > results/search-smoke.json
           python3 scripts/search_eval.py || true
 
-      # S1 auto-discovery rides this workflow (no new timer/daemon).
-      # All three steps default OFF via workflow_dispatch inputs, so
-      # scheduled crawls never prospect/trial/promote unprompted.
-      # They run here, in the single-writer merge job, after the
-      # index gates -- never in the parallel crawl matrix (which
-      # would race on _state/candidates.json). Promotion appends
-      # allowlist entries only; the new source's first data arrives
-      # with the next scheduled/manual crawl (prepare_matrix picks
-      # it up from config/allowlist.json).
-      - name: S1 prospecting / trial / promotion (opt-in)
-        if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' && (inputs.discover || inputs.trial_candidates || inputs.promote_candidates) }}
+      # S1 auto-discovery rides this workflow (no new timer/daemon)
+      # in the single-writer merge job, after the index gates --
+      # never in the parallel crawl matrix (which would race on
+      # _state/candidates.json). Order within the run: this run's
+      # crawl already merged, so discover sees its fresh outbound
+      # evidence (artifacts) plus persisted _state; trial runs a
+      # bounded batch (settings/input) of the persisted unbounded
+      # queue; promotion appends allowlist entries, and the
+      # follow-up dispatch step below crawls the new sources in a
+      # fresh crawl-only run (prepare_matrix re-plans from the
+      # committed allowlist). On schedule events all three phases
+      # are on; on manual dispatch they are opt-in (auto_discovery
+      # or the individual inputs). Fail-safe: continue-on-error +
+      # the revert step restores pre-prospect allowlist/candidates/
+      # catalog, so a prospect failure can never corrupt or block
+      # the crawl commit (it is reported as a warning).
+      - name: S1 auto-discovery (scheduled recurring / opt-in manual, fail-safe)
+        id: prospect
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' && (github.event_name == 'schedule' || inputs.auto_discovery || inputs.discover || inputs.trial_candidates || inputs.promote_candidates) }}
         env:
-          GH_DISCOVER: ${{ inputs.discover }}
-          GH_TRIAL: ${{ inputs.trial_candidates }}
-          GH_PROMOTE: ${{ inputs.promote_candidates }}
+          GH_DISCOVER: ${{ github.event_name == 'schedule' || inputs.auto_discovery || inputs.discover }}
+          GH_TRIAL: ${{ github.event_name == 'schedule' || inputs.auto_discovery || inputs.trial_candidates }}
+          GH_PROMOTE: ${{ github.event_name == 'schedule' || inputs.auto_discovery || inputs.promote_candidates }}
+          GH_BATCH: ${{ inputs.trial_batch }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          echo "promoted_sources=" >> "$GITHUB_OUTPUT"
+          BK="$RUNNER_TEMP/prospect-backup"
+          mkdir -p "$BK/config" "$BK/_state"
+          cp config/allowlist.json "$BK/config/allowlist.json" 2>/dev/null || true
+          cp _state/candidates.json "$BK/_state/candidates.json" 2>/dev/null || true
+          cp catalog.json "$BK/catalog.json" 2>/dev/null || true
+          git status --porcelain -- sources | grep '^??' | sed 's/^?? //' > "$BK/untracked-before.txt" || true
+          echo "auto-discovery: discover=$GH_DISCOVER trial=$GH_TRIAL promote=$GH_PROMOTE batch=${GH_BATCH:-settings}"
           if [ "${GH_DISCOVER:-false}" = "true" ]; then
-            python3 scripts/prospect.py discover --artifacts artifacts
-            python3 scripts/prospect.py expire
+            python3 scripts/prospect.py discover --artifacts artifacts --auto-candidates 2>&1 | tee prospect-discover.json
+            test "${PIPESTATUS[0]}" -eq 0 || exit 1
           fi
+          python3 scripts/prospect.py expire 2>&1 | tee prospect-expire.json
+          test "${PIPESTATUS[0]}" -eq 0 || exit 1
           if [ "${GH_TRIAL:-false}" = "true" ]; then
-            python3 scripts/prospect.py trial --all-eligible --max-pages 20
+            batch_args=()
+            if [ -n "${GH_BATCH:-}" ]; then batch_args+=(--batch "$GH_BATCH"); fi
+            python3 scripts/prospect.py trial --all-eligible --max-pages 20 "${batch_args[@]}" 2>&1 | tee prospect-trial.json
+            test "${PIPESTATUS[0]}" -eq 0 || exit 1
           fi
           if [ "${GH_PROMOTE:-false}" = "true" ]; then
-            python3 scripts/prospect.py promote --apply
+            python3 scripts/prospect.py promote --apply 2>&1 | tee prospect-promote.json
+            test "${PIPESTATUS[0]}" -eq 0 || exit 1
+            PROMOTED="$(python3 -c "import json; d=json.load(open('prospect-promote.json')); print(','.join(p['source_id'] for p in d.get('promoted', [])))")"
+            echo "promoted_sources=$PROMOTED" >> "$GITHUB_OUTPUT"
+            echo "auto-promoted sources this run: ${PROMOTED:-none}" >> "$GITHUB_STEP_SUMMARY"
             python3 scripts/crawler.py build
+            test $? -eq 0 || exit 1
             python3 scripts/crawler.py validate
+            test $? -eq 0 || exit 1
           fi
+
+      - name: Revert prospect changes on auto-discovery failure (fail-safe)
+        if: ${{ steps.prospect.outcome == 'failure' }}
+        run: |
+          set -uo pipefail
+          echo "::warning::auto-discovery failed; reverting prospect-mutated files only (crawl index commit proceeds from the merged crawl)"
+          BK="$RUNNER_TEMP/prospect-backup"
+          if [ -f "$BK/config/allowlist.json" ]; then cp "$BK/config/allowlist.json" config/allowlist.json; fi
+          if [ -f "$BK/_state/candidates.json" ]; then cp "$BK/_state/candidates.json" _state/candidates.json; else rm -f _state/candidates.json; fi
+          if [ -f "$BK/catalog.json" ]; then cp "$BK/catalog.json" catalog.json; fi
+          git status --porcelain -- sources | grep '^??' | sed 's/^?? //' > "$BK/untracked-after.txt" || true
+          while IFS= read -r p; do
+            if ! grep -Fxq -- "$p" "$BK/untracked-before.txt"; then rm -rf -- "$p"; fi
+          done < "$BK/untracked-after.txt"
+          python3 scripts/crawler.py build
+          python3 scripts/crawler.py validate
 
       - name: Heartbeat when unchanged (first week of month, scheduled only)
         if: ${{ steps.merge.outcome == 'success' && steps.validate.outcome == 'success' && steps.merge.outputs.all_ok == 'true' && github.event_name == 'schedule' }}
@@ -311,6 +377,23 @@ jobs:
             git push origin HEAD:main
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Crawl newly promoted sources (follow-up dispatch)
+        # Promotion appended allowlist entries in the commit above;
+        # this run's crawl matrix was planned before they existed,
+        # so dispatch one crawl-only run (auto-discovery inputs
+        # false => no recursion) restricted to the new source ids.
+        # It queues on the same concurrency group and publishes the
+        # new sources the same day; failures there persist health /
+        # hold back index data exactly like any other crawl run.
+        if: ${{ !cancelled() && steps.prospect.outcome == 'success' && steps.prospect.outputs.promoted_sources != '' && steps.commit-index.outputs.pushed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMOTED: ${{ steps.prospect.outputs.promoted_sources }}
+        run: |
+          set -euo pipefail
+          echo "dispatching follow-up crawl for newly promoted sources: $GH_PROMOTED"
+          gh workflow run crawl.yml --ref main -f sources="$GH_PROMOTED" -f full=true -f force_unpause=false -f discover=false -f trial_candidates=false -f promote_candidates=false -f auto_discovery=false
 
       - name: "Persist host health (partial failure: _state only)"
         # Partial crawl failure: index changes are held back, but

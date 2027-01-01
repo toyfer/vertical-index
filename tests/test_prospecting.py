@@ -616,6 +616,258 @@ class TestPromoteExpireDemote(ProspectCase):
         self.assertEqual(len(res["promoted"]), 25)
 
 
+class TestBroadAutoDiscovery(ProspectCase):
+    """Unbounded frontier: every discovered public host persists
+    and is queued; auto seeds are inferred from inbound links;
+    priority only orders the per-run trial batch."""
+
+    def _write_conditional(self, links_by_host):
+        # links: source "example" pages -> external targets
+        entries = {}
+        for i, (host, urls) in enumerate(sorted(links_by_host.items())):
+            origin = "https://docs.example/3/origin%d" % i
+            entries["https://docs.example/3/origin%d" % i] = {
+                "etag": '"x"', "final_url": origin,
+                "links": list(urls)}
+        sdir = self.root / "_state"
+        sdir.mkdir(parents=True, exist_ok=True)
+        (sdir / "conditional.json").write_text(json.dumps({
+            "schema_version": 1, "sources": {"example": entries}}),
+            encoding="utf-8")
+
+    def test_all_outbound_hosts_persist_with_auto_seeds(self):
+        self._write_conditional({
+            "docs.other.example": [
+                "https://docs.other.example/guide/start",
+                "https://docs.other.example/guide/next",
+                "https://docs.other.example/guide/deep/page"],
+            "github.com": ["https://github.com/some/project",
+                           "https://github.com/other/repo"],
+            "obscure.example": ["https://obscure.example/only"],
+            "self.example": ["https://docs.example/3/selflink"],
+        })
+        state, summary = prospect.discover(self.root, NOW,
+                                           settings=self.settings)
+        # No category exclusion: platform and obscure hosts persist.
+        gh = self.card(state, "github.com")
+        self.assertIn("outbound_link", gh["provenance"])
+        self.assertTrue(gh["auto_discovery"]["seed_url"].startswith("https://"))
+        self.assertEqual(gh["auto_discovery"]["inferred_prefixes"], ["/"])
+        self.card(state, "obscure.example")
+        docs = self.card(state, "docs.other.example")
+        self.assertEqual(docs["path_prefixes"], ["/guide/"])
+        self.assertIn("auto_candidate", docs["provenance"])
+        self.assertEqual(summary["observations"]["auto_seeds"], 3)
+        # Self-links are not candidate evidence.
+        active = self.card(state, "docs.example")
+        self.assertEqual(active.get("inlinks"), [])
+        self.assertEqual(prospect.validate_state(state), [])
+
+    def test_infer_auto_seed_clusters_and_https_upgrade(self):
+        seed, prefixes, stats = prospect.infer_auto_seed([
+            "https://developer.example/docs/devtools/css",
+            "https://developer.example/docs/extensions/page",
+            "https://developer.example/docs/home",
+            "http://developer.example/about"])
+        self.assertEqual(prefixes, ["/docs/"])
+        self.assertTrue(seed.startswith("https://developer.example/docs/"))
+        # Root-file cluster (PEP-style) -> "/" scope, real target seed.
+        seed, prefixes, _s = prospect.infer_auto_seed([
+            "https://peps.example/pep-0001",
+            "https://peps.example/pep-0008",
+            "https://peps.example/pep-0020"])
+        self.assertEqual(prefixes, ["/"])
+        self.assertTrue(seed.startswith("https://peps.example/pep-"))
+        # http-only targets upgrade to an https seed (trial probes it).
+        seed, prefixes, _s = prospect.infer_auto_seed([
+            "http://old.example/manuals/start.html"])
+        self.assertEqual(seed, "https://old.example/manuals/start.html")
+        self.assertEqual(prefixes, ["/"])
+        # No usable target -> no seed (card stays queued, unseeded).
+        seed, prefixes, _s = prospect.infer_auto_seed(
+            ["mailto:someone@example.com"])
+        self.assertIsNone(seed)
+        self.assertEqual(prefixes, [])
+
+    def test_seed_list_txt_and_json(self):
+        txt = self.root / "seeds.txt"
+        txt.write_text("# comment\nlisted.example/docs/\n"
+                       "http://plain.example/guide\n"
+                       "127.0.0.1/private\n", encoding="utf-8")
+        state, summary = prospect.discover(
+            self.root, NOW, settings=self.settings, seed_list_path=txt)
+        listed = self.card(state, "listed.example")
+        self.assertIn("seed_list", listed["provenance"])
+        self.assertEqual(listed["path_prefixes"], ["/docs/"])
+        plain = self.card(state, "plain.example")
+        self.assertIn("seed_list", plain["provenance"])
+        self.assertFalse(any(c["host"] == "127.0.0.1"
+                             for c in state["candidates"]))
+        self.assertEqual(summary["observations"]["seed_list"], 3)
+        js = self.root / "seeds.json"
+        js.write_text(json.dumps({"urls": ["https://json.example/api/"]}),
+                      encoding="utf-8")
+        state, _ = prospect.discover(
+            self.root, NOW, settings=self.settings, seed_list_path=js)
+        self.assertIn("seed_list",
+                      self.card(state, "json.example")["provenance"])
+
+    def test_priority_orders_but_never_excludes_platform(self):
+        self._write_conditional({
+            "docs.other.example": [
+                "https://docs.other.example/guide/a",
+                "https://docs.other.example/guide/b",
+                "https://docs.other.example/guide/c"],
+            "github.com": ["https://github.com/a/b"] * 3,
+        })
+        state, _ = prospect.discover(self.root, NOW, settings=self.settings)
+        docs = self.card(state, "docs.other.example")
+        gh = self.card(state, "github.com")
+        _s, reasons, _st = prospect._priority_components(gh)
+        self.assertIn("deprioritized:platform_host", reasons)
+        self.assertGreater(prospect._prospect_score(docs),
+                           prospect._prospect_score(gh))
+        # A big enough batch still reaches the platform host.
+        sel = prospect.select_trial_batch(
+            state, NOW, batch_size=50, settings=self.settings)
+        self.assertIn("github.com", sel["selected"])
+        top1 = prospect.select_trial_batch(
+            state, NOW, batch_size=1, settings=self.settings)
+        self.assertEqual(top1["selected"], ["docs.other.example"])
+        self.assertIn("github.com", top1["deferred"])
+
+    def test_batch_selector_skips_and_retries(self):
+        self.frontier_good()
+        state, _ = prospect.discover(self.root, NOW, settings=self.settings)
+        # second candidate host via observe + auto seed shape
+        prospect.observe(state, "second.example", NOW, "seed_list",
+                         seed_url="https://second.example/docs/")
+        prospect._refresh_card_derived(
+            self.card(state, "second.example"))
+        now = NOW
+        sel = prospect.select_trial_batch(state, now, batch_size=1,
+                                          settings=self.settings)
+        self.assertEqual(len(sel["selected"]), 1)
+        self.assertEqual(len(sel["deferred"]), 1)
+        # quarantined (unexpired) skipped; expired -> retry eligible
+        cand = self.card(state, "good.example")
+        cand["status"] = "quarantined"
+        cand["quarantine"] = {"reason": "robots_disallowed",
+                              "since": "2027-01-01T00:00:00Z",
+                              "until": "2027-01-31T00:00:00Z"}
+        sel = prospect.select_trial_batch(state, now, batch_size=5,
+                                          settings=self.settings)
+        self.assertNotIn("good.example", sel["selected"])
+        self.assertIn("good.example",
+                      [s["host"] for s in sel["skipped"]])
+        later = NOW + timedelta(days=31)
+        sel = prospect.select_trial_batch(state, later, batch_size=5,
+                                          settings=self.settings)
+        self.assertIn("good.example", sel["selected"])
+        # qualifying trial awaits promotion -> skipped; expired -> retry
+        cand["status"] = "trial"
+        cand["quarantine"] = None
+        cand["trial"] = {"decision": "qualify",
+                         "expires_at": "2027-01-15T00:00:00Z", "score": 0.9}
+        sel = prospect.select_trial_batch(state, NOW, batch_size=5,
+                                          settings=self.settings)
+        self.assertNotIn("good.example", sel["selected"])
+        sel = prospect.select_trial_batch(
+            state, NOW + timedelta(days=20), batch_size=5,
+            settings=self.settings)
+        self.assertIn("good.example", sel["selected"])
+        # cooldown / paused hosts skipped (never forced)
+        hosts_state = {
+            "second.example": {"health": {
+                "paused": False,
+                "cooldown_until": "2027-01-10T00:00:00Z"}},
+            "good.example": {"health": {"paused": True,
+                                        "cooldown_until": None}},
+        }
+        sel = prospect.select_trial_batch(
+            state, NOW, batch_size=5, hosts_state=hosts_state,
+            settings=self.settings)
+        self.assertEqual(sel["selected"], [])
+        reasons = {s["host"]: s["reasons"] for s in sel["skipped"]}
+        self.assertIn("host_cooldown", reasons["second.example"])
+        self.assertIn("host_paused", reasons["good.example"])
+
+    def test_unseeded_outbound_card_reported_no_seed(self):
+        card = prospect._new_card("bare.example", "2027-01-01T00:00:00Z")
+        card["inlinks"] = [{"origin_url": "https://docs.example/3/",
+                            "target_url": "https://bare.example/x",
+                            "source_id": "example"}]
+        card["discovered_urls"] = []
+        state = {"schema_version": 1, "candidates": [card]}
+        sel = prospect.select_trial_batch(state, NOW, batch_size=5,
+                                          settings=self.settings)
+        self.assertEqual(sel["selected"], [])
+        self.assertIn("no_seed", sel["skipped"][0]["reasons"])
+
+    def test_trial_cli_batch_and_max_seconds(self):
+        import contextlib
+        import io
+        self.write_frontiers([
+            {"name": "Good", "url": "https://good.example/docs/",
+             "path_prefixes": ["/docs/"]},
+            {"name": "Second", "url": "https://second.example/docs/",
+             "path_prefixes": ["/docs/"]},
+        ])
+        state, _ = prospect.discover(self.root, NOW, settings=self.settings)
+        prospect.save_state(self.root, state, NOW)
+        pages = {}
+        pages.update(good_site("good.example"))
+        pages.update(good_site("second.example"))
+        fetcher = fast(FakeFetcher(pages))
+        orig_fetcher, orig_fp = prospect._default_fetcher, \
+            prospect.load_index_fingerprints
+        prospect._default_fetcher = lambda _s: fetcher
+        prospect.load_index_fingerprints = lambda _r: {
+            "page_hashes": set(), "simhashes": set()}
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = prospect.main(
+                    ["--root", str(self.root), "trial",
+                     "--all-eligible", "--batch", "1", "--now",
+                     "2027-01-01T00:00:00Z"])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(len(payload["trials"]), 1)
+            self.assertEqual(len(payload["batch"]["deferred"]), 1)
+            state2 = prospect.load_state(self.root)
+            trialed = [c for c in state2["candidates"]
+                       if c["status"] == "trial"]
+            self.assertEqual(len(trialed), 1)
+            # --max-seconds 0 defers everything, changes nothing trialed
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = prospect.main(
+                    ["--root", str(self.root), "trial",
+                     "--all-eligible", "--batch", "5", "--max-seconds", "0",
+                     "--now", "2027-01-01T00:00:00Z"])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(payload["trials"], [])
+            self.assertEqual(len(payload["batch"]["deferred"]), 1)
+        finally:
+            prospect._default_fetcher = orig_fetcher
+            prospect.load_index_fingerprints = orig_fp
+
+    def test_deterministic_repeated_discover_with_outbound(self):
+        self._write_conditional({
+            "docs.other.example": [
+                "https://docs.other.example/guide/a",
+                "https://docs.other.example/guide/b"]})
+        state, _ = prospect.discover(self.root, NOW, settings=self.settings)
+        prospect.save_state(self.root, state, NOW)
+        first = (self.root / "_state" / "candidates.json").read_bytes()
+        state2, _ = prospect.discover(self.root, NOW, settings=self.settings)
+        prospect.save_state(self.root, state2, NOW)
+        second = (self.root / "_state" / "candidates.json").read_bytes()
+        self.assertEqual(first, second)
+
+
 class TestValidateIntegration(ProspectCase):
     def test_crawler_validate_flags_bad_candidates(self):
         state, _ = self.discover_good()

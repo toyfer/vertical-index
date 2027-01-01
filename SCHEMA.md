@@ -868,8 +868,21 @@ sorted, 2-space — deterministic for a fixed `--now` and inputs):
   `rejected` | `demoted`. `rejected` is the permanent removals
   guard; `demoted` applies only to auto-promoted sources.
 - `provenance[]`: subset of `manual_seed` | `frontier_list` |
-  `outbound_link` | `sitemap` | `llms_txt` | `query_miss`.
+  `outbound_link` | `sitemap` | `llms_txt` | `query_miss` |
+  `seed_list` | `auto_candidate`.
   (`free_search_signal` from DESIGN §11.2.1 is not implemented.)
+- `auto_discovery{}` or `null`: for outbound-only cards, the
+  automatically inferred seed (`seed_url`, a real observed target
+  upgraded to https when only http was observed),
+  `inferred_prefixes[]` (link-cluster scope: a specific prefix
+  only when >= half the distinct targets sit under it with
+  support >= 2, else `/`), `targets_considered`, `prefix_support`,
+  `distinct_origin_pages`, `distinct_sources`, `https_targets`,
+  `materialized_at`. Priority ordering components themselves
+  (frequent/multiple inlinks, docs-like host/path bonuses,
+  platform deprioritisation, age) are recomputed deterministically
+  in `prospect.py` (`_priority_components`) -- they order the
+  trial queue, they never exclude a host.
 - `seed_observations[]`: deduplicated `{url, kind, category,
   source_id, name}` for `manual_seed` + `frontier_list` seeds.
 - `inlinks[]`: deduplicated `{origin_url, target_url, source_id}`
@@ -931,7 +944,16 @@ evidence already persisted by crawls — per-run
 `results/crawl-latest.json` and workflow artifact `result.json`),
 manifest `allowlist_out` audit items, and stored conditional-GET
 links; plus an optional query-misses file whose **query text is
-never read** (only explicit URL fields). With `--fetch-signals`
+never read** (only explicit URL fields) and an optional operator
+seed list (`--seed-list`: text, one URL/domain per line with `#`
+comments, or JSON `urls`/`seeds`; normalised to https). Every
+discovered public host is persisted as a candidate card (no
+category exclusion; only non-public hosts, non-http(s) targets
+and `removals.json` matches are refused/rejected), and
+outbound-only cards are materialised with `auto_candidate` seed
+observations inferred from their inbound-link clusters
+(self-links where origin host == target host are not candidate
+evidence and are skipped). With `--fetch-signals`
 (and optionally `--fetch-discovery-docs`) each targeted
 candidate additionally gets a robots fetch (fail-closed), one
 robots-checked seed probe (meta/X-Robots-Tag/max-snippet/TDM
@@ -940,6 +962,24 @@ sitemap (robots entries or `/sitemap.xml`, one index level,
 bounded) / `llms.txt` link evidence. No fetch ever follows a
 candidate link outside its own host during prospecting, and
 private/loopback hosts are refused as observation targets.
+
+**Trial queue / batch** (`select_trial_batch`, used by
+`trial --all-eligible [--batch N] [--max-seconds S]`): the
+persisted candidate pool is an unbounded queue. Eligibility is
+status/retry/cooldown only (active/rejected/demoted never;
+quarantined until expiry, then retry; qualifying unexpired
+trials await promotion; expired trials re-trial; paused/
+in-cooldown hosts from `_state/hosts.json` honoured, never
+forced; unseeded outbound-only cards reported `no_seed`).
+Eligible hosts are ordered by `_prospect_score` priority plus a
+capped age bonus (score is ordering-only: curated seeds,
+repeated independent inlinks, https targets, docs-like bonuses;
+platform-style hosts deprioritised by 0.25 but never excluded),
+then host name. `--batch` (default
+`settings.trial_batch_size`, 5) caps how many are trialled in
+this run -- the remainder are reported `deferred` and stay
+queued; this operational per-run bound is **not** a corpus,
+candidate-count or promotion cap at any level.
 
 **Trial** (`trial --host H|--all-eligible [--max-pages N]`,
 N in 1..30, default settings 20): seeds the normal
@@ -972,7 +1012,11 @@ is rewritten (existing entries byte-content unchanged),
 `active` with `promotion{auto:true}`. The source publishes
 data only from the next crawl that selects it
 (`build_catalog` skips manifest-less sources meanwhile);
-trial records are never published directly.
+trial records are never published directly. In the scheduled
+workflow the merge job dispatches a crawl-only follow-up run
+for the newly promoted source ids right after committing, so
+publication normally lands the same day; that follow-up run has
+all auto-discovery inputs false and cannot recurse.
 
 **Demotion** (`demote`, dry-run unless `--apply`): only
 auto-promoted cards (`promotion.auto`) can demote, on removals
