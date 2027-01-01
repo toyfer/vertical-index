@@ -3943,7 +3943,37 @@
           "https://doc.rust-lang.org/stable/book",
           "https://doc.rust-lang.org/stable/book/appendix-06-translation.html"
         ],
-        "updated_at": "2027-01-01T13:20:15Z"
+        "updated_at": "2027-01-01T13:24:53Z"
+      },
+      "https://doc.rust-lang.org/stable/book/appendix-05-editions.html": {
+        "canonical_url": "https://doc.rust-lang.org/stable/book/appendix-05-editions.html",
+        "etag": "\"3747a93dff8345e6f87fb234c54f1442\"",
+        "final_url": "https://doc.rust-lang.org/stable/book/appendix-05-editions.html",
+        "last_modified": "Thu, 24 Dec 2026 13:57:17 GMT",
+        "links": [
+          "https://doc.rust-lang.org/stable/book/print.html"
+        ],
+        "updated_at": "2027-01-01T13:24:53Z"
+      },
+      "https://doc.rust-lang.org/stable/book/appendix-06-translation.html": {
+        "canonical_url": "https://doc.rust-lang.org/stable/book/appendix-06-translation.html",
+        "etag": "\"9754634730dbc2a1e67c8ee84f928659\"",
+        "final_url": "https://doc.rust-lang.org/stable/book/appendix-06-translation.html",
+        "last_modified": "Thu, 24 Dec 2026 13:57:17 GMT",
+        "links": [
+          "https://doc.rust-lang.org/stable/book/print.html"
+        ],
+        "updated_at": "2027-01-01T13:24:53Z"
+      },
+      "https://doc.rust-lang.org/stable/book/ch01-01-installation.html": {
+        "canonical_url": "https://doc.rust-lang.org/stable/book/ch01-01-installation.html",
+        "etag": "\"c9d14b585b5388af84460909cfbbdc69\"",
+        "final_url": "https://doc.rust-lang.org/stable/book/ch01-01-installation.html",
+        "last_modified": "Thu, 24 Dec 2026 13:57:17 GMT",
+        "links": [
+          "https://doc.rust-lang.org/stable/book/print.html"
+        ],
+        "updated_at": "2027-01-01T13:24:53Z"
       }
     },
     "docs-docker-com": {
@@ -20324,5 +20354,5 @@
       }
     }
   },
-  "updated_at": "2027-01-01T13:20:20Z"
+  "updated_at": "2027-01-01T13:24:53Z"
 }

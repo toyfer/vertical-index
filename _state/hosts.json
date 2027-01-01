@@ -362,9 +362,9 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:20:15Z",
+        "last_checked_at": "2027-01-01T13:24:53Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:20:15Z",
+        "last_success_at": "2027-01-01T13:24:53Z",
         "pause_reason": null,
         "paused": false
       },
@@ -814,5 +814,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2027-01-01T13:20:20Z"
+  "updated_at": "2027-01-01T13:24:53Z"
 }

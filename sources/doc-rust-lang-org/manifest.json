@@ -1,5 +1,5 @@
 {
-  "built_at": "2027-01-01T13:20:15Z",
+  "built_at": "2027-01-01T13:24:53Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -82,15 +82,15 @@
   "snippet_max_chars": 240,
   "source_id": "doc-rust-lang-org",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2027-01-01T13:20:15Z",
+  "updated_at": "2027-01-01T13:24:53Z",
   "versions": [
     {
-      "built_at": "2027-01-01T13:20:15Z",
+      "built_at": "2027-01-01T13:24:53Z",
       "counts": {
         "failed": 0,
-        "fetched": 1,
-        "not_modified": 3,
-        "skipped": 4
+        "fetched": 4,
+        "not_modified": 0,
+        "skipped": 40
       },
       "crawl": {
         "discovery": {
@@ -126,28 +126,28 @@
           "sitemap_truncated": false,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2027-01-01T13:20:17Z",
-        "fetched_to": "2027-01-01T13:20:23Z",
+        "fetched_from": "2027-01-01T13:24:55Z",
+        "fetched_to": "2027-01-01T13:25:01Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "660f5a397e93b4ea2ee44a223bcdf83e",
         "requests": 9
       },
       "diff": {
-        "added": 3,
+        "added": 17,
         "changed": 0,
         "removed": 0,
-        "unchanged": 0
+        "unchanged": 3
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 804,
+          "bytes": 3225,
           "path": "sources/doc-rust-lang-org/versions/current/docs.jsonl.gz",
-          "records": 3,
-          "sha256": "e000e8f3aa2701d3dbde2b67a9db608e4578dd2a39221f55f76c1f51a9da2020"
+          "records": 20,
+          "sha256": "f5e3254482c6b3427ac7cc3d770fbfae6d9cae4522a8fcd75a075e0e86506794"
         }
       ],
       "index_schema": 2,
@@ -173,8 +173,12 @@
       },
       "skipped": [
         {
-          "count": 3,
+          "count": 38,
           "reason": "allowlist_out"
+        },
+        {
+          "count": 1,
+          "reason": "disallowed_path"
         },
         {
           "count": 1,
@@ -195,6 +199,150 @@
           "url": "https://rust-book.cs.brown.edu/"
         },
         {
+          "reason": "allowlist_out",
+          "url": "https://forge.rust-lang.org/infra/other-installation-methods.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.rust-lang.org/tools/install"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://rust-lang.github.io/rustup/installation/windows-msvc.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.rust-lang.org/community"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.rust-lang.org/tools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-lang/book/issues?q=is%3Aopen%20is%3Aissue%20label%3ATranslations"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-br/rust-book-pt-br"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/nunojesus/rust-book-pt-pt"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/KaiserY/trpl-zh-cn"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/gnu4cn/rust-lang-Zh_CN"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-tw/book-tw"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://rust-lang-ua.github.io/rustbook_ukrainian"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/thecodix/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/ManRR/rust-book-es"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/RustLangES/rust-book-es"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-lang-ru/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-kr/doc.rust-kr.org"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-lang-ja/book-ja"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/Jimskapt/rust-book-fr"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/paytchoo/book-pl"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/agentzero1/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/josephace135/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/psychoslave/Rust-libro"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/TChatzigiannakis/rust-book-greek"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/sebras/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/RustFarsi/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/persian-rust/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-lang-de/rustbook-de"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/venkatarun95/rust-book-hindi"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-lang-th/book-th"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/DanKHansen/book-dk"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rust-lang-uz/book"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/tuanemdev/rust-book-vn"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://nixxo.github.io/rust-lang-book-it"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/IsmailHosenIsmailJames/rust-book-bn"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://doc.rust-lang.org/stable/edition-guide"
+        },
+        {
           "canonical_url": "https://doc.rust-lang.org/stable/book/print.html",
           "final_url": "https://doc.rust-lang.org/stable/book/print.html",
           "reason": "noindex",
@@ -202,13 +350,13 @@
         }
       ],
       "skipped_items_truncated": false,
-      "snapshot_commit": "13d9b54f28417a3578a47c83b0e3f48371ceefe4",
+      "snapshot_commit": "5e5d06a91d28e06e344e1d6597ba44ce58efd268",
       "stats": {
-        "docs": 1,
-        "gzip_bytes": 804,
+        "docs": 4,
+        "gzip_bytes": 3225,
         "noheadings_fallback": 0,
-        "sections": 3,
-        "uncompressed_bytes": 2885
+        "sections": 20,
+        "uncompressed_bytes": 21567
       },
       "version": "current"
     }
