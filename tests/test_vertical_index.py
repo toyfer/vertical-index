@@ -1581,11 +1581,33 @@ class TestP1Profiles(unittest.TestCase):
             "sqlite-org": (70, "links", 3),
             "typescriptlang-org": (70, "links", 3),
         }
-        self.assertEqual({c["id"] for c in allow["sources"]}, set(expected))
+        ids = {c["id"] for c in allow["sources"]}
+        self.assertTrue(set(expected) <= ids)
+        # Recurring auto-discovery adds sources automatically every
+        # run; pinning the exact id set here would break the very
+        # next (follow-up) crawl's prepare tests (live finding:
+        # follow-up dispatch 53163279893 failed on the two new
+        # promotions). Extra ids must therefore be auto-promoted
+        # candidate cards and carry the generated-entry profile
+        # (70 pages / llms links / depth 3, asserted below); the
+        # manifest/record checks further down re-engage on their
+        # own once each first crawl lands.
+        extras = ids - set(expected)
+        if extras:
+            cand_path = repo / "_state" / "candidates.json"
+            self.assertTrue(cand_path.exists())
+            cards = json.loads(cand_path.read_text(encoding="utf-8"))
+            auto_ids = {c.get("source_id")
+                        for c in cards.get("candidates", [])
+                        if (c.get("promotion") or {}).get("auto")}
+            self.assertTrue(extras <= auto_ids,
+                            "non-auto-promoted extra sources: %r"
+                            % (extras - auto_ids,))
         for cfg in allow["sources"]:
             with self.subTest(source=cfg["id"]):
                 eff, pid = crawler.profile_and_id(cfg, allowlist=allow)
-                max_pages, llms, max_depth = expected[cfg["id"]]
+                max_pages, llms, max_depth = expected.get(
+                    cfg["id"], (70, "links", 3))
                 self.assertEqual(eff["budget"]["max_pages"], max_pages)
                 self.assertEqual(eff["budget"]["delay_seconds"], 1.0)
                 self.assertEqual(eff["budget"]["requests_per_second"], 1.0)
