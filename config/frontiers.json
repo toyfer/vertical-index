@@ -39,9 +39,9 @@
           ],
           "name": "The Rust Programming Language (Book)",
           "path_prefixes": [
-            "/book/"
+            "/doc/stable/book/"
           ],
-          "url": "https://doc.rust-lang.org/book/"
+          "url": "https://doc.rust-lang.org/doc/stable/book/"
         }
       ],
       "id": "programming",

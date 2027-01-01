@@ -287,49 +287,6 @@
     },
     {
       "hosts": [
-        "doc.rust-lang.org"
-      ],
-      "id": "doc-rust-lang-org",
-      "languages": [
-        "en"
-      ],
-      "license": {
-        "attribution": "doc.rust-lang.org",
-        "id": "unknown",
-        "url": "https://doc.rust-lang.org/book"
-      },
-      "max_pages": 70,
-      "max_response_bytes": 2000000,
-      "name": "The Rust Programming Language (Book)",
-      "path_prefixes": [
-        "/book/"
-      ],
-      "profile": {
-        "budget": {
-          "max_pages": 70
-        },
-        "discovery": {
-          "llms_txt": "links",
-          "max_depth": 3,
-          "sitemap": "auto"
-        }
-      },
-      "rate_limit": {
-        "delay_seconds": 1.0,
-        "max_redirects": 5,
-        "requests_per_second": 1,
-        "timeout_seconds": 18
-      },
-      "seeds": [
-        "https://doc.rust-lang.org/book"
-      ],
-      "status": "active",
-      "strip_www": true,
-      "trailing_slash": "strip",
-      "version": "current"
-    },
-    {
-      "hosts": [
         "docs.docker.com"
       ],
       "id": "docs-docker-com",
@@ -584,6 +541,49 @@
       },
       "seeds": [
         "https://www.typescriptlang.org/docs"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "doc.rust-lang.org"
+      ],
+      "id": "doc-rust-lang-org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "doc.rust-lang.org",
+        "id": "unknown",
+        "url": "https://doc.rust-lang.org/doc/stable/book"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "The Rust Programming Language (Book)",
+      "path_prefixes": [
+        "/doc/stable/book/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://doc.rust-lang.org/doc/stable/book"
       ],
       "status": "active",
       "strip_www": true,

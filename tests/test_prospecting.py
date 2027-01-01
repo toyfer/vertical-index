@@ -230,6 +230,20 @@ class TestDiscover(ProspectCase):
         prospect._refresh_card_derived(card)
         self.assertEqual(card["path_prefixes"], ["/docs/", "/ref/"])
 
+    def test_infer_path_prefixes_directory_semantics(self):
+        # Directory seeds contribute their full path; file-like
+        # seeds contribute the parent directory (live S1 finding:
+        # /doc/stable/book/ must not widen to /doc/stable/).
+        got = prospect.infer_path_prefixes([
+            "https://doc.example/doc/stable/book/",
+            "https://doc.example/doc/stable/book",
+            "https://doc.example/docs.html",
+            "https://doc.example/rfc/rfc9110.html",
+            "https://doc.example/3/",
+            "https://doc.example/",
+        ])
+        self.assertEqual(got, ["/", "/3/", "/doc/stable/book/", "/rfc/"])
+
     def test_query_miss_urls_only_never_query_text(self):
         qfile = self.root / "misses.json"
         qfile.write_text(json.dumps({"misses": [{

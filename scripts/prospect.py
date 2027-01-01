@@ -332,18 +332,30 @@ def _transition(card, to_status, now_iso, reason):
         {"from": frm, "to": to_status, "at": now_iso, "reason": reason})
 
 
+_FILE_SUFFIXES = {"html", "htm", "php", "asp", "aspx", "xml", "txt",
+                  "md", "json", "pdf"}
+
+
 def infer_path_prefixes(urls):
-    """Propose path prefixes from example URLs: first two segments."""
+    """Propose path prefixes from curated seed URLs: the seed's
+    directory path. A directory-like seed contributes its full path
+    (trailing slash ensured); a file-like seed (known file suffix)
+    contributes its parent directory. (Live S1 finding: the old
+    first-two-segments rule turned https://doc.rust-lang.org/doc/
+    stable/book/ into /doc/stable/, widening scope beyond the book,
+    and turned file seeds into file-as-prefix junk.)"""
     out = set()
     for u in urls or []:
-        path = urlsplit(u or "").path or "/"
-        segs = [s for s in path.split("/") if s]
-        if not segs:
-            out.add("/")
-        elif len(segs) >= 2:
-            out.add("/" + "/".join(segs[:2]) + "/")
+        path = (urlsplit(u or "").path or "/").rstrip("/")
+        if not path.startswith("/"):
+            path = "/" + path
+        last = path.rsplit("/", 1)[-1]
+        suffix = last.rsplit(".", 1)[-1].lower() if "." in last else ""
+        if suffix in _FILE_SUFFIXES:
+            parent = path.rsplit("/", 1)[0]
+            out.add(parent + "/" if parent else "/")
         else:
-            out.add("/" + segs[0] + "/")
+            out.add(path + "/" if path != "/" else "/")
     return sorted(out)
 
 

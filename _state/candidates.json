@@ -286,8 +286,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": "2027-01-01T13:02:08Z",
-      "last_seen_at": "2027-01-01T13:02:08Z",
+      "last_checked_at": "2027-01-01T13:09:42Z",
+      "last_seen_at": "2027-01-01T13:09:30Z",
       "license": {
         "attribution": "doc.rust-lang.org",
         "id": "unknown",
@@ -296,11 +296,11 @@
       "license_status": "unknown",
       "name": "The Rust Programming Language (Book)",
       "path_prefixes": [
-        "/book/"
+        "/doc/stable/book/"
       ],
       "promotion": {
         "auto": true,
-        "promoted_at": "2027-01-01T13:03:18Z",
+        "promoted_at": "2027-01-01T13:10:01Z",
         "provenance": [
           "frontier_list",
           "sitemap"
@@ -321,7 +321,7 @@
           "kind": "frontier_list",
           "name": "The Rust Programming Language (Book)",
           "source_id": null,
-          "url": "https://doc.rust-lang.org/book"
+          "url": "https://doc.rust-lang.org/doc/stable/book"
         }
       ],
       "signals": {
@@ -336,7 +336,7 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetched_at": "2027-01-01T13:09:42Z",
           "http_status": 200,
           "sha256": "dae41fec95ee80cb3aac8d7cb82836183d33b1a5f22f5257d845c8544fa8420d",
           "verdict": "allowed"
@@ -370,12 +370,30 @@
           "from": "trial",
           "reason": "auto_promoted",
           "to": "active"
+        },
+        {
+          "at": "2027-01-01T13:09:30Z",
+          "from": "active",
+          "reason": "withdrawn_seed_redirect_out_of_prefix",
+          "to": "candidate"
+        },
+        {
+          "at": "2027-01-01T13:09:42Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:10:01Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
         }
       ],
       "trial": {
-        "decided_at": "2027-01-01T13:01:23Z",
+        "decided_at": "2027-01-01T13:09:42Z",
         "decision": "qualify",
-        "expires_at": "2027-01-15T13:01:23Z",
+        "expires_at": "2027-01-15T13:09:42Z",
         "extractable_pages": 5,
         "failed": {},
         "pages_cap": 20,
@@ -404,7 +422,7 @@
           "max_depth_exceeded": 1,
           "noindex": 1
         },
-        "started_at": "2027-01-01T13:01:23Z"
+        "started_at": "2027-01-01T13:09:42Z"
       }
     },
     {
@@ -1972,5 +1990,5 @@
     }
   ],
   "schema_version": 1,
-  "updated_at": "2027-01-01T13:03:18Z"
+  "updated_at": "2027-01-01T13:10:01Z"
 }

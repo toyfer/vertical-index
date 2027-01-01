@@ -331,6 +331,13 @@ jobs:
             echo "no host-health changes to commit"
           else
             git commit -m "chore(state): persist crawler host health [skip ci]"
+            # Held-back merge/build output is still unstaged in the
+            # worktree and would block the rebase (live finding:
+            # run 53142464770 died with "cannot rebase: unstaged
+            # changes" and persisted nothing). Discard it -- on a
+            # partial failure only the _state commit is pushed.
+            git checkout -- .
+            git clean -fd sources artifacts
             git fetch origin main
             git rebase origin/main || { git rebase --abort; exit 1; }
             git push origin HEAD:main
