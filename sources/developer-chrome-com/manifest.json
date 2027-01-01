@@ -1,0 +1,1113 @@
+{
+  "built_at": "2027-01-01T16:07:29Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 280,
+      "max_pages": 70,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 3,
+      "seeds": [
+        "https://developer.chrome.com/docs/devtools"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "developer.chrome.com",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "developer.chrome.com",
+        "id": "unknown",
+        "url": "https://developer.chrome.com/docs/devtools"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "developer.chrome.com"
+      ],
+      "include_path_prefixes": [
+        "/docs/"
+      ],
+      "path_prefixes": [
+        "/docs/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "f648f93d67c13641ad8d984f95804953",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 2,
+  "snippet_max_chars": 240,
+  "source_id": "developer-chrome-com",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2027-01-01T16:07:29Z",
+  "versions": [
+    {
+      "built_at": "2027-01-01T16:07:29Z",
+      "counts": {
+        "failed": 1,
+        "fetched": 70,
+        "not_modified": 0,
+        "skipped": 423
+      },
+      "crawl": {
+        "discovery": {
+          "discovered_in_scope": 0,
+          "discovered_out_of_scope": 0,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {
+            "http_404": 1
+          },
+          "llms_fetches": 1,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 0,
+          "llms_links": 0,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 3,
+          "profile_excluded": 0,
+          "profile_id": "f648f93d67c13641ad8d984f95804953",
+          "seeds": 1,
+          "sitemap_duplicates": 0,
+          "sitemap_entries": 0,
+          "sitemap_errors": {
+            "timeout": 3
+          },
+          "sitemap_fetches": 4,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 0,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 0,
+          "sitemap_truncated": false,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2027-01-01T16:07:31Z",
+        "fetched_to": "2027-01-01T16:08:55Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "f648f93d67c13641ad8d984f95804953",
+        "requests": 91
+      },
+      "diff": {
+        "added": 1053,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0
+      },
+      "failed": [
+        {
+          "count": 1,
+          "reason": "http_404"
+        }
+      ],
+      "failed_items": [
+        {
+          "canonical_url": "https://developer.chrome.com/docs/devtools/animations",
+          "final_url": "https://developer.chrome.com/docs/devtools/animations",
+          "reason": "http_404",
+          "status": 404,
+          "url": "https://developer.chrome.com/docs/devtools/animations"
+        }
+      ],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 199172,
+          "path": "sources/developer-chrome-com/versions/current/docs.jsonl.gz",
+          "records": 1053,
+          "sha256": "276d65d77e20ff715a3a7158df45ff303ad12a0657f3180c3ebfb39c2f6945dd"
+        }
+      ],
+      "index_schema": 2,
+      "profile_id": "f648f93d67c13641ad8d984f95804953",
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
+      "skipped": [
+        {
+          "count": 301,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 37,
+          "reason": "disallowed_path"
+        },
+        {
+          "count": 4,
+          "reason": "duplicate"
+        },
+        {
+          "count": 81,
+          "reason": "max_pages_exceeded"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.google.com/chrome"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://crbug.com/new"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://twitter.com/ChromeDevTools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://stackoverflow.com/questions/ask?tags=google-chrome-devtools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/GoogleChrome/developer.chrome.com/issues/new/choose"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chromiumdev.slack.com/messages/devtools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developers.google.com/site-policies"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chrome.dev/devtools-ai-quickstart"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chrome.dev/cinemai/devtools/hangar"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chrome.dev/cinemai/devtools/overflow"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chrome.dev/cinemai/devtools"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://crbug.com/364805393"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://twitter.com/matthiasrohmer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/matthiasrohmer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.linkedin.com/in/matthias-rohmer-b09191b0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bsky.app/profile/matthiasrohmer.bsky.social"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/zapata131"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.linkedin.com/in/zapata131"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bsky.app/profile/zapata131.bsky.social"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.zapata131.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://nodejs.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.npmjs.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.google.com/intl/de/chrome"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://antigravity.google/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://antigravity.google/docs/browser-subagent"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://claude.com/plugins/chrome-devtools-mcp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp?tab=readme-ov-file"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developers.google.com/knowledge/mcp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.linkedin.com/in/dale-st-marthe"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/sofiayem"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/lcp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/cls"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/inp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/vitals"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/optimize-lcp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/optimize-inp"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/optimize-cls"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://twitter.com/kaycebasques"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/kaycebasques"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.w3.org/TR/html401/present/frames.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://html.spec.whatwg.org/multipage/origin.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/API/Document_Object_Model/Introduction"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/content"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/source-maps"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://groups.google.com/forum"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chrome.dev/devtools-network-activity/getstarted.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Caching"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/uses-long-cache-ttl"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://support.microsoft.com/windows/file-explorer-in-windows-ef370130-1cca-9dc5-e0df-2f7416fe1cb1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://support.apple.com/guide/mac-help/organize-your-files-in-the-finder-mchlp2605/mac"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/API/Document_Object_Model"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/API/Window"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/progressive-web-apps"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/add-manifest"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/maskable-icon"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/customize-install"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/app-shortcuts"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://chrome.dev/devtools-protocol-handler"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/push-notifications-overview"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/push-notifications-how-push-works"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/articles/service-worker-lifecycle"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/API/Cache"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developers.google.com/web/fundamentals/glossary"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://fetch.spec.whatwg.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bugs.chromium.org/p/chromium/issues/detail?id=796060"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://stackoverflow.com/q/39109789/385997"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/learn/forms/autofill"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://support.google.com/chrome/answer/142893"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://rsolomakhin.github.io/autofill"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://twitter.com/sw12"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/samdutton"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://techhub.social/@samdutton"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bsky.app/profile/samdutton.bsky.social"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://samdutton.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/samesite-cookies-explained"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/what-is-mixed-content"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/coop-coep"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/CORS/Errors"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://quirks.spec.whatwg.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/CSP"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/HTML/Attributes/autocomplete"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/why-https-matters"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developers.google.com/privacy-sandbox/cookies/temporary-exceptions/grace-period"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developers.google.com/privacy-sandbox/cookies/temporary-exceptions/heuristics-based-exceptions"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://letsencrypt.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://twitter.com/jecfish"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/jecfish"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bsky.app/profile/jec.fish"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://jec.fish/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://youtu.be/e1gAyQuIFQo"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/user-location"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://web.dev/device-orientation"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/API/Navigator/hardwareConcurrency"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://emscripten.org/docs/porting/pthreads.html"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-grounded-real-world"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-insights-sidebar"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-125"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-modern-web-debugging"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-better-angular-debugging"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-tips-33"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-65"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/estimating-available-storage-space"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-90"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-116"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-119"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/install-element-ot"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/articles/idle-detection"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/anchor-positioning-api"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-tips-35"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/cascade-layers"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/css-in-js"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/auto-dark-theme"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/discover"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-chrome-117"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/csp-issues"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/sourcemaps"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/devtools/evaluate-performance"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-88"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/extend-recorder"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/devtools-realtime-cwv"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-83"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/mutation-events-deprecation"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/origintrials"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-94"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/inside-browser-part3"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/user-activation"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/sourcemappingurl-and-sourceurl-syntax-changed"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/nostate-prefetch"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-chrome-121"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-87"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://developer.chrome.com/blog/new-in-devtools-60"
+        },
+        {
+          "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "reason": "duplicate",
+          "url": "https://developer.chrome.com/docs/devtools/ai-assistance/network"
+        },
+        {
+          "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "reason": "duplicate",
+          "url": "https://developer.chrome.com/docs/devtools/ai-assistance/sources"
+        },
+        {
+          "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "reason": "duplicate",
+          "url": "https://developer.chrome.com/docs/devtools/ai-assistance/performance"
+        },
+        {
+          "canonical_url": "https://developer.chrome.com/docs/devtools/sources",
+          "final_url": "https://developer.chrome.com/docs/devtools/sources",
+          "reason": "duplicate",
+          "url": "https://developer.chrome.com/docs/devtools/javascript/sources"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/console/javascript"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/memory-problems/allocation-profiler"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/remote-debugging"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/best-practices/url-protocol-handler"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/workbox/service-worker-overview"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/workbox/understanding-storage-quota"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/rendering/emulate-css"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/rendering/apply-effects"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/android/trusted-web-activity"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/compute-pressure"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/lighthouse"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/preferences"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/css/print-preview"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/view-transitions"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/css/grid"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/css/color"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/privacy-sandbox/shared-storage"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/ignore-list"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/javascript/disable"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/throttling"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/search"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/reference/devtools_recorder"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/mv3/getstarted"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/webstore/about"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/shortcuts"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/puppeteer"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/performance/extension"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/performance/annotations"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/chrome-flags"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/third-party-origin-trials"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/origin-trial-troubleshooting"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/reference/manifest/background"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/develop/ui"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/reference/api/offscreen"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/reference/manifest/trial_tokens"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/reference/manifest"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/application/frames"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/chrome-variations"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/ai-assistance/data-usage-and-enterprise-controls"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/console/understand-messages"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/agents/use-cases/third-party-tools"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/crux/methodology"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/crux/methodology/dimensions"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/crux/methodology/metrics"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/crux/methodology/tools"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/lighthouse/performance"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/slow-css-selector"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/charset"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/document-latency"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/duplicated-javascript"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/font-display"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/forced-reflow"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/image-delivery"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/inp-breakdown"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/cls-culprit"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/lcp-breakdown"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/lcp-discovery"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/legacy-javascript"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/modern-http"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/network-dependency-tree"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/dom-size"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/viewport"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/render-blocking"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/third-parties"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/performance/insights/cache"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/console/live-expressions"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/dom/properties"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/developer-resources"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/workspace"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/experiments"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/ignore-list"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/devices"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/settings/locations"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/privacy-security/user-agent-client-hints"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/web-platform/prerender-pages"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules/crbug.com/new"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developer.chrome.com/docs/devtools/console/format-style"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "9f77c9fcc416133cb8c04bb5ead8843847b83b3f",
+      "stats": {
+        "docs": 70,
+        "gzip_bytes": 199172,
+        "noheadings_fallback": 0,
+        "sections": 1053,
+        "uncompressed_bytes": 1197574
+      },
+      "version": "current"
+    }
+  ]
+}

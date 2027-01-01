@@ -1,0 +1,1006 @@
+{
+  "built_at": "2027-01-01T16:07:26Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 280,
+      "max_pages": 70,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 3,
+      "seeds": [
+        "https://peps.python.org/"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "peps.python.org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "peps.python.org",
+        "id": "unknown",
+        "url": "https://peps.python.org/"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "peps.python.org"
+      ],
+      "include_path_prefixes": [
+        "/"
+      ],
+      "path_prefixes": [
+        "/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "45567c52de04a76dbea225637d0be42e",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 2,
+  "snippet_max_chars": 240,
+  "source_id": "peps-python-org",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2027-01-01T16:07:26Z",
+  "versions": [
+    {
+      "built_at": "2027-01-01T16:07:26Z",
+      "counts": {
+        "failed": 0,
+        "fetched": 70,
+        "not_modified": 0,
+        "skipped": 1180
+      },
+      "crawl": {
+        "discovery": {
+          "discovered_in_scope": 0,
+          "discovered_out_of_scope": 0,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {
+            "http_404": 1
+          },
+          "llms_fetches": 1,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 0,
+          "llms_links": 0,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 3,
+          "profile_excluded": 0,
+          "profile_id": "45567c52de04a76dbea225637d0be42e",
+          "seeds": 1,
+          "sitemap_duplicates": 0,
+          "sitemap_entries": 0,
+          "sitemap_errors": {
+            "http_404": 1
+          },
+          "sitemap_fetches": 1,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 0,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 0,
+          "sitemap_truncated": false,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2027-01-01T16:07:28Z",
+        "fetched_to": "2027-01-01T16:09:47Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "45567c52de04a76dbea225637d0be42e",
+        "requests": 143
+      },
+      "diff": {
+        "added": 1166,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0
+      },
+      "failed": [],
+      "failed_items": [],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 226752,
+          "path": "sources/peps-python-org/versions/current/docs.jsonl.gz",
+          "records": 1166,
+          "sha256": "9f74a9b37db40fe28a5f7d9900a5c090a4546a01d754b60a4afea71c6c03f62a"
+        }
+      ],
+      "index_schema": 2,
+      "profile_id": "45567c52de04a76dbea225637d0be42e",
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
+      "skipped": [
+        {
+          "count": 483,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 696,
+          "reason": "max_pages_exceeded"
+        },
+        {
+          "count": 1,
+          "reason": "not_html"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/peps"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/issues"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/c/ideas"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/c/typing"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/c/packaging"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/peps/pulls"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.python.org/psf/conduct"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/c/peps"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/mailman3/lists/python-dev.python.org"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/steering-council/issues/new/choose"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/typing-council/issues"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/3/reference/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/3/library/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://packaging.python.org/en/latest/specifications"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc2822.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://choosealicense.com/licenses/cc0-1.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/peps/issues"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/peps/blob/main/CONTRIBUTING.rst"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/developer-workflow/communication-channels/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.pypa.io/en/latest/specifications"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.pypa.io/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/devcycle"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/stdlibchanges"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/C11_%28C_standard_revision%29"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/104986"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-dev@python.org/thread/DSSGXU5LBCMKYMZBRVB6RF3YAB6ST5AV"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-dev@python.org/thread/T7WTUJ6TD3IGYGWV3M4PHJWNLM2WPZAW"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-dev@python.org/thread/OEQHRR2COYZDL6LZ42RBZOMIUB32WI34"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-committers@python.org/thread/K757345KX6W5ZLTWYBUXOXQTJJTL7GW5"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/cpython/actions/workflows/build.yml?query=branch%3Amain%20is%3Acompleted"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://buildbot.python.org/all"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/developer-workflow/porting"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/policies/fixed"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/faq/extended-security-updates"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/policies/modern"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/faq/windows"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bytecodealliance.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/WebAssembly/wasi-libc/issues/617"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.syllable.org/discussion.php?id=2320"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-committers@python.org/thread/V3OZPJGA5VJFYM6XYGPZIVPOIYKX6KTD"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/small-but-useful-change-to-pep-1-12/106250"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-dev@python.org/thread/KX3AS7QAY26QH3WIUAEOCCNXQ4V2TGGV"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pygments.org/docs/lexers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/en/master/usage/extensions/intersphinx.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://packaging.python.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typing.python.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/3/library/sqlite3.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://packaging.python.org/en/latest/specifications/core-metadata"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typing.python.org/en/latest/spec/distributing.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typing.python.org/en/latest/spec"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typing.python.org/en/latest/spec/meta.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typing.python.org/en/latest/spec/literal.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/3/library/typing.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/3/library/persistence.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docutils.sourceforge.io/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docutils.sourceforge.io/docs/ref/rst/restructuredtext.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/en/master/usage/restructuredtext/roles.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/voters"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/core-team/team-log"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.starvoting.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.starvoting.org/multi_winner"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devguide.python.org/core-developers/become-core-developer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/orgs/python/teams/python-core/members"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/pipermail/python-committers/2018-July/005664.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/python-governance-vote-december-2018-results/546"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/64971"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/72293/4"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/104607"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/formalize-the-concept-of-soft-deprecation-dont-schedule-removal-in-pep-387-backwards-compatibility-policy/27957"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/archives/list/python-dev@python.org/thread/YAZQHFUCYEYIX5MIG6LFJLCVQ5ORVUM6"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/pep-387-backwards-compatibilty-policy/4421"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/22042"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python/typeshed"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://discuss.python.org/t/27957"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/pipermail/python-dev/2017-May/147957.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/fr"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/ja"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/en"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.sphinx-doc.org/en/stable/intl.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc1123.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5646.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.python.org/pt-BR/3.6/library/stdtypes.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/mailman/listinfo/doc-sig"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pontoon.mozilla.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://zanata.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python-docs-translations"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://translations.python.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/python-docs-translations/dashboard"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.python.org/psf/contrib"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.python.org/psf/contrib/doc-contrib-form"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://mail.python.org/pipermail/python-ideas/2016-January/038010.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8000"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8002"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8016"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8100"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8101"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8102"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8103"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8104"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8105"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8106"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8107"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-8108"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0825"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0458"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0658"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0714"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0739"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0752"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0783"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0794"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0808"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0828"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0832"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0847"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0467"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0480"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0603"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0638"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0653"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0671"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0694"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0710"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0711"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0718"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0720"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0725"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0744"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0746"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0748"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0764"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0766"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0767"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0771"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0777"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0780"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0781"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0785"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0786"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0789"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0802"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0805"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0807"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0813"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0817"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0818"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0821"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0822"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0823"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0827"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0830"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0835"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0837"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0838"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0839"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0840"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0841"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0843"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0844"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0845"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0846"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0848"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0849"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0850"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0851"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0852"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0853"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0100"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0200"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0201"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0202"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0203"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0205"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0226"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0207"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0208"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0214"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0217"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0218"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0251"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0221"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0223"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0227"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0229"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0230"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0232"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0234"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0235"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0236"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0237"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://peps.python.org/pep-0238"
+        },
+        {
+          "canonical_url": "https://peps.python.org/api/peps.json",
+          "final_url": "https://peps.python.org/api/peps.json",
+          "reason": "not_html",
+          "url": "https://peps.python.org/api/peps.json"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "9f77c9fcc416133cb8c04bb5ead8843847b83b3f",
+      "stats": {
+        "docs": 70,
+        "gzip_bytes": 226752,
+        "noheadings_fallback": 0,
+        "sections": 1166,
+        "uncompressed_bytes": 1248866
+      },
+      "version": "current"
+    }
+  ]
+}

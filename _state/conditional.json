@@ -2,6 +2,1091 @@
   "schema_version": 1,
   "sources": {
     "cloudflare": {},
+    "developer-chrome-com": {
+      "https://developer.chrome.com/docs/crux": {
+        "canonical_url": "https://developer.chrome.com/docs/crux",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/crux",
+        "last_modified": "Thu, 08 Feb 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/crux/methodology",
+          "https://developer.chrome.com/docs/crux/methodology/dimensions",
+          "https://developer.chrome.com/docs/crux/methodology/metrics",
+          "https://developer.chrome.com/docs/crux/methodology/tools"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools",
+        "last_modified": "Thu, 01 Oct 2026 09:21:43 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/overview",
+          "https://developer.chrome.com/docs/devtools/release-notes",
+          "https://developer.chrome.com/docs/devtools/ai-assistance",
+          "https://developer.chrome.com/docs/devtools/agents/get-started",
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/devtools/sources",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/network/overview",
+          "https://developer.chrome.com/docs/devtools/network",
+          "https://developer.chrome.com/docs/devtools/dom",
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/changes",
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/memory",
+          "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+          "https://developer.chrome.com/docs/devtools/animations",
+          "https://developer.chrome.com/docs/devtools/recorder/overview",
+          "https://developer.chrome.com/docs/devtools/rendering",
+          "https://developer.chrome.com/docs/devtools/autofill",
+          "https://developer.chrome.com/docs/devtools/issues",
+          "https://developer.chrome.com/docs/devtools/security",
+          "https://developer.chrome.com/docs/devtools/media-panel",
+          "https://developer.chrome.com/docs/devtools/sensors",
+          "https://developer.chrome.com/docs/devtools/webauthn"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/agents/get-started": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/agents/get-started",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/agents/get-started",
+        "last_modified": "Wed, 13 May 2026 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/agents/get-started/configuration"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/agents/get-started/configuration": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/agents/get-started/configuration",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/agents/get-started/configuration",
+        "last_modified": "Mon, 12 Oct 2026 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/agents/use-cases/third-party-tools"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/ai-assistance": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance",
+        "last_modified": "Sun, 11 May 2025 00:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/ai-assistance/styling",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/network",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/sources",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/performance",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/get-started",
+          "https://developer.chrome.com/docs/devtools/settings/ai-innovations"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/ai-assistance/chat": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+        "last_modified": "Wed, 20 May 2026 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "https://developer.chrome.com/docs/devtools/console/reference",
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/changes",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/styling"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/ai-assistance/get-started": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance/get-started",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance/get-started",
+        "last_modified": "Wed, 13 Nov 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/ai-assistance/styling",
+          "https://developer.chrome.com/docs/devtools/dom",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/network",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/sources",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/performance",
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/data-usage-and-enterprise-controls",
+          "https://developer.chrome.com/docs/devtools/settings/ai-innovations",
+          "https://developer.chrome.com/docs/devtools/console/understand-messages"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/ai-assistance/styling": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+        "last_modified": "Wed, 20 May 2026 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/ai-assistance/chat",
+          "https://developer.chrome.com/docs/devtools/console/reference",
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/changes",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/ai-assistance/styling"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/application/cookies": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/application/cookies",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/application/cookies",
+        "last_modified": "Wed, 16 Dec 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/network/reference",
+          "https://developer.chrome.com/docs/web-platform/chrome-flags"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules",
+        "last_modified": "Tue, 21 May 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/web-platform/prerender-pages",
+          "https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules/crbug.com/new"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/autofill": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/autofill",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/autofill",
+        "last_modified": "Tue, 16 Apr 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/customize"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/changes": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/changes",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/changes",
+        "last_modified": "Thu, 05 Sep 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/javascript/sources",
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/command-menu": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/command-menu",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/command-menu",
+        "last_modified": "Wed, 04 Sep 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/javascript/disable",
+          "https://developer.chrome.com/docs/devtools/javascript/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/console": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/console",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/console",
+        "last_modified": "Sat, 21 Sep 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/console/reference",
+          "https://developer.chrome.com/docs/devtools/console/log",
+          "https://developer.chrome.com/docs/devtools/console/api",
+          "https://developer.chrome.com/docs/devtools/console/utilities",
+          "https://developer.chrome.com/docs/devtools/console/javascript"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/console/api": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/console/api",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/console/api",
+        "last_modified": "Mon, 21 Mar 2016 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/console/log",
+          "https://developer.chrome.com/docs/devtools/console/utilities",
+          "https://developer.chrome.com/docs/devtools/console/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/console/log": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/console/log",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/console/log",
+        "last_modified": "Fri, 19 Apr 2019 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools",
+          "https://developer.chrome.com/docs/devtools/customize",
+          "https://developer.chrome.com/docs/devtools/command-menu",
+          "https://developer.chrome.com/docs/devtools/console/reference",
+          "https://developer.chrome.com/docs/devtools/console/api",
+          "https://developer.chrome.com/docs/devtools/overview",
+          "https://developer.chrome.com/docs/devtools/console/format-style"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/console/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/console/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/console/reference",
+        "last_modified": "Thu, 18 Apr 2019 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/console/api",
+          "https://developer.chrome.com/docs/devtools/console/utilities",
+          "https://developer.chrome.com/docs/devtools/command-menu",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/issues",
+          "https://developer.chrome.com/docs/devtools/console/live-expressions",
+          "https://developer.chrome.com/docs/devtools/dom/properties",
+          "https://developer.chrome.com/docs/devtools/javascript/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/console/utilities": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/console/utilities",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/console/utilities",
+        "last_modified": "Mon, 13 Apr 2015 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/console/api",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/console/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/coverage": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/coverage",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/coverage",
+        "last_modified": "Mon, 13 Apr 2026 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/command-menu"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/css": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/css",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/css",
+        "last_modified": "Tue, 12 Mar 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/customize",
+          "https://developer.chrome.com/docs/devtools/css/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/css-overview": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/css-overview",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/css-overview",
+        "last_modified": "Thu, 21 Oct 2021 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/command-menu"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/css/animations": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/css/animations",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/css/animations",
+        "last_modified": "Tue, 16 Apr 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/web-platform/view-transitions",
+          "https://developer.chrome.com/docs/devtools/customize",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/css/issues": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/css/issues",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/css/issues",
+        "last_modified": "Tue, 15 Nov 2022 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/css/reference",
+          "https://developer.chrome.com/docs/devtools/coverage"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/css/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/css/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/css/reference",
+        "last_modified": "Mon, 16 Nov 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/css/issues",
+          "https://developer.chrome.com/docs/devtools/javascript/reference",
+          "https://developer.chrome.com/docs/devtools/settings/preferences",
+          "https://developer.chrome.com/docs/devtools/css/reference",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/rendering/apply-effects",
+          "https://developer.chrome.com/docs/devtools/command-menu",
+          "https://developer.chrome.com/docs/devtools/css/print-preview",
+          "https://developer.chrome.com/docs/devtools/overrides",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/css/animations",
+          "https://developer.chrome.com/docs/web-platform/view-transitions",
+          "https://developer.chrome.com/docs/devtools/css/grid",
+          "https://developer.chrome.com/docs/devtools/css/color",
+          "https://developer.chrome.com/docs/devtools/shortcuts",
+          "https://developer.chrome.com/docs/devtools/changes"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/customize": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/customize",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/customize",
+        "last_modified": "Fri, 01 Nov 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/settings",
+          "https://developer.chrome.com/docs/devtools/settings/preferences",
+          "https://developer.chrome.com/docs/devtools/command-menu"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/device-mode": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/device-mode",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/device-mode",
+        "last_modified": "Tue, 20 Feb 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/sensors",
+          "https://developer.chrome.com/docs/devtools/remote-debugging",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/device-mode/override-user-agent": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/device-mode/override-user-agent",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/device-mode/override-user-agent",
+        "last_modified": "Fri, 24 May 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/privacy-security/user-agent-client-hints",
+          "https://developer.chrome.com/docs/devtools/settings/throttling"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/dom": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/dom",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/dom",
+        "last_modified": "Fri, 01 Mar 2019 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/shortcuts",
+          "https://developer.chrome.com/docs/devtools",
+          "https://developer.chrome.com/docs/devtools/overview"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/evaluate-performance": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance",
+        "last_modified": "Wed, 23 Oct 2024 07:00:00 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/evaluate-performance/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance/reference",
+        "last_modified": "Thu, 03 Apr 2025 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/evaluate-performance",
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/devtools/performance/selector-stats",
+          "https://developer.chrome.com/docs/devtools/performance/extension",
+          "https://developer.chrome.com/docs/devtools/performance/annotations",
+          "https://developer.chrome.com/docs/performance/insights",
+          "https://developer.chrome.com/docs/devtools/performance/reference",
+          "https://developer.chrome.com/docs/devtools/settings/ignore-list",
+          "https://developer.chrome.com/docs/devtools/console/utilities",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/rendering"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/issues": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/issues",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/issues",
+        "last_modified": "Mon, 16 Nov 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/android/trusted-web-activity",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/console/log"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/javascript": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/javascript",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/javascript",
+        "last_modified": "Wed, 22 May 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/javascript/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/javascript/breakpoints": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+        "last_modified": "Tue, 12 Mar 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/javascript",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/javascript/source-maps",
+          "https://developer.chrome.com/docs/privacy-sandbox/shared-storage"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/javascript/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/javascript/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/javascript/reference",
+        "last_modified": "Wed, 04 Jan 2017 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/javascript",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/javascript/snippets",
+          "https://developer.chrome.com/docs/devtools/settings/ignore-list",
+          "https://developer.chrome.com/docs/devtools/javascript/sources",
+          "https://developer.chrome.com/docs/devtools/javascript/reference",
+          "https://developer.chrome.com/docs/devtools/overrides",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/settings/preferences",
+          "https://developer.chrome.com/docs/devtools/javascript/disable"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/javascript/snippets": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/javascript/snippets",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/javascript/snippets",
+        "last_modified": "Mon, 12 Oct 2015 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/javascript/sources",
+          "https://developer.chrome.com/docs/devtools/console/log",
+          "https://developer.chrome.com/docs/devtools/command-menu"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/javascript/source-maps": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/javascript/source-maps",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/javascript/source-maps",
+        "last_modified": "Mon, 13 Apr 2015 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/settings/preferences",
+          "https://developer.chrome.com/docs/devtools/developer-resources",
+          "https://developer.chrome.com/docs/devtools/javascript",
+          "https://developer.chrome.com/docs/devtools/javascript/reference",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/console/reference",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/lighthouse": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/lighthouse",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/lighthouse",
+        "last_modified": "Wed, 15 Oct 2025 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/lighthouse",
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/performance/insights"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/media-panel": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/media-panel",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/media-panel",
+        "last_modified": "Tue, 20 Aug 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/remote-debugging"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/memory": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/memory",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/memory",
+        "last_modified": "Tue, 05 Nov 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/memory-problems",
+          "https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots",
+          "https://developer.chrome.com/docs/devtools/memory-problems/allocation-profiler",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/memory-problems": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/memory-problems",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/memory-problems",
+        "last_modified": "Wed, 06 Nov 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/evaluate-performance/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/network": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/network",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/network",
+        "last_modified": "Mon, 14 Oct 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/network/reference",
+          "https://developer.chrome.com/docs/devtools/lighthouse",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/customize"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/network-request-blocking": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/request-conditions",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/request-conditions",
+        "last_modified": "Wed, 07 Jan 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/network/overview": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/network/overview",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/network/overview",
+        "last_modified": "Fri, 26 Jul 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/network-request-blocking",
+          "https://developer.chrome.com/docs/devtools/device-mode/override-user-agent",
+          "https://developer.chrome.com/docs/devtools/application/debugging-speculation-rules",
+          "https://developer.chrome.com/docs/devtools/overrides",
+          "https://developer.chrome.com/docs/devtools/network",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/network/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/network/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/network/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/network/reference",
+        "last_modified": "Tue, 16 Jul 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/performance/reference",
+          "https://developer.chrome.com/docs/crux",
+          "https://developer.chrome.com/docs/devtools/settings/throttling",
+          "https://developer.chrome.com/docs/devtools/overrides",
+          "https://developer.chrome.com/docs/devtools/search",
+          "https://developer.chrome.com/docs/devtools/request-conditions",
+          "https://developer.chrome.com/docs/devtools/network/reference",
+          "https://developer.chrome.com/docs/devtools/storage/cookies",
+          "https://developer.chrome.com/docs/devtools/application/cookies"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/open": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/open",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/open",
+        "last_modified": "Fri, 14 Dec 2018 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/shortcuts",
+          "https://developer.chrome.com/docs/devtools/customize"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/overrides": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/overrides",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/overrides",
+        "last_modified": "Mon, 16 Nov 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/dom",
+          "https://developer.chrome.com/docs/devtools/sources",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/javascript/reference",
+          "https://developer.chrome.com/docs/devtools/css/reference",
+          "https://developer.chrome.com/docs/devtools/network/reference",
+          "https://developer.chrome.com/docs/devtools/changes"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/overview": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/overview",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/overview",
+        "last_modified": "Mon, 28 Mar 2016 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/dom",
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/javascript",
+          "https://developer.chrome.com/docs/devtools/console",
+          "https://developer.chrome.com/docs/devtools/speed/get-started",
+          "https://developer.chrome.com/docs/devtools/network",
+          "https://developer.chrome.com/docs/devtools/device-mode",
+          "https://developer.chrome.com/docs/devtools/sensors",
+          "https://developer.chrome.com/docs/devtools/css/reference",
+          "https://developer.chrome.com/docs/devtools/css/issues",
+          "https://developer.chrome.com/docs/devtools/css-overview",
+          "https://developer.chrome.com/docs/devtools/rendering",
+          "https://developer.chrome.com/docs/devtools/coverage",
+          "https://developer.chrome.com/docs/devtools/css/animations",
+          "https://developer.chrome.com/docs/devtools/console/utilities",
+          "https://developer.chrome.com/docs/devtools/console/api",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints",
+          "https://developer.chrome.com/docs/devtools/workspaces",
+          "https://developer.chrome.com/docs/devtools/javascript/snippets",
+          "https://developer.chrome.com/docs/devtools/javascript/reference",
+          "https://developer.chrome.com/docs/devtools/overrides",
+          "https://developer.chrome.com/docs/devtools/network/reference",
+          "https://developer.chrome.com/docs/devtools/resources",
+          "https://developer.chrome.com/docs/devtools/recorder",
+          "https://developer.chrome.com/docs/devtools/recorder/extensions",
+          "https://developer.chrome.com/docs/devtools/recorder/reference",
+          "https://developer.chrome.com/docs/devtools/evaluate-performance",
+          "https://developer.chrome.com/docs/devtools/evaluate-performance/reference",
+          "https://developer.chrome.com/docs/devtools/memory-problems",
+          "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+          "https://developer.chrome.com/docs/devtools/storage/localstorage",
+          "https://developer.chrome.com/docs/devtools/storage/cookies",
+          "https://developer.chrome.com/docs/web-platform/origin-trials",
+          "https://developer.chrome.com/docs/devtools/security"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/performance": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance",
+        "last_modified": "Wed, 23 Oct 2024 07:00:00 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/performance/nodejs": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance/nodejs",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance/nodejs",
+        "last_modified": "Sat, 23 Mar 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/performance/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/performance/overview": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance/overview",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance/overview",
+        "last_modified": "Tue, 17 Sep 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/performance",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/crux",
+          "https://developer.chrome.com/docs/devtools/device-mode",
+          "https://developer.chrome.com/docs/devtools/performance/reference",
+          "https://developer.chrome.com/docs/performance/insights",
+          "https://developer.chrome.com/docs/devtools/performance/selector-stats",
+          "https://developer.chrome.com/docs/devtools/performance/nodejs",
+          "https://developer.chrome.com/docs/devtools/performance/timeline-reference",
+          "https://developer.chrome.com/docs/devtools/lighthouse",
+          "https://developer.chrome.com/docs/devtools/memory",
+          "https://developer.chrome.com/docs/devtools/rendering/performance",
+          "https://developer.chrome.com/docs/devtools/issues"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/performance/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance/reference",
+        "last_modified": "Thu, 03 Apr 2025 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/evaluate-performance",
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/devtools/performance/selector-stats",
+          "https://developer.chrome.com/docs/devtools/performance/extension",
+          "https://developer.chrome.com/docs/devtools/performance/annotations",
+          "https://developer.chrome.com/docs/performance/insights",
+          "https://developer.chrome.com/docs/devtools/performance/reference",
+          "https://developer.chrome.com/docs/devtools/settings/ignore-list",
+          "https://developer.chrome.com/docs/devtools/console/utilities",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/rendering"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/performance/selector-stats": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance/selector-stats",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance/selector-stats",
+        "last_modified": "Tue, 04 Jun 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/performance/timeline-reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/performance/timeline-reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/performance/timeline-reference",
+        "last_modified": "Mon, 13 Apr 2015 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/evaluate-performance/reference",
+          "https://developer.chrome.com/docs/devtools/console/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/progressive-web-apps": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+        "last_modified": "Mon, 25 Jul 2016 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/device-mode",
+          "https://developer.chrome.com/docs/devtools/remote-debugging",
+          "https://developer.chrome.com/docs/web-platform/best-practices/url-protocol-handler",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/workbox/service-worker-overview",
+          "https://developer.chrome.com/docs/devtools/command-menu",
+          "https://developer.chrome.com/docs/workbox/understanding-storage-quota",
+          "https://developer.chrome.com/docs/devtools/storage/localstorage",
+          "https://developer.chrome.com/docs/devtools/resources"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/recorder": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/recorder",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/recorder",
+        "last_modified": "Tue, 02 Nov 2021 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/recorder/reference",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/command-menu"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/recorder/extensions": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/recorder/extensions",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/recorder/extensions",
+        "last_modified": "Wed, 24 Jan 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/extensions/reference/devtools_recorder",
+          "https://developer.chrome.com/docs/extensions/mv3/getstarted",
+          "https://developer.chrome.com/docs/webstore/about"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/recorder/overview": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/recorder/overview",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/recorder/overview",
+        "last_modified": "Mon, 15 Jul 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/recorder",
+          "https://developer.chrome.com/docs/devtools/recorder/reference",
+          "https://developer.chrome.com/docs/devtools/recorder/extensions",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/recorder/reference": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/recorder/reference",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/recorder/reference",
+        "last_modified": "Mon, 30 Sep 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/recorder",
+          "https://developer.chrome.com/docs/devtools/shortcuts",
+          "https://developer.chrome.com/docs/devtools/settings/shortcuts",
+          "https://developer.chrome.com/docs/puppeteer",
+          "https://developer.chrome.com/docs/lighthouse",
+          "https://developer.chrome.com/docs/devtools/recorder/reference",
+          "https://developer.chrome.com/docs/devtools/recorder/extensions"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/release-notes": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/release-notes",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/release-notes",
+        "last_modified": "Thu, 01 Oct 2026 09:21:43 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/rendering": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/rendering",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/rendering",
+        "last_modified": "Wed, 13 Apr 2022 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/rendering/performance",
+          "https://developer.chrome.com/docs/devtools/rendering/emulate-css",
+          "https://developer.chrome.com/docs/devtools/rendering/apply-effects",
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/rendering/performance": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/rendering/performance",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/rendering/performance",
+        "last_modified": "Wed, 13 Apr 2022 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/rendering"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/request-conditions": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/request-conditions",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/request-conditions",
+        "last_modified": "Wed, 07 Jan 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/resources": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/resources",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/resources",
+        "last_modified": "Mon, 13 Apr 2015 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/overview",
+          "https://developer.chrome.com/docs/devtools/network"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/security": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/security",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/security",
+        "last_modified": "Thu, 27 Feb 2025 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/sensors": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/sensors",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/sensors",
+        "last_modified": "Mon, 16 Nov 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/web-platform/compute-pressure"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/settings": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/settings",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/settings",
+        "last_modified": "Tue, 14 Feb 2023 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/settings/preferences",
+          "https://developer.chrome.com/docs/devtools/settings/workspace",
+          "https://developer.chrome.com/docs/devtools/settings/ai-innovations",
+          "https://developer.chrome.com/docs/devtools/settings/experiments",
+          "https://developer.chrome.com/docs/devtools/ignore-list",
+          "https://developer.chrome.com/docs/devtools/settings/devices",
+          "https://developer.chrome.com/docs/devtools/settings/throttling",
+          "https://developer.chrome.com/docs/devtools/settings/locations",
+          "https://developer.chrome.com/docs/devtools/settings/shortcuts",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/command-menu"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/settings/ai-innovations": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/settings/ai-innovations",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/settings/ai-innovations",
+        "last_modified": "Mon, 14 Oct 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/settings",
+          "https://developer.chrome.com/docs/devtools/console/understand-messages",
+          "https://developer.chrome.com/docs/devtools/ai-assistance"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/shortcuts": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/shortcuts",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/shortcuts",
+        "last_modified": "Tue, 20 Feb 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/customize",
+          "https://developer.chrome.com/docs/devtools/device-mode",
+          "https://developer.chrome.com/docs/devtools/command-menu",
+          "https://developer.chrome.com/docs/devtools/javascript/breakpoints"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/sources": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/sources",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/sources",
+        "last_modified": "Fri, 27 Sep 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/command-menu",
+          "https://developer.chrome.com/docs/devtools/javascript/snippets",
+          "https://developer.chrome.com/docs/devtools/javascript",
+          "https://developer.chrome.com/docs/devtools/javascript/reference",
+          "https://developer.chrome.com/docs/devtools/console/reference",
+          "https://developer.chrome.com/docs/devtools/workspaces"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/speed/get-started": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/lighthouse",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/lighthouse",
+        "last_modified": "Wed, 15 Oct 2025 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/lighthouse",
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/performance/insights"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/storage/cookies": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/application/cookies",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/application/cookies",
+        "last_modified": "Wed, 16 Dec 2026 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/network/reference",
+          "https://developer.chrome.com/docs/web-platform/chrome-flags"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/storage/localstorage": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/storage/localstorage",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/storage/localstorage",
+        "last_modified": "Thu, 14 Mar 2019 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools",
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/console/reference"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/webauthn": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/webauthn",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/webauthn",
+        "last_modified": "Tue, 01 Oct 2024 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/devtools/workspaces": {
+        "canonical_url": "https://developer.chrome.com/docs/devtools/workspaces",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/devtools/workspaces",
+        "last_modified": "Tue, 02 Sep 2025 07:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/open",
+          "https://developer.chrome.com/docs/devtools/javascript/source-maps",
+          "https://developer.chrome.com/docs/devtools/settings",
+          "https://developer.chrome.com/docs/devtools/css",
+          "https://developer.chrome.com/docs/devtools/javascript",
+          "https://developer.chrome.com/docs/devtools/overrides"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/performance/insights": {
+        "canonical_url": "https://developer.chrome.com/docs/performance/insights",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/performance/insights",
+        "last_modified": "Tue, 07 Apr 2026 07:27:57 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/devtools/performance/overview",
+          "https://developer.chrome.com/docs/lighthouse/performance",
+          "https://developer.chrome.com/docs/performance/insights/slow-css-selector",
+          "https://developer.chrome.com/docs/performance/insights/charset",
+          "https://developer.chrome.com/docs/performance/insights/document-latency",
+          "https://developer.chrome.com/docs/performance/insights/duplicated-javascript",
+          "https://developer.chrome.com/docs/performance/insights/font-display",
+          "https://developer.chrome.com/docs/performance/insights/forced-reflow",
+          "https://developer.chrome.com/docs/performance/insights/image-delivery",
+          "https://developer.chrome.com/docs/performance/insights/inp-breakdown",
+          "https://developer.chrome.com/docs/performance/insights/cls-culprit",
+          "https://developer.chrome.com/docs/performance/insights/lcp-breakdown",
+          "https://developer.chrome.com/docs/performance/insights/lcp-discovery",
+          "https://developer.chrome.com/docs/performance/insights/legacy-javascript",
+          "https://developer.chrome.com/docs/performance/insights/modern-http",
+          "https://developer.chrome.com/docs/performance/insights/network-dependency-tree",
+          "https://developer.chrome.com/docs/performance/insights/dom-size",
+          "https://developer.chrome.com/docs/performance/insights/viewport",
+          "https://developer.chrome.com/docs/performance/insights/render-blocking",
+          "https://developer.chrome.com/docs/performance/insights/third-parties",
+          "https://developer.chrome.com/docs/performance/insights/cache"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      },
+      "https://developer.chrome.com/docs/web-platform/origin-trials": {
+        "canonical_url": "https://developer.chrome.com/docs/web-platform/origin-trials",
+        "etag": null,
+        "final_url": "https://developer.chrome.com/docs/web-platform/origin-trials",
+        "last_modified": "Thu, 07 Nov 2024 08:00:00 GMT",
+        "links": [
+          "https://developer.chrome.com/docs/web-platform",
+          "https://developer.chrome.com/docs/web-platform/third-party-origin-trials",
+          "https://developer.chrome.com/docs/web-platform/origin-trial-troubleshooting",
+          "https://developer.chrome.com/docs/extensions/reference/manifest/background",
+          "https://developer.chrome.com/docs/extensions/develop/ui",
+          "https://developer.chrome.com/docs/extensions/reference/api/offscreen",
+          "https://developer.chrome.com/docs/extensions/reference/manifest/trial_tokens",
+          "https://developer.chrome.com/docs/extensions/reference/manifest",
+          "https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts",
+          "https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest",
+          "https://developer.chrome.com/docs/devtools/application/frames",
+          "https://developer.chrome.com/docs/web-platform/chrome-variations"
+        ],
+        "updated_at": "2027-01-01T16:07:29Z"
+      }
+    },
     "digital-agency": {
       "https://digital.go.jp/": {
         "canonical_url": "https://digital.go.jp/",
@@ -12184,6 +13269,1206 @@
         "updated_at": "2026-12-31T14:35:08Z"
       }
     },
+    "peps-python-org": {
+      "https://peps.python.org/": {
+        "canonical_url": "https://peps.python.org/pep-0000",
+        "etag": "\"6b377f26-6543b\"",
+        "final_url": "https://peps.python.org/",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/topic",
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/packaging",
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/topic/typing",
+          "https://peps.python.org/api/peps.json",
+          "https://peps.python.org/api",
+          "https://peps.python.org/numerical",
+          "https://peps.python.org/pep-0002",
+          "https://peps.python.org/pep-0004",
+          "https://peps.python.org/pep-0007",
+          "https://peps.python.org/pep-0008",
+          "https://peps.python.org/pep-0010",
+          "https://peps.python.org/pep-0011",
+          "https://peps.python.org/pep-0012",
+          "https://peps.python.org/pep-0013",
+          "https://peps.python.org/pep-0387",
+          "https://peps.python.org/pep-0545",
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0596",
+          "https://peps.python.org/pep-0609",
+          "https://peps.python.org/pep-0676",
+          "https://peps.python.org/pep-0729",
+          "https://peps.python.org/pep-0731",
+          "https://peps.python.org/pep-0732",
+          "https://peps.python.org/pep-0761",
+          "https://peps.python.org/pep-0745",
+          "https://peps.python.org/pep-0772",
+          "https://peps.python.org/pep-0811",
+          "https://peps.python.org/pep-0020",
+          "https://peps.python.org/pep-0101",
+          "https://peps.python.org/pep-0247",
+          "https://peps.python.org/pep-0248",
+          "https://peps.python.org/pep-0249",
+          "https://peps.python.org/pep-0257",
+          "https://peps.python.org/pep-0272",
+          "https://peps.python.org/pep-0287",
+          "https://peps.python.org/pep-0290",
+          "https://peps.python.org/pep-0333",
+          "https://peps.python.org/pep-0394",
+          "https://peps.python.org/pep-0399",
+          "https://peps.python.org/pep-0398",
+          "https://peps.python.org/pep-0430",
+          "https://peps.python.org/pep-0434",
+          "https://peps.python.org/pep-0452",
+          "https://peps.python.org/pep-0457",
+          "https://peps.python.org/pep-0482",
+          "https://peps.python.org/pep-0483",
+          "https://peps.python.org/pep-0514"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/api": {
+        "canonical_url": "https://peps.python.org/api/index",
+        "etag": "\"6b377f26-7c7b\"",
+        "final_url": "https://peps.python.org/api",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/api/peps.json",
+          "https://peps.python.org/api/release-cycle.json",
+          "https://peps.python.org/api/python-releases.json",
+          "https://peps.python.org/release-schedule.ics"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/api/index": {
+        "canonical_url": "https://peps.python.org/api/index",
+        "etag": "\"6b377f26-7c7b\"",
+        "final_url": "https://peps.python.org/api",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/api/peps.json",
+          "https://peps.python.org/api/release-cycle.json",
+          "https://peps.python.org/api/python-releases.json",
+          "https://peps.python.org/release-schedule.ics"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/numerical": {
+        "canonical_url": "https://peps.python.org/numerical",
+        "etag": "\"6b377f28-4074f\"",
+        "final_url": "https://peps.python.org/numerical",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0002",
+          "https://peps.python.org/pep-0003",
+          "https://peps.python.org/pep-0004",
+          "https://peps.python.org/pep-0005",
+          "https://peps.python.org/pep-0006",
+          "https://peps.python.org/pep-0007",
+          "https://peps.python.org/pep-0008",
+          "https://peps.python.org/pep-0009",
+          "https://peps.python.org/pep-0010",
+          "https://peps.python.org/pep-0011",
+          "https://peps.python.org/pep-0012",
+          "https://peps.python.org/pep-0013",
+          "https://peps.python.org/pep-0020",
+          "https://peps.python.org/pep-0042",
+          "https://peps.python.org/pep-0100",
+          "https://peps.python.org/pep-0200",
+          "https://peps.python.org/pep-0101",
+          "https://peps.python.org/pep-0102",
+          "https://peps.python.org/pep-0103",
+          "https://peps.python.org/pep-0160",
+          "https://peps.python.org/pep-0201",
+          "https://peps.python.org/pep-0202",
+          "https://peps.python.org/pep-0203",
+          "https://peps.python.org/pep-0204",
+          "https://peps.python.org/pep-0205",
+          "https://peps.python.org/pep-0226",
+          "https://peps.python.org/pep-0206",
+          "https://peps.python.org/pep-0207",
+          "https://peps.python.org/pep-0208",
+          "https://peps.python.org/pep-0209",
+          "https://peps.python.org/pep-0251",
+          "https://peps.python.org/pep-0210",
+          "https://peps.python.org/pep-0211",
+          "https://peps.python.org/pep-0212",
+          "https://peps.python.org/pep-0213",
+          "https://peps.python.org/pep-0214",
+          "https://peps.python.org/pep-0215",
+          "https://peps.python.org/pep-0216",
+          "https://peps.python.org/pep-0217",
+          "https://peps.python.org/pep-0218",
+          "https://peps.python.org/pep-0219",
+          "https://peps.python.org/pep-0220",
+          "https://peps.python.org/pep-0221",
+          "https://peps.python.org/pep-0222",
+          "https://peps.python.org/pep-0223",
+          "https://peps.python.org/pep-0224",
+          "https://peps.python.org/pep-0225",
+          "https://peps.python.org/pep-0227",
+          "https://peps.python.org/pep-0228"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0000": {
+        "canonical_url": "https://peps.python.org/pep-0000",
+        "etag": "\"6b377f26-6543b\"",
+        "final_url": "https://peps.python.org/",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/topic",
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/packaging",
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/topic/typing",
+          "https://peps.python.org/api/peps.json",
+          "https://peps.python.org/api",
+          "https://peps.python.org/numerical",
+          "https://peps.python.org/pep-0002",
+          "https://peps.python.org/pep-0004",
+          "https://peps.python.org/pep-0007",
+          "https://peps.python.org/pep-0008",
+          "https://peps.python.org/pep-0010",
+          "https://peps.python.org/pep-0011",
+          "https://peps.python.org/pep-0012",
+          "https://peps.python.org/pep-0013",
+          "https://peps.python.org/pep-0387",
+          "https://peps.python.org/pep-0545",
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0596",
+          "https://peps.python.org/pep-0609",
+          "https://peps.python.org/pep-0676",
+          "https://peps.python.org/pep-0729",
+          "https://peps.python.org/pep-0731",
+          "https://peps.python.org/pep-0732",
+          "https://peps.python.org/pep-0761",
+          "https://peps.python.org/pep-0745",
+          "https://peps.python.org/pep-0772",
+          "https://peps.python.org/pep-0811",
+          "https://peps.python.org/pep-0020",
+          "https://peps.python.org/pep-0101",
+          "https://peps.python.org/pep-0247",
+          "https://peps.python.org/pep-0248",
+          "https://peps.python.org/pep-0249",
+          "https://peps.python.org/pep-0257",
+          "https://peps.python.org/pep-0272",
+          "https://peps.python.org/pep-0287",
+          "https://peps.python.org/pep-0290",
+          "https://peps.python.org/pep-0333",
+          "https://peps.python.org/pep-0394",
+          "https://peps.python.org/pep-0399",
+          "https://peps.python.org/pep-0398",
+          "https://peps.python.org/pep-0430",
+          "https://peps.python.org/pep-0434",
+          "https://peps.python.org/pep-0452",
+          "https://peps.python.org/pep-0457",
+          "https://peps.python.org/pep-0482",
+          "https://peps.python.org/pep-0483",
+          "https://peps.python.org/pep-0514"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0001": {
+        "canonical_url": "https://peps.python.org/pep-0001",
+        "etag": "\"6b377f26-fabf\"",
+        "final_url": "https://peps.python.org/pep-0001",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0013",
+          "https://peps.python.org/pep-0729",
+          "https://peps.python.org/pep-0772",
+          "https://peps.python.org/pep-0012",
+          "https://peps.python.org/pep-0007",
+          "https://peps.python.org/pep-0008",
+          "https://peps.python.org/pep-0002",
+          "https://peps.python.org/pep-0411",
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0694",
+          "https://peps.python.org/docs/rendering_system",
+          "https://peps.python.org/pep-0676",
+          "https://peps.python.org/",
+          "https://peps.python.org/topic"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0002": {
+        "canonical_url": "https://peps.python.org/pep-0002",
+        "etag": "\"6b377f26-2b6e\"",
+        "final_url": "https://peps.python.org/pep-0002",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0004",
+          "https://peps.python.org/pep-0001"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0004": {
+        "canonical_url": "https://peps.python.org/pep-0004",
+        "etag": "\"6b377f26-275c\"",
+        "final_url": "https://peps.python.org/pep-0004",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0387"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0007": {
+        "canonical_url": "https://peps.python.org/pep-0007",
+        "etag": "\"6b377f26-6bcd\"",
+        "final_url": "https://peps.python.org/pep-0007",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0008"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0008": {
+        "canonical_url": "https://peps.python.org/pep-0008",
+        "etag": "\"6b377f26-1daf8\"",
+        "final_url": "https://peps.python.org/pep-0008",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0007",
+          "https://peps.python.org/pep-0257",
+          "https://peps.python.org/pep-0020",
+          "https://peps.python.org/pep-3131",
+          "https://peps.python.org/pep-0484",
+          "https://peps.python.org/pep-0207",
+          "https://peps.python.org/pep-3151",
+          "https://peps.python.org/pep-0526"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0010": {
+        "canonical_url": "https://peps.python.org/pep-0010",
+        "etag": "\"6b377f26-2cb0\"",
+        "final_url": "https://peps.python.org/pep-0010",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0011": {
+        "canonical_url": "https://peps.python.org/pep-0011",
+        "etag": "\"6b377f26-92dc\"",
+        "final_url": "https://peps.python.org/pep-0011",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0816"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0012": {
+        "canonical_url": "https://peps.python.org/pep-0012",
+        "etag": "\"6b377f26-f5ed\"",
+        "final_url": "https://peps.python.org/pep-0012",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/topic",
+          "https://peps.python.org/pep-0012"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0013": {
+        "canonical_url": "https://peps.python.org/pep-0013",
+        "etag": "\"6b377f28-7815\"",
+        "final_url": "https://peps.python.org/pep-0013",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/pep-8107",
+          "https://peps.python.org/pep-8000",
+          "https://peps.python.org/pep-8001",
+          "https://peps.python.org/pep-8002",
+          "https://peps.python.org/pep-8016",
+          "https://peps.python.org/pep-8100",
+          "https://peps.python.org/pep-8101",
+          "https://peps.python.org/pep-8102",
+          "https://peps.python.org/pep-8103",
+          "https://peps.python.org/pep-8104",
+          "https://peps.python.org/pep-8105",
+          "https://peps.python.org/pep-8106",
+          "https://peps.python.org/pep-8108"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0020": {
+        "canonical_url": "https://peps.python.org/pep-0020",
+        "etag": "\"6b377f28-29a0\"",
+        "final_url": "https://peps.python.org/pep-0020",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0101": {
+        "canonical_url": "https://peps.python.org/pep-0101",
+        "etag": "\"6b377f26-f937\"",
+        "final_url": "https://peps.python.org/pep-0101",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0102",
+          "https://peps.python.org/pep-0761",
+          "https://peps.python.org/topic/release"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0247": {
+        "canonical_url": "https://peps.python.org/pep-0247",
+        "etag": "\"6b377f28-4ca0\"",
+        "final_url": "https://peps.python.org/pep-0247",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0248": {
+        "canonical_url": "https://peps.python.org/pep-0248",
+        "etag": "\"6b377f26-63c5\"",
+        "final_url": "https://peps.python.org/pep-0248",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0249"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0249": {
+        "canonical_url": "https://peps.python.org/pep-0249",
+        "etag": "\"6b377f26-1589b\"",
+        "final_url": "https://peps.python.org/pep-0249",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0248"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0257": {
+        "canonical_url": "https://peps.python.org/pep-0257",
+        "etag": "\"6b377f26-6f56\"",
+        "final_url": "https://peps.python.org/pep-0257",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0256",
+          "https://peps.python.org/pep-0258",
+          "https://peps.python.org/pep-0008"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0272": {
+        "canonical_url": "https://peps.python.org/pep-0272",
+        "etag": "\"6b377f28-526c\"",
+        "final_url": "https://peps.python.org/pep-0272",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0287": {
+        "canonical_url": "https://peps.python.org/pep-0287",
+        "etag": "\"6b377f26-c9cc\"",
+        "final_url": "https://peps.python.org/pep-0287",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0216",
+          "https://peps.python.org/pep-0256",
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0009",
+          "https://peps.python.org/pep-0020"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0290": {
+        "canonical_url": "https://peps.python.org/pep-0290",
+        "etag": "\"6b377f28-d5d4\"",
+        "final_url": "https://peps.python.org/pep-0290",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0004"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0333": {
+        "canonical_url": "https://peps.python.org/pep-0333",
+        "etag": "\"6b377f28-22b3d\"",
+        "final_url": "https://peps.python.org/pep-0333",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-3333",
+          "https://peps.python.org/pep-0325",
+          "https://peps.python.org/pep-0234"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0387": {
+        "canonical_url": "https://peps.python.org/pep-0387",
+        "etag": "\"6b377f28-5706\"",
+        "final_url": "https://peps.python.org/pep-0387",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0291",
+          "https://peps.python.org/pep-0411",
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0702"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0394": {
+        "canonical_url": "https://peps.python.org/pep-0394",
+        "etag": "\"6b377f28-a141\"",
+        "final_url": "https://peps.python.org/pep-0394",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0405",
+          "https://peps.python.org/pep-0373",
+          "https://peps.python.org/pep-0404",
+          "https://peps.python.org/pep-0397"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0398": {
+        "canonical_url": "https://peps.python.org/pep-0398",
+        "etag": "\"6b377f26-4947\"",
+        "final_url": "https://peps.python.org/pep-0398",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0362",
+          "https://peps.python.org/pep-0380",
+          "https://peps.python.org/pep-0393",
+          "https://peps.python.org/pep-0397",
+          "https://peps.python.org/pep-0399",
+          "https://peps.python.org/pep-0405",
+          "https://peps.python.org/pep-0409",
+          "https://peps.python.org/pep-0412",
+          "https://peps.python.org/pep-0414",
+          "https://peps.python.org/pep-0415",
+          "https://peps.python.org/pep-0417",
+          "https://peps.python.org/pep-0418",
+          "https://peps.python.org/pep-0420",
+          "https://peps.python.org/pep-0421",
+          "https://peps.python.org/pep-3118",
+          "https://peps.python.org/pep-3144",
+          "https://peps.python.org/pep-3151",
+          "https://peps.python.org/pep-3155",
+          "https://peps.python.org/pep-0395",
+          "https://peps.python.org/pep-3143",
+          "https://peps.python.org/pep-3154"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0399": {
+        "canonical_url": "https://peps.python.org/pep-0399",
+        "etag": "\"6b377f26-5222\"",
+        "final_url": "https://peps.python.org/pep-0399",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0430": {
+        "canonical_url": "https://peps.python.org/pep-0430",
+        "etag": "\"6b377f26-594f\"",
+        "final_url": "https://peps.python.org/pep-0430",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0434": {
+        "canonical_url": "https://peps.python.org/pep-0434",
+        "etag": "\"6b377f26-4f47\"",
+        "final_url": "https://peps.python.org/pep-0434",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0452": {
+        "canonical_url": "https://peps.python.org/pep-0452",
+        "etag": "\"6b377f26-6062\"",
+        "final_url": "https://peps.python.org/pep-0452",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0247"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0457": {
+        "canonical_url": "https://peps.python.org/pep-0457",
+        "etag": "\"6b377f28-6579\"",
+        "final_url": "https://peps.python.org/pep-0457",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0570"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0482": {
+        "canonical_url": "https://peps.python.org/pep-0482",
+        "etag": "\"6b377f28-595d\"",
+        "final_url": "https://peps.python.org/pep-0482",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/typing",
+          "https://peps.python.org/pep-0484"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0483": {
+        "canonical_url": "https://peps.python.org/pep-0483",
+        "etag": "\"6b377f26-17545\"",
+        "final_url": "https://peps.python.org/pep-0483",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/typing",
+          "https://peps.python.org/pep-0484",
+          "https://peps.python.org/pep-0008",
+          "https://peps.python.org/pep-3107"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0514": {
+        "canonical_url": "https://peps.python.org/pep-0514",
+        "etag": "\"6b377f26-e80c\"",
+        "final_url": "https://peps.python.org/pep-0514",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0397"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0545": {
+        "canonical_url": "https://peps.python.org/pep-0545",
+        "etag": "\"6b377f26-dbab\"",
+        "final_url": "https://peps.python.org/pep-0545",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/pep-3131"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0579": {
+        "canonical_url": "https://peps.python.org/pep-0579",
+        "etag": "\"6b377f28-aa3a\"",
+        "final_url": "https://peps.python.org/pep-0579",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0575",
+          "https://peps.python.org/pep-0580",
+          "https://peps.python.org/pep-0590",
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0573",
+          "https://peps.python.org/pep-0576",
+          "https://peps.python.org/pep-0384"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0588": {
+        "canonical_url": "https://peps.python.org/pep-0588",
+        "etag": "\"6b377f28-8629\"",
+        "final_url": "https://peps.python.org/pep-0588",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0581",
+          "https://peps.python.org/pep-0588"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0596": {
+        "canonical_url": "https://peps.python.org/pep-0596",
+        "etag": "\"6b377f28-3d76\"",
+        "final_url": "https://peps.python.org/pep-0596",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0573",
+          "https://peps.python.org/pep-0584",
+          "https://peps.python.org/pep-0585",
+          "https://peps.python.org/pep-0593",
+          "https://peps.python.org/pep-0614",
+          "https://peps.python.org/pep-0615",
+          "https://peps.python.org/pep-0616",
+          "https://peps.python.org/pep-0617"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0602": {
+        "canonical_url": "https://peps.python.org/pep-0602",
+        "etag": "\"6b377f26-787d\"",
+        "final_url": "https://peps.python.org/pep-0602",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0719",
+          "https://peps.python.org/_images/pep-0602-example-release-calendar.png",
+          "https://peps.python.org/pep-0387",
+          "https://peps.python.org/pep-0013",
+          "https://peps.python.org/_images/pep-0602-overlapping-support-matrix.png",
+          "https://peps.python.org/pep-0101",
+          "https://peps.python.org/pep-0596",
+          "https://peps.python.org/pep-0598"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0607": {
+        "canonical_url": "https://peps.python.org/pep-0607",
+        "etag": "\"6b377f26-62bd\"",
+        "final_url": "https://peps.python.org/pep-0607",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0605"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0609": {
+        "canonical_url": "https://peps.python.org/pep-0609",
+        "etag": "\"6b377f28-6eed\"",
+        "final_url": "https://peps.python.org/pep-0609",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/packaging"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0619": {
+        "canonical_url": "https://peps.python.org/pep-0619",
+        "etag": "\"6b377f26-3d41\"",
+        "final_url": "https://peps.python.org/pep-0619",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0604",
+          "https://peps.python.org/pep-0612",
+          "https://peps.python.org/pep-0613",
+          "https://peps.python.org/pep-0618",
+          "https://peps.python.org/pep-0626",
+          "https://peps.python.org/pep-0634",
+          "https://peps.python.org/pep-0635",
+          "https://peps.python.org/pep-0636",
+          "https://peps.python.org/pep-0644",
+          "https://peps.python.org/pep-0624",
+          "https://peps.python.org/pep-0597"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0630": {
+        "canonical_url": "https://peps.python.org/pep-0630",
+        "etag": "\"6b377f28-ea37\"",
+        "final_url": "https://peps.python.org/pep-0630",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0384",
+          "https://peps.python.org/pep-0489",
+          "https://peps.python.org/pep-0573"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0635": {
+        "canonical_url": "https://peps.python.org/pep-0635",
+        "etag": "\"6b377f26-1f17d\"",
+        "final_url": "https://peps.python.org/pep-0635",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0634",
+          "https://peps.python.org/pep-0636",
+          "https://peps.python.org/pep-0584",
+          "https://peps.python.org/pep-0275",
+          "https://peps.python.org/pep-3103",
+          "https://peps.python.org/pep-0640",
+          "https://peps.python.org/pep-0505",
+          "https://peps.python.org/pep-0617"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0636": {
+        "canonical_url": "https://peps.python.org/pep-0636",
+        "etag": "\"6b377f26-132e9\"",
+        "final_url": "https://peps.python.org/pep-0636",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0634",
+          "https://peps.python.org/pep-0622",
+          "https://peps.python.org/pep-0635"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0659": {
+        "canonical_url": "https://peps.python.org/pep-0659",
+        "etag": "\"6b377f26-849e\"",
+        "final_url": "https://peps.python.org/pep-0659",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0001"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0664": {
+        "canonical_url": "https://peps.python.org/pep-0664",
+        "etag": "\"6b377f26-3a9a\"",
+        "final_url": "https://peps.python.org/pep-0664",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602",
+          "https://peps.python.org/pep-0654",
+          "https://peps.python.org/pep-0657",
+          "https://peps.python.org/pep-0680",
+          "https://peps.python.org/pep-0646",
+          "https://peps.python.org/pep-0655",
+          "https://peps.python.org/pep-0673",
+          "https://peps.python.org/pep-0675",
+          "https://peps.python.org/pep-0681"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0672": {
+        "canonical_url": "https://peps.python.org/pep-0672",
+        "etag": "\"6b377f28-9df2\"",
+        "final_url": "https://peps.python.org/pep-0672",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-3131"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0676": {
+        "canonical_url": "https://peps.python.org/pep-0676",
+        "etag": "\"6b377f26-6e0e\"",
+        "final_url": "https://peps.python.org/pep-0676",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/",
+          "https://peps.python.org/pep-0008",
+          "https://peps.python.org/$1"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0693": {
+        "canonical_url": "https://peps.python.org/pep-0693",
+        "etag": "\"6b377f28-3344\"",
+        "final_url": "https://peps.python.org/pep-0693",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0719": {
+        "canonical_url": "https://peps.python.org/pep-0719",
+        "etag": "\"6b377f26-31c5\"",
+        "final_url": "https://peps.python.org/pep-0719",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0729": {
+        "canonical_url": "https://peps.python.org/pep-0729",
+        "etag": "\"6b377f26-b932\"",
+        "final_url": "https://peps.python.org/pep-0729",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/typing",
+          "https://peps.python.org/pep-0484",
+          "https://peps.python.org/pep-3156",
+          "https://peps.python.org/pep-0561",
+          "https://peps.python.org/pep-0387",
+          "https://peps.python.org/pep-0647",
+          "https://peps.python.org/pep-0681",
+          "https://peps.python.org/pep-0695",
+          "https://peps.python.org/pep-0526",
+          "https://peps.python.org/pep-0688",
+          "https://peps.python.org/pep-0702",
+          "https://peps.python.org/pep-0001",
+          "https://peps.python.org/pep-0718",
+          "https://peps.python.org/pep-0727",
+          "https://peps.python.org/pep-0698",
+          "https://peps.python.org/pep-0655",
+          "https://peps.python.org/pep-0673",
+          "https://peps.python.org/pep-0675"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0731": {
+        "canonical_url": "https://peps.python.org/pep-0731",
+        "etag": "\"6b377f28-4b5b\"",
+        "final_url": "https://peps.python.org/pep-0731",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0732": {
+        "canonical_url": "https://peps.python.org/pep-0732",
+        "etag": "\"6b377f28-4e0d\"",
+        "final_url": "https://peps.python.org/pep-0732",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/_images/pep-0732-concentric.drawio.svg",
+          "https://peps.python.org/pep-0732"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0733": {
+        "canonical_url": "https://peps.python.org/pep-0733",
+        "etag": "\"6b377f28-e151\"",
+        "final_url": "https://peps.python.org/pep-0733",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0620",
+          "https://peps.python.org/pep-0689"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0745": {
+        "canonical_url": "https://peps.python.org/pep-0745",
+        "etag": "\"6b377f26-319f\"",
+        "final_url": "https://peps.python.org/pep-0745",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0761": {
+        "canonical_url": "https://peps.python.org/pep-0761",
+        "etag": "\"6b377f26-7a6f\"",
+        "final_url": "https://peps.python.org/pep-0761",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0762": {
+        "canonical_url": "https://peps.python.org/pep-0762",
+        "etag": "\"6b377f26-6ab1\"",
+        "final_url": "https://peps.python.org/pep-0762",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0008"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0772": {
+        "canonical_url": "https://peps.python.org/pep-0772",
+        "etag": "\"6b377f28-b711\"",
+        "final_url": "https://peps.python.org/pep-0772",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/packaging",
+          "https://peps.python.org/pep-8016",
+          "https://peps.python.org/pep-0609",
+          "https://peps.python.org/pep-0013"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0776": {
+        "canonical_url": "https://peps.python.org/pep-0776",
+        "etag": "\"6b377f28-e73b\"",
+        "final_url": "https://peps.python.org/pep-0776",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0011"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0790": {
+        "canonical_url": "https://peps.python.org/pep-0790",
+        "etag": "\"6b377f26-318d\"",
+        "final_url": "https://peps.python.org/pep-0790",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0801": {
+        "canonical_url": "https://peps.python.org/pep-0801",
+        "etag": "\"6b377f26-1f1c\"",
+        "final_url": "https://peps.python.org/pep-0801",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0811": {
+        "canonical_url": "https://peps.python.org/pep-0811",
+        "etag": "\"6b377f26-76f6\"",
+        "final_url": "https://peps.python.org/pep-0811",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0816": {
+        "canonical_url": "https://peps.python.org/pep-0816",
+        "etag": "\"6b377f28-4d30\"",
+        "final_url": "https://peps.python.org/pep-0816",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0011"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-0826": {
+        "canonical_url": "https://peps.python.org/pep-0826",
+        "etag": "\"6b377f28-2bcf\"",
+        "final_url": "https://peps.python.org/pep-0826",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/pep-0602"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/pep-3333": {
+        "canonical_url": "https://peps.python.org/pep-3333",
+        "etag": "\"6b377f28-25669\"",
+        "final_url": "https://peps.python.org/pep-3333",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0333",
+          "https://peps.python.org/pep-0342",
+          "https://peps.python.org/pep-0234",
+          "https://peps.python.org/pep-0325"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/topic": {
+        "canonical_url": "https://peps.python.org/topic/index",
+        "etag": "\"6b377f28-17f9\"",
+        "final_url": "https://peps.python.org/topic",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/packaging",
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/topic/typing"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/topic/governance": {
+        "canonical_url": "https://peps.python.org/topic/governance",
+        "etag": "\"6b377f26-47aa\"",
+        "final_url": "https://peps.python.org/topic/governance",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0000",
+          "https://peps.python.org/pep-0013",
+          "https://peps.python.org/pep-0545",
+          "https://peps.python.org/pep-0609",
+          "https://peps.python.org/pep-0729",
+          "https://peps.python.org/pep-0731",
+          "https://peps.python.org/pep-0732",
+          "https://peps.python.org/pep-0772",
+          "https://peps.python.org/pep-0811",
+          "https://peps.python.org/pep-8000",
+          "https://peps.python.org/pep-8002",
+          "https://peps.python.org/pep-8016",
+          "https://peps.python.org/pep-8100",
+          "https://peps.python.org/pep-8101",
+          "https://peps.python.org/pep-8102",
+          "https://peps.python.org/pep-8103",
+          "https://peps.python.org/pep-8104",
+          "https://peps.python.org/pep-8105",
+          "https://peps.python.org/pep-8106",
+          "https://peps.python.org/pep-8107",
+          "https://peps.python.org/pep-8108",
+          "https://peps.python.org/pep-8001",
+          "https://peps.python.org/pep-8010",
+          "https://peps.python.org/pep-8011",
+          "https://peps.python.org/pep-8012",
+          "https://peps.python.org/pep-8013",
+          "https://peps.python.org/pep-8014",
+          "https://peps.python.org/pep-8015",
+          "https://peps.python.org/pep-0001"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/topic/index": {
+        "canonical_url": "https://peps.python.org/topic/index",
+        "etag": "\"6b377f28-17f9\"",
+        "final_url": "https://peps.python.org/topic",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/topic/governance",
+          "https://peps.python.org/topic/packaging",
+          "https://peps.python.org/topic/release",
+          "https://peps.python.org/topic/typing"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/topic/packaging": {
+        "canonical_url": "https://peps.python.org/topic/packaging",
+        "etag": "\"6b377f28-bab9\"",
+        "final_url": "https://peps.python.org/topic/packaging",
+        "last_modified": "Fri, 01 Jan 2027 10:25:44 GMT",
+        "links": [
+          "https://peps.python.org/pep-0000",
+          "https://peps.python.org/pep-0609",
+          "https://peps.python.org/pep-0772",
+          "https://peps.python.org/pep-0825",
+          "https://peps.python.org/pep-0458",
+          "https://peps.python.org/pep-0658",
+          "https://peps.python.org/pep-0714",
+          "https://peps.python.org/pep-0739",
+          "https://peps.python.org/pep-0745",
+          "https://peps.python.org/pep-0752",
+          "https://peps.python.org/pep-0783",
+          "https://peps.python.org/pep-0794",
+          "https://peps.python.org/pep-0808",
+          "https://peps.python.org/pep-0832",
+          "https://peps.python.org/pep-0847",
+          "https://peps.python.org/pep-0480",
+          "https://peps.python.org/pep-0694",
+          "https://peps.python.org/pep-0710",
+          "https://peps.python.org/pep-0711",
+          "https://peps.python.org/pep-0725",
+          "https://peps.python.org/pep-0766",
+          "https://peps.python.org/pep-0771",
+          "https://peps.python.org/pep-0777",
+          "https://peps.python.org/pep-0780",
+          "https://peps.python.org/pep-0807",
+          "https://peps.python.org/pep-0817",
+          "https://peps.python.org/pep-0838",
+          "https://peps.python.org/pep-0826",
+          "https://peps.python.org/pep-0850",
+          "https://peps.python.org/pep-0301",
+          "https://peps.python.org/pep-0283",
+          "https://peps.python.org/pep-0376",
+          "https://peps.python.org/pep-0373",
+          "https://peps.python.org/pep-0392",
+          "https://peps.python.org/pep-0405",
+          "https://peps.python.org/pep-0398",
+          "https://peps.python.org/pep-0425",
+          "https://peps.python.org/pep-0429",
+          "https://peps.python.org/pep-0427",
+          "https://peps.python.org/pep-0440",
+          "https://peps.python.org/pep-0503",
+          "https://peps.python.org/pep-0508",
+          "https://peps.python.org/pep-0517",
+          "https://peps.python.org/pep-0518",
+          "https://peps.python.org/pep-0527",
+          "https://peps.python.org/pep-0561",
+          "https://peps.python.org/pep-0537",
+          "https://peps.python.org/pep-0566",
+          "https://peps.python.org/pep-0592",
+          "https://peps.python.org/pep-0600"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/topic/release": {
+        "canonical_url": "https://peps.python.org/topic/release",
+        "etag": "\"6b377f26-4bf7\"",
+        "final_url": "https://peps.python.org/topic/release",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0000",
+          "https://peps.python.org/pep-0664",
+          "https://peps.python.org/pep-0693",
+          "https://peps.python.org/pep-0719",
+          "https://peps.python.org/pep-0745",
+          "https://peps.python.org/pep-0790",
+          "https://peps.python.org/pep-0826",
+          "https://peps.python.org/pep-0773",
+          "https://peps.python.org/pep-0160",
+          "https://peps.python.org/pep-0200",
+          "https://peps.python.org/pep-0226",
+          "https://peps.python.org/pep-0251",
+          "https://peps.python.org/pep-0283",
+          "https://peps.python.org/pep-0320",
+          "https://peps.python.org/pep-0356",
+          "https://peps.python.org/pep-0361",
+          "https://peps.python.org/pep-0373",
+          "https://peps.python.org/pep-0375",
+          "https://peps.python.org/pep-0392",
+          "https://peps.python.org/pep-0398",
+          "https://peps.python.org/pep-0404",
+          "https://peps.python.org/pep-0429",
+          "https://peps.python.org/pep-0478",
+          "https://peps.python.org/pep-0494",
+          "https://peps.python.org/pep-0537",
+          "https://peps.python.org/pep-0569",
+          "https://peps.python.org/pep-0596",
+          "https://peps.python.org/pep-0619",
+          "https://peps.python.org/pep-0001"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      },
+      "https://peps.python.org/topic/typing": {
+        "canonical_url": "https://peps.python.org/topic/typing",
+        "etag": "\"6b377f26-6f44\"",
+        "final_url": "https://peps.python.org/topic/typing",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "links": [
+          "https://peps.python.org/pep-0000",
+          "https://peps.python.org/pep-0729",
+          "https://peps.python.org/pep-0482",
+          "https://peps.python.org/pep-0483",
+          "https://peps.python.org/pep-0718",
+          "https://peps.python.org/pep-0826",
+          "https://peps.python.org/pep-0746",
+          "https://peps.python.org/pep-0790",
+          "https://peps.python.org/pep-0764",
+          "https://peps.python.org/pep-0767",
+          "https://peps.python.org/pep-0781",
+          "https://peps.python.org/pep-0821",
+          "https://peps.python.org/pep-0827",
+          "https://peps.python.org/pep-0835",
+          "https://peps.python.org/pep-0846",
+          "https://peps.python.org/pep-0849",
+          "https://peps.python.org/pep-0484",
+          "https://peps.python.org/pep-0478",
+          "https://peps.python.org/pep-0526",
+          "https://peps.python.org/pep-0494",
+          "https://peps.python.org/pep-0544",
+          "https://peps.python.org/pep-0569",
+          "https://peps.python.org/pep-0560",
+          "https://peps.python.org/pep-0537",
+          "https://peps.python.org/pep-0561",
+          "https://peps.python.org/pep-0585",
+          "https://peps.python.org/pep-0596",
+          "https://peps.python.org/pep-0586",
+          "https://peps.python.org/pep-0589",
+          "https://peps.python.org/pep-0591",
+          "https://peps.python.org/pep-0593",
+          "https://peps.python.org/pep-0604",
+          "https://peps.python.org/pep-0619",
+          "https://peps.python.org/pep-0612",
+          "https://peps.python.org/pep-0613",
+          "https://peps.python.org/pep-0646",
+          "https://peps.python.org/pep-0664",
+          "https://peps.python.org/pep-0647",
+          "https://peps.python.org/pep-0649",
+          "https://peps.python.org/pep-0745",
+          "https://peps.python.org/pep-0655",
+          "https://peps.python.org/pep-0673",
+          "https://peps.python.org/pep-0675",
+          "https://peps.python.org/pep-0681",
+          "https://peps.python.org/pep-0688",
+          "https://peps.python.org/pep-0693",
+          "https://peps.python.org/pep-0692",
+          "https://peps.python.org/pep-0695",
+          "https://peps.python.org/pep-0696",
+          "https://peps.python.org/pep-0719"
+        ],
+        "updated_at": "2027-01-01T16:07:26Z"
+      }
+    },
     "postgresql-org": {},
     "python": {
       "https://docs.python.org/3": {
@@ -23035,5 +25320,5 @@
       }
     }
   },
-  "updated_at": "2027-01-01T16:01:15Z"
+  "updated_at": "2027-01-01T16:07:29Z"
 }

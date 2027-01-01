@@ -1,5 +1,49 @@
 {
   "hosts": {
+    "developer.chrome.com": {
+      "fingerprints": {
+        "last_modified": "Thu, 01 Oct 2026 09:21:43 GMT",
+        "robots_sha256": "03c91499c6247115fc1587cc3caf77478f1ac0412a0cfd8828461e9ef33cee4a",
+        "root_sha256": "aed6fcddcf682467c89532c21669e34c894bd0a2bb255f17c4fd4c2e21ddb55f"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2027-01-01T16:07:29Z",
+        "last_status": "ok",
+        "last_success_at": "2027-01-01T16:07:29Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "expires_at": "2027-01-02T16:07:30Z",
+        "fetched_at": "2027-01-01T16:07:30Z",
+        "http_status": 200,
+        "policy": "allowed",
+        "rules": {
+          "groups": [
+            {
+              "agents": [
+                "*"
+              ],
+              "crawl_delay": null,
+              "rules": [
+                {
+                  "allow": false,
+                  "pattern": "/*?*authuser="
+                }
+              ]
+            }
+          ],
+          "sitemaps": [
+            "https://developer.chrome.com/sitemap.xml"
+          ]
+        },
+        "sha256": "03c91499c6247115fc1587cc3caf77478f1ac0412a0cfd8828461e9ef33cee4a",
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
+      }
+    },
     "developer.mozilla.org": {
       "fingerprints": {
         "etag": "\"869711f5096529924b0da3c88c0bda73\"",
@@ -595,6 +639,36 @@
         "ttl_seconds": 0
       }
     },
+    "peps.python.org": {
+      "fingerprints": {
+        "etag": "\"6b377f26-6543b\"",
+        "last_modified": "Fri, 01 Jan 2027 10:25:42 GMT",
+        "robots_sha256": "f57d9c145d4e03383c5704b87bc337f75da9f6a753641e5e9b27546cfe204aee",
+        "root_sha256": "8d219664fac3f611a29d2ba9e0599b4d183226e80cd122a8dd59074bd6fab2c3"
+      },
+      "health": {
+        "consecutive_failures": 0,
+        "cooldown_until": null,
+        "last_checked_at": "2027-01-01T16:07:26Z",
+        "last_status": "ok",
+        "last_success_at": "2027-01-01T16:07:26Z",
+        "pause_reason": null,
+        "paused": false
+      },
+      "robots": {
+        "expires_at": "2027-01-02T16:07:27Z",
+        "fetched_at": "2027-01-01T16:07:27Z",
+        "http_status": 404,
+        "policy": "allowed",
+        "rules": {
+          "groups": [],
+          "sitemaps": []
+        },
+        "sha256": "f57d9c145d4e03383c5704b87bc337f75da9f6a753641e5e9b27546cfe204aee",
+        "ttl_hours": 24.0,
+        "ttl_seconds": 86400
+      }
+    },
     "postgresql.org": {
       "fingerprints": {
         "robots_sha256": "44d41cd563a231327036a3b84ea0c78a05c66807b5f62c43158213448d28e308",
@@ -814,5 +888,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2027-01-01T16:01:15Z"
+  "updated_at": "2027-01-01T16:07:29Z"
 }
