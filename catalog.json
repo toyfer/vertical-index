@@ -11,11 +11,11 @@
   "sources": [
     {
       "counts": {
-        "docs": 115,
+        "docs": 117,
         "failed": 0,
         "not_modified": 0,
-        "sections": 1950,
-        "skipped": 2304
+        "sections": 1977,
+        "skipped": 2316
       },
       "hosts": [
         "developers.cloudflare.com"
@@ -30,16 +30,16 @@
         "url": "https://www.cloudflare.com/terms/"
       },
       "manifest": "sources/cloudflare/manifest.json",
-      "manifest_sha256": "293c83be71ce428993227d4f01353b5437d0fdc8fd5840e7602640835739fb36",
+      "manifest_sha256": "79a2f453da358bc84788790458acfbe0a6a42612673d99d9352f810667e62a12",
       "name": "Cloudflare Developer Docs",
       "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
       "status": "active",
-      "updated_at": "2026-12-31T14:37:18Z",
+      "updated_at": "2027-01-01T16:01:15Z",
       "versions": [
         {
-          "docs": 115,
+          "docs": 117,
           "docs_path": "sources/cloudflare/versions/current/docs.jsonl.gz",
-          "sections": 1950,
+          "sections": 1977,
           "version": "current"
         }
       ]
@@ -48,9 +48,9 @@
       "counts": {
         "docs": 167,
         "failed": 0,
-        "not_modified": 59,
+        "not_modified": 0,
         "sections": 3236,
-        "skipped": 3956
+        "skipped": 4124
       },
       "hosts": [
         "digital.go.jp"
@@ -65,11 +65,11 @@
         "url": "https://www.digital.go.jp/site-policy"
       },
       "manifest": "sources/digital-agency/manifest.json",
-      "manifest_sha256": "ca539a58b7370877370e59ac513297d7c22256d295a60934094c49cb80cddcc8",
+      "manifest_sha256": "7842062621497b89a7e84fee7d4a0c49fae05c64263bc86199cc90e79658aee5",
       "name": "Digital Agency (デジタル庁)",
       "profile_id": "2f93c11576f75bb2d2fbdcd490a6d375",
       "status": "active",
-      "updated_at": "2026-12-31T18:45:54Z",
+      "updated_at": "2027-01-01T16:01:10Z",
       "versions": [
         {
           "docs": 167,
@@ -83,9 +83,9 @@
       "counts": {
         "docs": 4,
         "failed": 0,
-        "not_modified": 0,
+        "not_modified": 3,
         "sections": 20,
-        "skipped": 40
+        "skipped": 4
       },
       "hosts": [
         "doc.rust-lang.org"
@@ -100,11 +100,11 @@
         "url": "https://doc.rust-lang.org/stable/book"
       },
       "manifest": "sources/doc-rust-lang-org/manifest.json",
-      "manifest_sha256": "bac536886dcc5d772186392837d02d58258f1fdea74416551bba9a740c2028ea",
+      "manifest_sha256": "aad78b27fe6d3554df98f10b43ab80ce983dd8661fd59381caac01e91cb5599a",
       "name": "The Rust Programming Language (Book)",
       "profile_id": "660f5a397e93b4ea2ee44a223bcdf83e",
       "status": "active",
-      "updated_at": "2027-01-01T13:24:53Z",
+      "updated_at": "2027-01-01T16:01:12Z",
       "versions": [
         {
           "docs": 4,
@@ -116,11 +116,11 @@
     },
     {
       "counts": {
-        "docs": 70,
+        "docs": 140,
         "failed": 0,
-        "not_modified": 0,
-        "sections": 221,
-        "skipped": 1939
+        "not_modified": 70,
+        "sections": 577,
+        "skipped": 1889
       },
       "hosts": [
         "docs.docker.com"
@@ -135,16 +135,16 @@
         "url": "https://docs.docker.com/"
       },
       "manifest": "sources/docs-docker-com/manifest.json",
-      "manifest_sha256": "3a5d68db1fba26b51fcc85296bcf020ba973d0d83d9837a854e68db0c1f62ce2",
+      "manifest_sha256": "86d49565f7663ca21668c65a455d03b2e9dd47a0fb639d1ed5f2700b4bda25c1",
       "name": "Docker Documentation",
       "profile_id": "5f50470798b77ccd34608153945407ad",
       "status": "active",
-      "updated_at": "2027-01-01T13:20:20Z",
+      "updated_at": "2027-01-01T16:01:12Z",
       "versions": [
         {
-          "docs": 70,
+          "docs": 140,
           "docs_path": "sources/docs-docker-com/versions/current/docs.jsonl.gz",
-          "sections": 221,
+          "sections": 577,
           "version": "current"
         }
       ]
@@ -170,7 +170,7 @@
         "url": "https://go.dev/doc"
       },
       "manifest": "sources/go-dev/manifest.json",
-      "manifest_sha256": "2c248aff2ce5a5b930947d2acd17844b71917b49cd7697d28092deaa7e3b1019",
+      "manifest_sha256": "d12b87dd4ecb3591521af8253c66eab6e51529c4007a7d83fff1b91373dd1569",
       "name": "Go Documentation",
       "profile_id": "2a4ab05bc2c55e4944c0bc5908a50263",
       "status": "active",
@@ -188,9 +188,9 @@
       "counts": {
         "docs": 276,
         "failed": 0,
-        "not_modified": 140,
+        "not_modified": 0,
         "sections": 3291,
-        "skipped": 2801
+        "skipped": 2729
       },
       "hosts": [
         "developer.mozilla.org"
@@ -205,11 +205,11 @@
         "url": "https://developer.mozilla.org/en-US/docs/MDN/Community/Licenses"
       },
       "manifest": "sources/mdn/manifest.json",
-      "manifest_sha256": "f9a99d6a46eeca8055197a5cb9fa222e87610eef25960f43d23c333b91596bcb",
+      "manifest_sha256": "51e9b16bad2a5aa8296baf25af281bfcb4916ee1ba8489f7279edbd4ffc8eba4",
       "name": "MDN Web Docs",
       "profile_id": "e6e7ea5a585268253951d879b50f190e",
       "status": "active",
-      "updated_at": "2026-12-31T18:45:54Z",
+      "updated_at": "2027-01-01T16:01:11Z",
       "versions": [
         {
           "docs": 276,
@@ -240,7 +240,7 @@
         "url": "https://www.postgresql.org/docs/current"
       },
       "manifest": "sources/postgresql-org/manifest.json",
-      "manifest_sha256": "c82b0c8f2d59dcc7b4b7db5cb14e57e37ec10348341ae8697a93970a41b564cb",
+      "manifest_sha256": "da5cdcf0d8c67443a66da5072c9d8ec25cd627b9ef7e0a016b46adf10889ab9f",
       "name": "PostgreSQL Documentation",
       "profile_id": "a85944427b6f3f1f793405d9092db082",
       "status": "active",
@@ -258,9 +258,9 @@
       "counts": {
         "docs": 273,
         "failed": 0,
-        "not_modified": 203,
+        "not_modified": 0,
         "sections": 2141,
-        "skipped": 503
+        "skipped": 1013
       },
       "hosts": [
         "docs.python.org"
@@ -275,11 +275,11 @@
         "url": "https://docs.python.org/3/license.html"
       },
       "manifest": "sources/python/manifest.json",
-      "manifest_sha256": "d9634d55e7ce6cdf769b9a94f08a56c51249c2c50fb058c5bd7a3acbd60dbbbe",
+      "manifest_sha256": "6cac4e85140d47c6be5dc001a7fb28f65a11fb4bcc0eed2eede54d1572e29a3c",
       "name": "Python Documentation",
       "profile_id": "4ba099bbf27464e8012d32b55788840a",
       "status": "active",
-      "updated_at": "2026-12-31T18:45:53Z",
+      "updated_at": "2027-01-01T16:01:12Z",
       "versions": [
         {
           "docs": 273,
@@ -310,11 +310,11 @@
         "url": "https://trustee.ietf.org/documents/legal-provisions/"
       },
       "manifest": "sources/rfc/manifest.json",
-      "manifest_sha256": "3fce39ec10d9863565e1826cd2fc15dbc9ea2703bd8711f7301e8b848a57478d",
+      "manifest_sha256": "e74fd8578404610e3ca6aab317e1f5944ffffd0c9209461adae0d25f98ef0e01",
       "name": "RFC Editor",
       "profile_id": "144a3f338e4f1ebf05c8bb3a28756484",
       "status": "active",
-      "updated_at": "2026-12-31T18:45:54Z",
+      "updated_at": "2027-01-01T16:01:12Z",
       "versions": [
         {
           "docs": 100,
@@ -326,11 +326,11 @@
     },
     {
       "counts": {
-        "docs": 70,
+        "docs": 139,
         "failed": 0,
-        "not_modified": 0,
-        "sections": 912,
-        "skipped": 983
+        "not_modified": 52,
+        "sections": 1654,
+        "skipped": 1273
       },
       "hosts": [
         "sqlite.org"
@@ -345,27 +345,27 @@
         "url": "https://www.sqlite.org/docs.html"
       },
       "manifest": "sources/sqlite-org/manifest.json",
-      "manifest_sha256": "12464dc9ca95205e76ffc41c70f3186c0942f02159186a4370bcf88ae15ae0c9",
+      "manifest_sha256": "97333d16ebb4cabac4c30365612f24402c40289f7c4cf0446075c94ac971c7a5",
       "name": "SQLite Documentation",
       "profile_id": "9252a0d83d361d75ceffea9cfc720adb",
       "status": "active",
-      "updated_at": "2027-01-01T13:20:15Z",
+      "updated_at": "2027-01-01T16:01:13Z",
       "versions": [
         {
-          "docs": 70,
+          "docs": 139,
           "docs_path": "sources/sqlite-org/versions/current/docs.jsonl.gz",
-          "sections": 912,
+          "sections": 1654,
           "version": "current"
         }
       ]
     },
     {
       "counts": {
-        "docs": 59,
+        "docs": 89,
         "failed": 1,
-        "not_modified": 30,
-        "sections": 916,
-        "skipped": 275
+        "not_modified": 28,
+        "sections": 1273,
+        "skipped": 284
       },
       "hosts": [
         "typescriptlang.org"
@@ -380,20 +380,20 @@
         "url": "https://www.typescriptlang.org/docs"
       },
       "manifest": "sources/typescriptlang-org/manifest.json",
-      "manifest_sha256": "a336eea8e2f91d76bb264d03faa5dc358cfd5b2bb8be0d0382754fd10ee8260e",
+      "manifest_sha256": "bd2a938d2c9b61b207ed81324a71ffd521dbe24ef705740bb2136f651e0d98ac",
       "name": "TypeScript Documentation",
       "profile_id": "cfd482bbb3e4647baec30d86dd22aa3c",
       "status": "active",
-      "updated_at": "2027-01-01T13:20:14Z",
+      "updated_at": "2027-01-01T16:01:12Z",
       "versions": [
         {
-          "docs": 59,
+          "docs": 89,
           "docs_path": "sources/typescriptlang-org/versions/current/docs.jsonl.gz",
-          "sections": 916,
+          "sections": 1273,
           "version": "current"
         }
       ]
     }
   ],
-  "updated_at": "2027-01-01T13:24:53Z"
+  "updated_at": "2027-01-01T16:01:15Z"
 }

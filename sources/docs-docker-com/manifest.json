@@ -1,5 +1,5 @@
 {
-  "built_at": "2027-01-01T13:20:20Z",
+  "built_at": "2027-01-01T16:01:12Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -80,15 +80,15 @@
   "snippet_max_chars": 240,
   "source_id": "docs-docker-com",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2027-01-01T13:20:20Z",
+  "updated_at": "2027-01-01T16:01:12Z",
   "versions": [
     {
-      "built_at": "2027-01-01T13:20:20Z",
+      "built_at": "2027-01-01T16:01:12Z",
       "counts": {
         "failed": 0,
         "fetched": 70,
-        "not_modified": 0,
-        "skipped": 1939
+        "not_modified": 70,
+        "skipped": 1889
       },
       "crawl": {
         "discovery": {
@@ -120,28 +120,28 @@
           "sitemap_truncated": true,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2027-01-01T13:20:22Z",
-        "fetched_to": "2027-01-01T13:21:31Z",
+        "fetched_from": "2027-01-01T16:01:14Z",
+        "fetched_to": "2027-01-01T16:03:33Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "5f50470798b77ccd34608153945407ad",
-        "requests": 72
+        "requests": 142
       },
       "diff": {
-        "added": 221,
+        "added": 356,
         "changed": 0,
         "removed": 0,
-        "unchanged": 0
+        "unchanged": 221
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 25193,
+          "bytes": 72427,
           "path": "sources/docs-docker-com/versions/current/docs.jsonl.gz",
-          "records": 221,
-          "sha256": "4b878beddbf7d831e982120ce7285727c36e339e4cb225fb43b3cd0d30210f17"
+          "records": 577,
+          "sha256": "2a8a8b82bbfde50111080b91c26291b966efb47926500c1f2c31229dcdd65a47"
         }
       ],
       "index_schema": 2,
@@ -158,8 +158,8 @@
         "removed_policy_sections": 0,
         "retained_not_attempted_pages": 0,
         "retained_not_attempted_sections": 0,
-        "retained_not_modified_pages": 0,
-        "retained_not_modified_sections": 0,
+        "retained_not_modified_pages": 70,
+        "retained_not_modified_sections": 221,
         "retained_pending_gone_pages": 0,
         "retained_pending_gone_sections": 0,
         "retained_transient_pages": 0,
@@ -167,11 +167,11 @@
       },
       "skipped": [
         {
-          "count": 1,
+          "count": 19,
           "reason": "allowlist_out"
         },
         {
-          "count": 1938,
+          "count": 1870,
           "reason": "max_pages_exceeded"
         }
       ],
@@ -181,284 +181,76 @@
           "url": "https://ai-backend-service.docker.com/mcp"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/authentication/single-sign-on/connect"
+          "reason": "allowlist_out",
+          "url": "https://github.com/docker/skills"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/authentication/single-sign-on/manage"
+          "reason": "allowlist_out",
+          "url": "https://app.docker.com/support/contact"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning"
+          "reason": "allowlist_out",
+          "url": "https://www.docker.com/pricing?refAction=DocsPlatformReleaseNotes"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/auto-provisioning"
+          "reason": "allowlist_out",
+          "url": "https://www.docker.com/blog/november-2024-updated-plans-announcement"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/domain-management"
+          "reason": "allowlist_out",
+          "url": "https://app.docker.com/"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/just-in-time"
+          "reason": "allowlist_out",
+          "url": "https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/scim"
+          "reason": "allowlist_out",
+          "url": "https://www.rfc-editor.org/rfc/rfc10024.html"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/scim/group-mapping"
+          "reason": "allowlist_out",
+          "url": "https://github.com/docker-archive/compose-cli/tree/main/docs"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/scim/migrate-scim"
+          "reason": "allowlist_out",
+          "url": "https://www.docker.com/pricing?refAction=DocsRetired"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/security/provisioning/scim/provision-scim"
+          "reason": "allowlist_out",
+          "url": "https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/subscription-billing/manage/payment-method"
+          "reason": "allowlist_out",
+          "url": "https://github.com/docker/scout-action"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/subscription-billing/plans/ai-governance"
+          "reason": "allowlist_out",
+          "url": "https://github.blog/changelog/2025-09-24-deprecate-github-copilot-extensions-github-apps"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/subscription-billing/plans/docker-sandboxes"
+          "reason": "allowlist_out",
+          "url": "https://www.docker.com/blog/docker-content-trust-retirement-and-migration-guidance"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/accounts/organization/activity-logs"
+          "reason": "allowlist_out",
+          "url": "https://github.com/distribution/distribution"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/accounts/organization/manage/manage-products"
+          "reason": "allowlist_out",
+          "url": "https://github.com/docker/sbom-cli-plugin/releases/tag/v0.7.0"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance"
+          "reason": "allowlist_out",
+          "url": "https://github.com/docker/infrakit"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/local"
+          "reason": "allowlist_out",
+          "url": "https://github.com/notaryproject/notary"
         },
         {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/local/approvals"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/local/inspect"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/local/network-rules"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/local/test-monitor"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/local/try-it-out"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/audit/api"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/audit/configure"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/audit/siem"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/policies/filesystem"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/policies/mcp"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/policies/network"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/organization/sign-in-enforcement"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/reference/filesystem-rules"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/reference/mcp-policy"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/reference/network-rules"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-governance/reference/policy-limits"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai-overview"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/ai/skills/install"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/desktop/release-notes"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/get-docker/sandboxes"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/core-concepts"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/install"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/quickstart"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/sandboxes"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/troubleshoot"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/usage"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/offload/v1/configuration"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/platform-release-notes"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/reference/post-quantum-cryptography"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/retired"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-api/http-api"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-api/http-api/get-started"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/claude-code"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/codex"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/copilot"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/cursor"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/devin"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/docker-agent"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/droid"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/kiro"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/agents/opencode"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/cloud"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/cloud/environment-files"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/cloud/lifetimes"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/cloud/move"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/cloud/network-policy"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/cloud/schedules"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/configuration"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/configuration/credentials/custom-secrets"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/configuration/credentials/kit-approval"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://docs.docker.com/sandboxes-cli/configuration/credentials/local-secret-store"
+          "reason": "allowlist_out",
+          "url": "https://github.com/docker/swarmkit"
         },
         {
           "reason": "max_pages_exceeded",
@@ -579,16 +371,296 @@
         {
           "reason": "max_pages_exceeded",
           "url": "https://docs.docker.com/sandboxes-web/policies"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes-web/release-notes"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes-web/schedules"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes-web/signup"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes-web/start"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/architecture"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/credentials/storage"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/faq"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/get-started"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/kits/author/debug"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/kits/author/patterns"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/local-and-cloud"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/local-handoff"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/mcp-tools"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/network-access"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/security"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/security/defaults"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/security/isolation"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/sandboxes/workspaces"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/security/access-tokens/personal-access-tokens"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/security/access-tokens/reference"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/security/security-announcements"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/subscription-billing"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/subscription-billing/manage"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/subscription-billing/plans"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/subscription-billing/plans/dhi"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/subscription-billing/plans/docker-agentic-platform"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/subscription-billing/plans/docker-verified-publisher"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/catalog"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/cli"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/get-started"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/toolkit"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/model-runner/get-started"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/desktop-cli"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/gpu"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/networking"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/synchronized-file-sharing"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/usbip"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/vmm"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/wasm"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/features/wsl"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/settings-and-maintenance/settings"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/troubleshoot-and-support/faqs/linuxfaqs"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/troubleshoot-and-support/feedback"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/uninstall"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/builds"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/container"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/images"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/kubernetes"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/logs"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/resource-saver"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/use-desktop/volumes"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/extensions"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/extensions/marketplace"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/extensions/non-marketplace"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/extensions/settings-feedback"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/reference/api"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/scout/how-tos/create-exceptions-gui"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/desktop/setup/install/windows-install"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/docker-hub/repos/manage/trusted-content/insights-analytics"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/reference/api/dvp/changelog"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/reference/api/dvp/deprecated"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/dhi/explore/scanner-integrations"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/compose/install"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/engine/release-notes/29"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://docs.docker.com/ai/gordon/faq"
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "5e5d06a91d28e06e344e1d6597ba44ce58efd268",
+      "snapshot_commit": "11a06a95cf560cbf842a5197653119b71f1d9870",
       "stats": {
-        "docs": 70,
-        "gzip_bytes": 25193,
+        "docs": 140,
+        "gzip_bytes": 72427,
         "noheadings_fallback": 0,
-        "sections": 221,
-        "uncompressed_bytes": 214900
+        "sections": 577,
+        "uncompressed_bytes": 563076
       },
       "version": "current"
     }

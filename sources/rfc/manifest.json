@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-31T18:45:54Z",
+  "built_at": "2027-01-01T16:01:12Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -91,10 +91,10 @@
   "snippet_max_chars": 240,
   "source_id": "rfc",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T18:45:54Z",
+  "updated_at": "2027-01-01T16:01:12Z",
   "versions": [
     {
-      "built_at": "2026-12-31T18:45:54Z",
+      "built_at": "2027-01-01T16:01:12Z",
       "counts": {
         "failed": 0,
         "fetched": 50,
@@ -121,7 +121,7 @@
           "profile_id": "144a3f338e4f1ebf05c8bb3a28756484",
           "seeds": 10,
           "sitemap_duplicates": 0,
-          "sitemap_entries": 10282,
+          "sitemap_entries": 10283,
           "sitemap_errors": {},
           "sitemap_fetches": 3,
           "sitemap_hosts_skipped": 0,
@@ -131,18 +131,18 @@
           "sitemap_truncated": true,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2026-12-31T18:45:56Z",
-        "fetched_to": "2026-12-31T18:47:45Z",
+        "fetched_from": "2027-01-01T16:01:14Z",
+        "fetched_to": "2027-01-01T16:03:03Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "144a3f338e4f1ebf05c8bb3a28756484",
-        "requests": 113
+        "requests": 115
       },
       "diff": {
         "added": 0,
-        "changed": 1,
+        "changed": 0,
         "removed": 0,
-        "unchanged": 1137
+        "unchanged": 1138
       },
       "failed": [],
       "failed_items": [],
@@ -813,7 +813,7 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "5e5d06a91d28e06e344e1d6597ba44ce58efd268",
+      "snapshot_commit": "11a06a95cf560cbf842a5197653119b71f1d9870",
       "stats": {
         "docs": 100,
         "gzip_bytes": 213207,

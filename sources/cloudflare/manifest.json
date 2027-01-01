@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-31T14:37:18Z",
+  "built_at": "2027-01-01T16:01:15Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -83,15 +83,15 @@
   "snippet_max_chars": 240,
   "source_id": "cloudflare",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T14:37:18Z",
+  "updated_at": "2027-01-01T16:01:15Z",
   "versions": [
     {
-      "built_at": "2026-12-31T14:37:18Z",
+      "built_at": "2027-01-01T16:01:15Z",
       "counts": {
         "failed": 0,
         "fetched": 60,
         "not_modified": 0,
-        "skipped": 2304
+        "skipped": 2316
       },
       "crawl": {
         "discovery": {
@@ -123,28 +123,28 @@
           "sitemap_truncated": true,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2026-12-31T14:35:19Z",
-        "fetched_to": "2026-12-31T14:37:17Z",
+        "fetched_from": "2027-01-01T16:01:17Z",
+        "fetched_to": "2027-01-01T16:03:15Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "25cfab7c89da08f9c3c4770cb0841311",
         "requests": 123
       },
       "diff": {
-        "added": 1085,
-        "changed": 7,
-        "removed": 27,
-        "unchanged": 858
+        "added": 27,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 1950
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 360853,
+          "bytes": 367960,
           "path": "sources/cloudflare/versions/current/docs.jsonl.gz",
-          "records": 1950,
-          "sha256": "bb381087da5acc734443c9f718a26e743417cd85f3a70f04c443e4a71cc787dd"
+          "records": 1977,
+          "sha256": "993e96dfe0192da527de6905fbd3019695b138b1075d8f99ca611399aa7993ba"
         }
       ],
       "index_schema": 2,
@@ -165,16 +165,16 @@
         "retained_not_modified_sections": 0,
         "retained_pending_gone_pages": 0,
         "retained_pending_gone_sections": 0,
-        "retained_transient_pages": 33,
-        "retained_transient_sections": 643
+        "retained_transient_pages": 35,
+        "retained_transient_sections": 666
       },
       "skipped": [
         {
-          "count": 94,
+          "count": 95,
           "reason": "allowlist_out"
         },
         {
-          "count": 2210,
+          "count": 2221,
           "reason": "max_pages_exceeded"
         }
       ],
@@ -214,6 +214,10 @@
         {
           "reason": "allowlist_out",
           "url": "https://x.com/cloudflaredev"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2F%3Azone%2Fcaching%2Fcache-reserve"
         },
         {
           "reason": "allowlist_out",
@@ -554,6 +558,14 @@
         {
           "reason": "allowlist_out",
           "url": "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fai%2Fai-gateway"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developers.cloudflare.com/ai-gateway/configuration/bring-your-own-keys"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://developers.cloudflare.com/ai-gateway/configuration/cloudflare-access"
         },
         {
           "reason": "max_pages_exceeded",
@@ -946,24 +958,16 @@
         {
           "reason": "max_pages_exceeded",
           "url": "https://developers.cloudflare.com/artifacts/api/rest-api"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/artifacts/guides"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://developers.cloudflare.com/artifacts/guides/artifacts-sdk"
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "5e5d06a91d28e06e344e1d6597ba44ce58efd268",
+      "snapshot_commit": "11a06a95cf560cbf842a5197653119b71f1d9870",
       "stats": {
-        "docs": 115,
-        "gzip_bytes": 360853,
+        "docs": 117,
+        "gzip_bytes": 367960,
         "noheadings_fallback": 0,
-        "sections": 1950,
-        "uncompressed_bytes": 2027516
+        "sections": 1977,
+        "uncompressed_bytes": 2058670
       },
       "version": "current"
     }

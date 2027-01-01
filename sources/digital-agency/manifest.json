@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-31T18:45:54Z",
+  "built_at": "2027-01-01T16:01:10Z",
   "distribution": {
     "base_url": "https://toyfer.github.io/vertical-index/",
     "mirrors": [
@@ -81,15 +81,15 @@
   "snippet_max_chars": 240,
   "source_id": "digital-agency",
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
-  "updated_at": "2026-12-31T18:45:54Z",
+  "updated_at": "2027-01-01T16:01:10Z",
   "versions": [
     {
-      "built_at": "2026-12-31T18:45:54Z",
+      "built_at": "2027-01-01T16:01:10Z",
       "counts": {
         "failed": 0,
         "fetched": 60,
-        "not_modified": 59,
-        "skipped": 3956
+        "not_modified": 0,
+        "skipped": 4124
       },
       "crawl": {
         "discovery": {
@@ -111,7 +111,7 @@
           "profile_id": "2f93c11576f75bb2d2fbdcd490a6d375",
           "seeds": 2,
           "sitemap_duplicates": 1,
-          "sitemap_entries": 6665,
+          "sitemap_entries": 6667,
           "sitemap_errors": {},
           "sitemap_fetches": 6,
           "sitemap_hosts_skipped": 0,
@@ -121,28 +121,28 @@
           "sitemap_truncated": true,
           "sitemap_urls_considered": 1
         },
-        "fetched_from": "2026-12-31T18:45:56Z",
-        "fetched_to": "2026-12-31T18:47:54Z",
+        "fetched_from": "2027-01-01T16:01:12Z",
+        "fetched_to": "2027-01-01T16:02:11Z",
         "limit_pages": null,
         "partial": false,
         "profile_id": "2f93c11576f75bb2d2fbdcd490a6d375",
-        "requests": 127
+        "requests": 68
       },
       "diff": {
-        "added": 17,
-        "changed": 5,
+        "added": 1,
+        "changed": 1,
         "removed": 1,
-        "unchanged": 3214
+        "unchanged": 3234
       },
       "failed": [],
       "failed_items": [],
       "failed_items_truncated": false,
       "files": [
         {
-          "bytes": 880260,
+          "bytes": 880244,
           "path": "sources/digital-agency/versions/current/docs.jsonl.gz",
           "records": 3236,
-          "sha256": "47d55d856f11dc3b21432752efed5068daf153b59240822fe8da70d3ca40527e"
+          "sha256": "f6c55e2ca09b60ab797d222937e3479636a0196376ef76dd7f0081b5540e7793"
         }
       ],
       "index_schema": 2,
@@ -157,29 +157,65 @@
         "removed_gone_sections": 0,
         "removed_policy_pages": 0,
         "removed_policy_sections": 0,
-        "retained_not_attempted_pages": 5,
-        "retained_not_attempted_sections": 39,
-        "retained_not_modified_pages": 59,
-        "retained_not_modified_sections": 1691,
+        "retained_not_attempted_pages": 7,
+        "retained_not_attempted_sections": 69,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
         "retained_pending_gone_pages": 0,
         "retained_pending_gone_sections": 0,
-        "retained_transient_pages": 43,
-        "retained_transient_sections": 545
+        "retained_transient_pages": 100,
+        "retained_transient_sections": 1439
       },
       "skipped": [
         {
-          "count": 436,
+          "count": 362,
           "reason": "allowlist_out"
         },
         {
-          "count": 3520,
+          "count": 3762,
           "reason": "max_pages_exceeded"
         }
       ],
       "skipped_items": [
         {
           "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/"
+          "url": "https://services.digital.go.jp/mynaportal/news/88492d419c2a902c4f27f"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://digital-recruit-gov.note.jp/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://services.digital.go.jp/mynaportal"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.dmp-official.digital.go.jp/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.e-gov.go.jp/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gbiz-id.go.jp/top"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://services.digital.go.jp/gbiz-portal"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://services.digital.go.jp/visit-japan-web"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://digital-ps.digital.go.jp/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.regtech.digital.go.jp/"
         },
         {
           "reason": "allowlist_out",
@@ -187,151 +223,11 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000625298&chancnt=0&chankbn=0&cla=3&lan=1"
+          "url": "https://digital-agency-news.digital.go.jp/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000622275&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000622864&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000622867&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000622868&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000637201&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000637221&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000624152&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000625321&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000634973&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000626474&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000611960&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000624093&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000637933&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000638383&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000620155&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000607391&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000636090&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000636372&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000634988&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000615093&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000614980&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000615097&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000615101&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000641371&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000638140&chancnt=0&chankbn=0&cla=3&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000638994&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000638791&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000636836&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000637225&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000634962&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000635282&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000635319&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000632012&chancnt=0&chankbn=0&cla=2&lan=1"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://design.digital.go.jp/"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2024-12-05"
-        },
-        {
-          "reason": "allowlist_out",
-          "url": "https://design.digital.go.jp/dads"
+          "url": "https://warp.ndl.go.jp/web/latest/https:/cio.go.jp/rules"
         },
         {
           "reason": "allowlist_out",
@@ -339,243 +235,599 @@
         },
         {
           "reason": "allowlist_out",
-          "url": "https://pages.nist.gov/%20OSCAL%20"
+          "url": "https://services.digital.go.jp/mynaapp"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nist.gov/"
+          "url": "https://services.digital.go.jp/mynaapp/features"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nisc.go.jp/policy/group/general/kijun.html"
+          "url": "https://www.soumu.go.jp/info-accessibility-portal/telecomrelay"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nisc.go.jp/pdf/policy/general/guider5.pdf"
+          "url": "https://nftrs.or.jp/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/JDA-DM/GIF"
+          "url": "https://www.houjin-bangou.nta.go.jp/shozaichi"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://pages.nist.gov/OSCAL"
+          "url": "https://www.regtech.digital.go.jp/catalog"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cyber.go.jp/policy/group/general/kijun.html"
+          "url": "https://laws.e-gov.go.jp/law/503AC0000000040"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cyber.go.jp/pdf/policy/general/guider5.pdf"
+          "url": "https://www.soumu.go.jp/main_content/000992090.pdf"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://gif.digital.go.jp/"
+          "url": "https://www.soumu.go.jp/main_content/000984490.pdf"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/digital-go-jp/GIF"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/jichitaishisutemu_hyojunka/02gyosei02_04000147.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.soumu.go.jp/kojinbango_card/02gyosei02_04000244.html"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/jichitaishisutemu_hyojunka/02gyosei02_04000148.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.soumu.go.jp/menu_seisaku/chiho/jichitaijoho_system/dashboard.html"
+          "url": "https://www.moj.go.jp/MINJI/minji04_00013.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nier.go.jp/edsc/edp/data/zenkokugakuryoku/index.html"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/jichitaishisutemu_hyojunka/02gyosei02_04000149.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.cas.go.jp/jp/seisaku/kokudo_kyoujinka/dai1_chuukikeikaku/dashboard/index.html"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/jichitai_senkyonin/index.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://myna.go.jp/html/moving_oss.html"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/zeimu_hyojunka/index.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-gov.note.jp/n/n081c378de9b6"
+          "url": "https://www.mext.go.jp/a_menu/shotou/shugaku/detail/1309979_00014.htm"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://faq.myna.go.jp/category/show/248?site_domain=default"
+          "url": "https://www.mext.go.jp/a_menu/shotou/career/05010502/1412177_00004.htm"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.youtube.com/shorts/uK0OM8T95jw"
+          "url": "https://www.mhlw.go.jp/stf/kenkou_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2025-02-06"
+          "url": "https://www.cfa.go.jp/policies/jyouhouseisaku/jifute"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.youtube.com/watch?v=KJEafRVJKzs"
+          "url": "https://www.mhlw.go.jp/stf/seiho_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.youtube.com/watch?v=PXrhD00M6PM"
+          "url": "https://www.mhlw.go.jp/stf/newpage_20807.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.soumu.go.jp/menu_hourei/s_seirei.html"
+          "url": "https://www.mhlw.go.jp/stf/newpage_20794.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://elaws.e-gov.go.jp/document?keyword=%E4%BD%8F%E6%B0%91%E5%9F%BA%E6%9C%AC&lawid=342AC0000000081_20221101_502AC0000000033"
+          "url": "https://www.mhlw.go.jp/stf/kokuho_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://services.digital.go.jp/mynumbercard-android"
+          "url": "https://www.mhlw.go.jp/stf/kouki_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://services.digital.go.jp/mynumbercard-check-app"
+          "url": "https://www.mhlw.go.jp/stf/nenkin_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://services.digital.go.jp/auth-and-sign"
+          "url": "https://www.cfa.go.jp/jichitaijoho_system/jidouteate"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://services.digital.go.jp/mynaportal-api"
+          "url": "https://www.cfa.go.jp/jichitaijoho_system/shien"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-gov.note.jp/n/nff8306c9b552"
+          "url": "https://www.mhlw.go.jp/stf/jinkoudoutai_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2025-08-07-2"
+          "url": "https://www.mhlw.go.jp/stf/kasou_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://myna.go.jp/html/hokenshoriyou_top.html"
+          "url": "https://www.mhlw.go.jp/stf/kenshin_std.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2025-07-22"
+          "url": "https://www.soumu.go.jp/menu_seisaku/chiho/jichitaijoho_system/index.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://faq.myna.go.jp/faq/show/8044?site_domain=default"
+          "url": "https://guide.gcas.cloud.go.jp/general/overview-explanation"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://img.myna.go.jp/manual/03-15/0231.html"
+          "url": "https://www.j-lis.go.jp/data/open/cnt/3/1023/1/2_guide.pdf"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://img.myna.go.jp/manual/03-06/k0110.html"
+          "url": "https://forms.office.com/r/BQ47t9VUhg"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://img.myna.go.jp/manual/03-07/0116.html"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/chiho_dx/index.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://myna.go.jp/html/passport_information.html"
+          "url": "https://www.mext.go.jp/a_menu/shotou/shugaku/detail/1307367.htm"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://myna.go.jp/html/pension_qualification.html"
+          "url": "https://www.mhlw.go.jp/stf/newpage_20131.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nenkin.go.jp/denshibenri_kojin/denshibenri_kojin/index.html"
+          "url": "https://www.mhlw.go.jp/stf/newpage_20130.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nenkin.go.jp/denshibenri_kojin/denshibenri_rorei/index.html"
+          "url": "https://www.soumu.go.jp/main_sosiki/kenkyu/jichitaishisutemu_hyojunka/index.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.nenkin.go.jp/denshibenri_kojin/denshibenri_rorei/denshi_fuyo/index.html"
+          "url": "https://www.mext.go.jp/a_menu/shotou/career/05010502/1412199_00003.htm"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://myna.go.jp/svc/tax-return"
+          "url": "https://www.mhlw.go.jp/stf/kenkou_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.keisan.nta.go.jp/r6yokuaru/cat1/cat12/cat122/cat1221/cid002.html"
+          "url": "https://www.cfa.go.jp/policies/jyouhouseisaku/kaigi"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.e-tax.nta.go.jp/topics/2008/topics_191207_idpwonline.htm"
+          "url": "https://www.cfa.go.jp/policies/jyouhouseisaku/Jidoteate-hyojunka"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://www.keisan.nta.go.jp/r6yokuaru/cat1/cat12/cat122/cat1221/cid348.html"
+          "url": "https://www.cfa.go.jp/councils/kodomokosodateshienhyojunka"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://dataset.address-br.digital.go.jp/"
+          "url": "https://www.mhlw.go.jp/stf/seiho_me_00002.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/digital-go-jp/abr-geocoder"
+          "url": "https://www.mhlw.go.jp/stf/syougai_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/digital-go-jp/abr-geocoder/wiki"
+          "url": "https://www.mhlw.go.jp/stf/kaigo_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://lp.geocoder.address-br.digital.go.jp/"
+          "url": "https://www.mhlw.go.jp/stf/kokuho_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://github.com/digital-go-jp/mojxml2geojson"
+          "url": "https://www.mhlw.go.jp/stf/kouki_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://forms.office.com/r/vxsyiTY6AH"
+          "url": "https://www.mhlw.go.jp/stf/nenkin_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-ps.digital.go.jp/account/details"
+          "url": "https://www.mhlw.go.jp/stf/jinkoudoutai_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-promotion-staff.form.kintoneapp.com/public/4a93feeed8e66768c23e0e184e17cf43e00b4a9a99d07ffaf99a430336a60bef"
+          "url": "https://www.mhlw.go.jp/stf/kasou_me.html"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2025-12-25"
+          "url": "https://www.p-portal.go.jp/"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2024-11-07"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000566694&chancnt=0&chankbn=0&cla=3&lan=1"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2026-05-29"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000574577&chancnt=0&chankbn=0&cla=3&lan=1"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2026-05-20"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000563784&chancnt=0&chankbn=0&cla=3&lan=1"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2026-05-13"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000571142&chancnt=0&chankbn=0&cla=3&lan=1"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://digital-agency-news.digital.go.jp/articles/2026-04-22-1"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000566490&chancnt=0&chankbn=0&cla=3&lan=1"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://pasocoop.net/"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000549673&chancnt=0&chankbn=0&cla=3&lan=1"
         },
         {
           "reason": "allowlist_out",
-          "url": "https://twitter.com/digital_jpn/status/1531255295993073664?s=21&t=vvUXHuBz5I9jSl8Y8_FmFw"
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000552638&chancnt=1&chankbn=1&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000553201&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000570586&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000570570&chancnt=0&chankbn=1&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000566295&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000564778&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000567846&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000564185&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000565959&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000565134&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000550121&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000568595&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000569485&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000550269&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000549662&chancnt=1&chankbn=1&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000564696&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000562589&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000551565&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000550232&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000560648&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000549612&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000561627&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000561685&chancnt=0&chankbn=1&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000551380&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000563772&chancnt=1&chankbn=1&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000560652&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0122?anken=0000000000000560878&chancnt=0&chankbn=0&cla=3&lan=1"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/development_management"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/servicedesign"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/procurement/proper-public-procurement"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/development_management"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/servicedesign"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/procurement/proper-public-procurement"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/resources/standard_guidelines"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/resources/standard_guidelines"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/resources/govdashboard"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/resources/govdashboard"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/moving_onestop_service"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/mynumber"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/moving_onestop_service"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/mynumber"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/about/women-and-work-life-balance-action-plan"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/about/women-and-work-life-balance-action-plan"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/base_registry_address"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/base_registry_address"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/cs-dx/localgovernment-adviser"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/digital_promotion_staff"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/digital_promotion_staff/cooperation"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/digital_promotion_staff/seminars"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/procurement/invitation-answer"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/cs-dx/localgovernment-adviser"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/digital_promotion_staff"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/digital_promotion_staff/cooperation"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/digital_promotion_staff/seminars"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/procurement/invitation-answer"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/health"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/health"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/sitemap"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/sitemap"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/cs-dx/dxsaas"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/cs-dx/dxsaas"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/government-system-ui"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/government-system-ui"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/recruitment/career-government-official"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/recruitment/career-government-official"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/account_registration/list-registerable-account/shinkumi"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/account_registration/list-registerable-account/shinkumi"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/account_registration/list-registerable-account"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/digital_promotion_staff/community"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/account_registration/list-registerable-account"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/digital_promotion_staff/community"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/budget/entrustment_deliverables"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/budget/entrustment_deliverables"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/digitalpoa_certification"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/digitalpoa_certification"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/archives"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/archives"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/personal-information-protection"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/disaster_prevention"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/personal-information-protection"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/disaster_prevention"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/applications/whistle-blowing"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/applications/whistle-blowing"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/policies/account_registration/list-registerable-account/bank"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/recruitment"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/recruitment/other"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/resources/govdashboard/administrative_procedures_online"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/en/resources/govdashboard/dx-attitude-survey"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/policies/account_registration/list-registerable-account/bank"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.digital.go.jp/recruitment"
         },
         {
           "reason": "max_pages_exceeded",
@@ -724,268 +976,16 @@
         {
           "reason": "max_pages_exceeded",
           "url": "https://www.digital.go.jp/policies/gbizid"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/administrative_procedures_online"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/administrative_procedures_online"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/resources"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/social-promotion-executive"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/social-promotion-executive"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/explanation"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/explanation"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/digital-extraordinary-administrative-research-committee"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/digital-extraordinary-administrative-research-committee"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/d7917b18-7475-4b60-9199-ff252a463ce2"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/d7917b18-7475-4b60-9199-ff252a463ce2"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/56b32938-edc8-4f37-94c2-fc507ba2aab7"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/56b32938-edc8-4f37-94c2-fc507ba2aab7"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/34ac8440-af70-4e30-825a-c00b5457af87"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/34ac8440-af70-4e30-825a-c00b5457af87"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/245ff3b5-279b-43c8-9111-e4a56b09f73a"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/245ff3b5-279b-43c8-9111-e4a56b09f73a"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/c7a61bad-8f4c-441e-9bf2-51f80e7439fe"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/c7a61bad-8f4c-441e-9bf2-51f80e7439fe"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/b2cd2414-9e37-444b-93d7-1df08e3d1523"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/b2cd2414-9e37-444b-93d7-1df08e3d1523"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/procurement-reform/FY2022/df0a79c0-be26-4084-8fb1-62911a01d403"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/procurement-reform/FY2022/df0a79c0-be26-4084-8fb1-62911a01d403"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/compliance"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/compliance"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber_logo"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber_logo"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/about/human-resource-plan"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/about/human-resource-plan"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/councils/private-business-dx"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/councils/private-business-dx"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/data_strategy_government_interoperability_framework"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/data_strategy_government_interoperability_framework"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/digital_garden_city_nation/well-being"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/resources/govdashboard/administrative_research"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/digital_garden_city_nation/well-being"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/resources/govdashboard/administrative_research"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/about"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/about"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/local-government/faq"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/local-government/faq"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/local-government/mykey-platform"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/local-government/mykey-platform"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/related-services-issue"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/related-services-issue"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/moving_onestop_service/faq-01"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/moving_onestop_service/faq-01"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/local-government/platforms-and-generic-tools-for-jpki"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/local-government/platforms-and-generic-tools-for-jpki"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/digital_promotion_staff_movie"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/utilization"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/procurement/manual"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/digital_promotion_staff_movie"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/utilization"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/procurement/manual"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/4a84e848-a5b5-4633-857b-b17570a8759d"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/4a84e848-a5b5-4633-857b-b17570a8759d"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/procurement/challenged_person_employment_facilities_goods"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/procurement/challenged_person_employment_facilities_goods"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/digital_promotion_staff_movie/reference"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/digital_promotion_staff_movie/reference"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/en/policies/mynumber/local-government/mynaapp"
-        },
-        {
-          "reason": "max_pages_exceeded",
-          "url": "https://www.digital.go.jp/policies/mynumber/local-government/mynaapp"
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "5e5d06a91d28e06e344e1d6597ba44ce58efd268",
+      "snapshot_commit": "11a06a95cf560cbf842a5197653119b71f1d9870",
       "stats": {
         "docs": 167,
-        "gzip_bytes": 880260,
+        "gzip_bytes": 880244,
         "noheadings_fallback": 0,
         "sections": 3236,
-        "uncompressed_bytes": 4351453
+        "uncompressed_bytes": 4350979
       },
       "version": "current"
     }
