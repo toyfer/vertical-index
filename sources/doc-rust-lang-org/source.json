@@ -9,13 +9,14 @@
   "license": {
     "attribution": "doc.rust-lang.org",
     "id": "unknown",
-    "url": "https://doc.rust-lang.org/doc/stable/book"
+    "url": "https://doc.rust-lang.org/stable/book"
   },
   "max_pages": 70,
   "max_response_bytes": 2000000,
   "name": "The Rust Programming Language (Book)",
   "path_prefixes": [
-    "/doc/stable/book/"
+    "/doc/stable/book/",
+    "/stable/book/"
   ],
   "profile": {
     "budget": {
@@ -34,7 +35,7 @@
     "timeout_seconds": 18
   },
   "seeds": [
-    "https://doc.rust-lang.org/doc/stable/book"
+    "https://doc.rust-lang.org/stable/book"
   ],
   "status": "active",
   "strip_www": true,
