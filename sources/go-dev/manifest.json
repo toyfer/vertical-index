@@ -1,0 +1,1374 @@
+{
+  "built_at": "2027-01-01T13:20:14Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 280,
+      "max_pages": 70,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 3,
+      "seeds": [
+        "https://go.dev/doc"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "go.dev",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "go.dev",
+        "id": "unknown",
+        "url": "https://go.dev/doc"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "go.dev"
+      ],
+      "include_path_prefixes": [
+        "/doc/",
+        "/ref/"
+      ],
+      "path_prefixes": [
+        "/doc/",
+        "/ref/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "2a4ab05bc2c55e4944c0bc5908a50263",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 2,
+  "snippet_max_chars": 240,
+  "source_id": "go-dev",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2027-01-01T13:20:14Z",
+  "versions": [
+    {
+      "built_at": "2027-01-01T13:20:14Z",
+      "counts": {
+        "failed": 0,
+        "fetched": 70,
+        "not_modified": 0,
+        "skipped": 795
+      },
+      "crawl": {
+        "discovery": {
+          "discovered_in_scope": 0,
+          "discovered_out_of_scope": 0,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {
+            "http_404": 1
+          },
+          "llms_fetches": 1,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 0,
+          "llms_links": 0,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 3,
+          "profile_excluded": 0,
+          "profile_id": "2a4ab05bc2c55e4944c0bc5908a50263",
+          "seeds": 1,
+          "sitemap_duplicates": 0,
+          "sitemap_entries": 0,
+          "sitemap_errors": {
+            "http_404": 1
+          },
+          "sitemap_fetches": 1,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 0,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 0,
+          "sitemap_truncated": false,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2027-01-01T13:20:16Z",
+        "fetched_to": "2027-01-01T13:22:00Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "2a4ab05bc2c55e4944c0bc5908a50263",
+        "requests": 107
+      },
+      "diff": {
+        "added": 1234,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0
+      },
+      "failed": [],
+      "failed_items": [],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 234103,
+          "path": "sources/go-dev/versions/current/docs.jsonl.gz",
+          "records": 1234,
+          "sha256": "332a64453df398b139041dabb05d671b4aae0d8d659892b0619c3cc572893c4c"
+        }
+      ],
+      "index_schema": 2,
+      "profile_id": "2a4ab05bc2c55e4944c0bc5908a50263",
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 1,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
+      "skipped": [
+        {
+          "count": 470,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 235,
+          "reason": "disallowed_path"
+        },
+        {
+          "count": 1,
+          "reason": "duplicate"
+        },
+        {
+          "count": 88,
+          "reason": "max_pages_exceeded"
+        },
+        {
+          "count": 1,
+          "reason": "not_html"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/context"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://research.swtch.com/gotour"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://vimeo.com/53221560"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.youtube.com/watch?v=f6kdp27TYZs"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.youtube.com/watch?v=QDDwwePbDtw"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://policies.google.com/technologies/cookies"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/fmt"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/std"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/search?q=quote"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gin-gonic.com/en/docs"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://ide.cloud.google.com/?cloudshell_workspace=~&walkthrough_tutorial_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgolang%2Ftour%2Fmaster%2Ftutorial%2Fweb-service-gin.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.microsoft.com/en-us/virtualization/community/team-blog/2017/20171219-tar-and-curl-come-to-windows"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/github.com/gin-gonic/gin"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/net/http"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/cmd/go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/golang/vscode-go/blob/master/docs/debugging.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/unicode/utf8"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Combining_character"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gophers.slack.com/archives/CH5KV1AKE"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://localhost:8080/view/test"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://localhost:8080/view/APageThatDoesntExist"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://localhost:8080/view/ANewPage"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://groups.google.com/group/golang-announce"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gophers.slack.com/messages/general"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://invite.slack.golangbridge.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://groups.google.com/group/golang-nuts"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://commandcenter.blogspot.com/2017/09/go-ten-years-and-climbing.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://reneefrench.blogspot.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://9p.io/plan9/glenda.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://wfmu.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.youtube.com/watch?v=4rw_B4yY69k"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tinygo.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/golang.org/x/tools/gopls"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/golang/protobuf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://unicode.org/reports/tr31"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/POSIX_Threads"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/sync"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Structural_type_system"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/golang.org/x/pkgsite/cmd/pkgsite"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://help.github.com/articles/creating-a-personal-access-token-for-the-command-line"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://research.swtch.com/vgo-import"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://semver.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.youtube.com/watch?v=PAAkCSZUG1c"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Generics_in_Java"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Concepts_(C%2B%2B)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://go.googlesource.com/gollvm"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://godoc.org/golang.org/x/tools/cmd/goimports"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://go.googlesource.com/exp/+/master/shootout"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://go.googlesource.com/exp/+/master/shootout/pidigits.go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gmplib.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://go.googlesource.com/exp/+/master/shootout/regex-dna.go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://go.googlesource.com/exp/+/master/shootout/reverse-complement.go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://marketplace.visualstudio.com/items?itemName=golang.go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.jetbrains.com/go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/fatih/vim-go"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/google/pprof/blob/master/doc/README.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://perf.wiki.kernel.org/index.php/Tutorial"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.apple.com/library/content/documentation/DeveloperTools/Conceptual/InstrumentsUserGuide"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://valgrind.org/docs/manual/cl-manual.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.brendangregg.com/flamegraphs.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/google/pprof"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://godoc.org/golang.org/x/net/trace"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/go-delve/delve"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/runtime/debug"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/runtime"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/runtime/metrics"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Object_resurrection"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gchandbook.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://google.github.io/tcmalloc/design.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.google.com/document/d/1wmjrocXIWTr1JxU-3EQBI6BK6KgtiFArkG47XK73xIQ/edit"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Virtual_memory"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/runtime/pprof"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/runtime/trace"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/golang/vscode-go/wiki/settings"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://cs.opensource.google/go/go/+/master:src/cmd/compile/internal/logopt/log_opts.go;l=25;drc=351e0f4083779d8ac91c05afebded42a302a6893"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.kernel.org/doc/html/next/admin-guide/mm/transhuge.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://bugzilla.kernel.org/show_bug.cgi?id=93111"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/golang.org/x/tools/cmd/stringer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/net/http/pprof"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://research.google/pubs/pub45290"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/github.com/google/pprof/profile"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/google/pprof/tree/main/proto"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/google/pprof/blob/76d1ae5aea2b3f738f2058d17533b747a1a5cd01/proto/profile.proto"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://cs.opensource.google/go/go/+/refs/tags/go1.27rc2:src/encoding/json/v2_encode.go;l=184-186"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/github.com/go-json-experiment/jsonsplit"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Wirth_syntax_notation"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/UTF-8"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.unicode.org/versions/Unicode8.0.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Two's_complement"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Modulo_operation"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.unicode.org/versions/Unicode6.3.0"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://semver.org/spec/v2.0.0.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/golang.org/x/mod/modfile?tab=doc"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gopkg.in/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://research.swtch.com/vgo-mvs"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://go.googlesource.com/proposal/+/master/design/36460-lazy-module-loading.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/runtime/debug?tab=doc"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pkg.go.dev/embed"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/cmd/go"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/tour"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/security/fuzz"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/talks"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/GoTalks"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/json-rpc-tale-of-interfaces"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/gos-declaration-syntax"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/defer-panic-and-recover"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/go-concurrency-patterns-timing-out-and"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/go-slices-usage-and-internals"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/gif-decoder-exercise-in-go-interfaces"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/error-handling-and-go"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/encoding/json/v2"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/gobs-of-data"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/encoding/gob"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/laws-of-reflection"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/reflect"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/go-image-package"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/image"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/go-imagedraw-package"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/image/draw"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/using-go-modules"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/migrating-to-go-modules"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/publishing-go-modules"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/v2-go-modules"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/module-compatibility"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/c-go-cgo"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/cmd/cgo"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/profiling-go-programs"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/race-detector"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/gopls"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/Learn"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/NonEnglish"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/dl"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/tour/basics/3"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/context"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/play/p/apNmfVwogK0"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/strings"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/Fuzzing-trophy-case"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue/new?labels=fuzz"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/html/template"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/testing"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue/28782"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/src"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/strings"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/net/http/pprof"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/encoding/json"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/LoopvarExperiment"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/runtime"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/concurrency-is-not-parallelism"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/talks/2012/splash.article"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/gopher"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/go-brand"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/talks/2013/go-sreops.slide"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/solutions/case-studies"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/GoUsers"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/SuccessStories"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/design/43651-type-parameters"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/errors-are-values"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/os"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/math"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/constants"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/cmd/go"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/s/comments"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/sync"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/sync/atomic"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/share-memory-by-communicating"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/why-generics"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/src/fmt/fmt_test.go"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/s/releasesched"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/s/go13compiler"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/talks/2015/gogo.slide"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/s/go15bootstrap"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/go/parser"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/go/types"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/regexp"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/cmd/gofmt"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/ismmkeynote"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/IDEsAndTextEditorPlugins"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/runtime/pprof"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/net/http/httptrace"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/wiki/CoreDumpDebugging"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/runtime/debug"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/cmd/trace"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/weak"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/unique"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/go15gc"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue/30333"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue/35112"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue/44167"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/issue/48409"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/golang.org/x/sys/unix"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/get-familiar-with-workspaces"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/blog/generate"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/pkg/go/build"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://go.dev/play/p/VSQJN8xkkf-?v=gotip"
+        },
+        {
+          "canonical_url": "https://go.dev/doc/contribute",
+          "final_url": "https://go.dev/doc/contribute",
+          "reason": "duplicate",
+          "url": "https://go.dev/doc/contribute.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/gccgo_contribute.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.27"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.26"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.25"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.24"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.23"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.22"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.21"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.20"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.19"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.18"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.17"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.16"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.15"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.13"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.12"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.10"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.9"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.8"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.7"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.6"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.5"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.4"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.3"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.2"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.1"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/devel/weekly.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/devel/pre_go1.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=0&lo=0"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=21&lo=17"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=24&lo=23"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=41&lo=26"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=44&lo=43"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=53&lo=48"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=70&lo=56"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=89&lo=72"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=94&lo=91"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fpig.go&hi=121&lo=110"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=44&lo=6"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=77&lo=77"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=79&lo=76"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=84&lo=82"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=60&lo=60"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=65&lo=63"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=100&lo=88"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=89&lo=89"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=90&lo=90"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=95&lo=92"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=97&lo=96"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=98&lo=98"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=71&lo=68"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=116&lo=103"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=110&lo=107"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=113&lo=111"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=115&lo=115"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=121&lo=119"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=124&lo=123"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=127&lo=126"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=129&lo=128"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Fmarkov.go&hi=0&lo=0"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=0&lo=0"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=30&lo=26"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=64&lo=60"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=92&lo=86"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=77&lo=66"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=116&lo=94"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=96&lo=95"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=99&lo=98"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=104&lo=101"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=111&lo=106"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=115&lo=113"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=84&lo=79"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=50&lo=32"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=36&lo=36"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=37&lo=37"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=38&lo=38"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/codewalk?fileprint=%2Fdoc%2Fcodewalk%2Furlpoll.go&hi=48&lo=39"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/install/gccgo"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/tutorial/govulncheck"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/tutorial/govulncheck-ide"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/articles"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/articles/wiki/part1.go?m=text"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/articles/wiki/part2.go?m=text"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/articles/wiki/part3.go?m=text"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/articles/wiki/final.go?m=text"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/go1.10.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://go.dev/doc/security/fips140"
+        },
+        {
+          "canonical_url": "https://go.dev/doc/gopher/modelsheet.jpg",
+          "final_url": "https://go.dev/doc/gopher/modelsheet.jpg",
+          "reason": "not_html",
+          "url": "https://go.dev/doc/gopher/modelsheet.jpg"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "13d9b54f28417a3578a47c83b0e3f48371ceefe4",
+      "stats": {
+        "docs": 70,
+        "gzip_bytes": 234103,
+        "noheadings_fallback": 0,
+        "sections": 1234,
+        "uncompressed_bytes": 1255638
+      },
+      "version": "current"
+    }
+  ]
+}

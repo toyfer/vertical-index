@@ -979,7 +979,7 @@
         }
       ],
       "skipped_items_truncated": true,
-      "snapshot_commit": "9f3ca7538aae8ce4ca19f34e8aa7c1502d19f1f0",
+      "snapshot_commit": "13d9b54f28417a3578a47c83b0e3f48371ceefe4",
       "stats": {
         "docs": 167,
         "gzip_bytes": 880260,

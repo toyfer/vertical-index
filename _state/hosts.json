@@ -362,9 +362,9 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:16:19Z",
+        "last_checked_at": "2027-01-01T13:20:15Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:16:19Z",
+        "last_success_at": "2027-01-01T13:20:15Z",
         "pause_reason": null,
         "paused": false
       },
@@ -435,17 +435,17 @@
     },
     "docs.docker.com": {
       "fingerprints": {
-        "etag": "\"542749936880a75eb54b840b109aa5a9\"",
-        "last_modified": "Wed, 23 Dec 2026 15:32:09 GMT",
+        "etag": "\"915ac114617a329e28c253652bef1bab\"",
+        "last_modified": "Wed, 23 Dec 2026 15:31:25 GMT",
         "robots_sha256": "1fc0e2b6d8d2ce9f7228b3dda196971d719b26963cffe34ff97df2b00fc97b69",
-        "root_sha256": "2d0299c86120d2aaba2b2156aad979db552d84ac026b8680eddc5fc3ef9c4dcb"
+        "root_sha256": "4cd391e45e7aa760e0555aba84b72e49dd022374ffa4a36a72147382318afae6"
       },
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:16:19Z",
+        "last_checked_at": "2027-01-01T13:20:20Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:16:19Z",
+        "last_success_at": "2027-01-01T13:20:20Z",
         "pause_reason": null,
         "paused": false
       },
@@ -530,9 +530,9 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:16:19Z",
+        "last_checked_at": "2027-01-01T13:20:14Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:16:19Z",
+        "last_success_at": "2027-01-01T13:20:14Z",
         "pause_reason": null,
         "paused": false
       },
@@ -603,9 +603,9 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:16:27Z",
+        "last_checked_at": "2027-01-01T13:20:15Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:16:27Z",
+        "last_success_at": "2027-01-01T13:20:15Z",
         "pause_reason": null,
         "paused": false
       },
@@ -728,20 +728,20 @@
         "etag": "\"m6b367feas8821\"",
         "last_modified": "Thu, 31 Dec 2026 16:16:42 GMT",
         "robots_sha256": "d27eaea4fea46b12221de632623b6f96697e264a7816d9db02c98d4830fd51ac",
-        "root_sha256": "04947424101929c689a52dfad4dfd0965aa27da9a9cf626d9063d146d056bd74"
+        "root_sha256": "f49511a368dac9bb5c88edaf865f811270e7c0159afc683a2366798fe9aa7d33"
       },
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:16:19Z",
+        "last_checked_at": "2027-01-01T13:20:15Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:16:19Z",
+        "last_success_at": "2027-01-01T13:20:15Z",
         "pause_reason": null,
         "paused": false
       },
       "robots": {
-        "expires_at": "2027-01-01T13:18:20Z",
-        "fetched_at": "2027-01-01T13:16:20Z",
+        "expires_at": "2027-01-01T13:22:16Z",
+        "fetched_at": "2027-01-01T13:20:16Z",
         "http_status": 200,
         "policy": "allowed",
         "rules": {
@@ -792,9 +792,9 @@
       "health": {
         "consecutive_failures": 0,
         "cooldown_until": null,
-        "last_checked_at": "2027-01-01T13:16:20Z",
+        "last_checked_at": "2027-01-01T13:20:14Z",
         "last_status": "ok",
-        "last_success_at": "2027-01-01T13:16:20Z",
+        "last_success_at": "2027-01-01T13:20:14Z",
         "pause_reason": null,
         "paused": false
       },
@@ -814,5 +814,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2027-01-01T13:16:27Z"
+  "updated_at": "2027-01-01T13:20:20Z"
 }

@@ -1,0 +1,701 @@
+{
+  "built_at": "2027-01-01T13:20:14Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 280,
+      "max_pages": 70,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 3,
+      "seeds": [
+        "https://www.typescriptlang.org/docs"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "typescriptlang.org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "typescriptlang.org",
+        "id": "unknown",
+        "url": "https://www.typescriptlang.org/docs"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "typescriptlang.org"
+      ],
+      "include_path_prefixes": [
+        "/docs/"
+      ],
+      "path_prefixes": [
+        "/docs/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "cfd482bbb3e4647baec30d86dd22aa3c",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 2,
+  "snippet_max_chars": 240,
+  "source_id": "typescriptlang-org",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2027-01-01T13:20:14Z",
+  "versions": [
+    {
+      "built_at": "2027-01-01T13:20:14Z",
+      "counts": {
+        "failed": 1,
+        "fetched": 59,
+        "not_modified": 30,
+        "skipped": 275
+      },
+      "crawl": {
+        "discovery": {
+          "discovered_in_scope": 0,
+          "discovered_out_of_scope": 0,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {
+            "http_404": 1
+          },
+          "llms_fetches": 2,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 0,
+          "llms_links": 0,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 3,
+          "profile_excluded": 0,
+          "profile_id": "cfd482bbb3e4647baec30d86dd22aa3c",
+          "seeds": 1,
+          "sitemap_duplicates": 0,
+          "sitemap_entries": 0,
+          "sitemap_errors": {
+            "http_404": 1
+          },
+          "sitemap_fetches": 2,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 0,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 0,
+          "sitemap_truncated": false,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2027-01-01T13:20:16Z",
+        "fetched_to": "2027-01-01T13:21:50Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "cfd482bbb3e4647baec30d86dd22aa3c",
+        "requests": 99
+      },
+      "diff": {
+        "added": 916,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0
+      },
+      "failed": [
+        {
+          "count": 1,
+          "reason": "http_404"
+        }
+      ],
+      "failed_items": [
+        {
+          "canonical_url": "https://typescriptlang.org/docs/handbook/release-notes/typescript-1.6.html",
+          "final_url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-1.6.html",
+          "reason": "http_404",
+          "status": 404,
+          "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-1.6.html"
+        }
+      ],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 174428,
+          "path": "sources/typescriptlang-org/versions/current/docs.jsonl.gz",
+          "records": 916,
+          "sha256": "97b56e3f797b664d91d62d6b15ac8046f45558e9f78ab85ccd49fb9877dc43fb"
+        }
+      ],
+      "index_schema": 2,
+      "profile_id": "cfd482bbb3e4647baec30d86dd22aa3c",
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
+      "skipped": [
+        {
+          "count": 255,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 16,
+          "reason": "disallowed_path"
+        },
+        {
+          "count": 4,
+          "reason": "duplicate"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.microsoft.com/javascript"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript/Guide"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/get-started/TS%20for%20the%20New%20Programmer.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/get-started/TS%20for%20JS%20Programmers.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/get-started/TS%20for%20OOPers.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/tutorials/TypeScript%20Tooling%20in%205%20minutes.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tc39.github.io/ecma262"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/Microsoft/TypeScript/wiki/TypeScript-Editor-Support"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.youtube.com/watch?v=ybrQvs4x0Ps"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Basics.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Narrowing.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/Microsoft/TypeScript/wiki/FAQ"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/More%20on%20Functions.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Object%20Types.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Type%20Manipulation/Typeof%20Type%20Operator.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Type%20Manipulation/Indexed%20Access%20Types.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/constructor"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-4-3"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/super"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/setPrototypeOf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/proto"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://msdn.microsoft.com/en-us/library/s4esdbwz(v=vs.94).aspx"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://blogs.msdn.microsoft.com/ericlippert/2005/11/09/why-cant-i-access-a-protected-member-from-a-derived-class"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_class_fields"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/static"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/class"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Classes.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://exploringjs.com/impatient-js/ch_modules.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/handbook-v2/Modules.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/pull/26243"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/pull/28920"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/pull/14141"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Utility%20Types.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/Microsoft/TypeScript/issues/14080"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Declaration%20Merging.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/issues/5219"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/issues/40344"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typescript-eslint.io/linting/troubleshooting"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/pull/5422"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/blob/1a981d1df1810c868a66b3828497f049a944951c/Gulpfile.js"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/rbuckton/proposal-enum"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Enums.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://facebook.github.io/jsx"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://reactjs.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://babeljs.io/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://facebook.github.io/react/docs/jsx-in-depth.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://nodejs.org/api/packages.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/JSX.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Namespaces%20and%20Modules.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Symbols.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Triple-Slash%20Directives.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Type%20Compatibility.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Statements/let"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://wikipedia.org/wiki/Principle_of_least_privilege"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript/Enumerability_and_ownership_of_properties"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/tc39/proposal-explicit-resource-management"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/reference/Variable%20Declarations.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/myshov/history-of-javascript/tree/master/4_evolution_of_js_modularity"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-1-5"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.npmjs.com/package/@arethetypeswrong/cli"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/modules-reference/Theory.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://andrewbranch.github.io/interop-test"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/issues/54102"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://typestrong.org/ts-node"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/esbuild-kit/tsx"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/WICG/import-maps"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/modules-reference/guides/Choosing%20Compiler%20Options.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/nodejs/cjs-module-lexer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/issues/54018"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/systemjs/systemjs"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://nodejs.org/dist/latest-v20.x/docs/api/modules.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://docs.npmjs.com/cli/v7/using-npm/workspaces"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://classic.yarnpkg.com/en/docs/workspaces"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pnpm.io/workspaces"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/sandersn/downlevel-dts"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/modules-reference/Reference.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tc39.es/ecma262"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/modules-reference/appendices/ESM-CJS-Interop.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/content-mappers/Introduction.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/pull/64581"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript/issues/65462"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://marketplace.visualstudio.com/items?itemName=andrewbranch.vscode-content-mapper-inspector"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/content-mappers/Implementation.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dotnet.microsoft.com/apps/aspnet"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/tutorials/ASP.NET%20Core.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gulpjs.com/"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/cheatsheets"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/tsconfig"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/static/TypeScript%20Control%20Flow%20Analysis-8a549253ad8470850b77c4c5c351d457.png"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/static/TypeScript%20Classes-83cc6f8e42ba2002d5e2c04221fa78f9.png"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/static/TypeScript%20Interfaces-34f1ad12132fb463bd1dfe5b85c5b2e6.png"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/static/TypeScript%20Types-ae199d69aeecf7d4a2704a528d0fd3f9.png"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/assets/typescript-cheat-sheets.zip"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/download"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/play"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/play?e=83"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/play?removeComments=true&target=99&ts=4.3.4"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/index.html"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/play?useJavaScript=true"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/play?useJavaScript=truee%3D4"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.typescriptlang.org/3ed761a6c3f38d73aadf745e7454f74d/global-modifying-module.d.ts.md"
+        },
+        {
+          "canonical_url": "https://typescriptlang.org/docs/handbook/2/functions.html",
+          "final_url": "https://www.typescriptlang.org/docs/handbook/functions.html",
+          "reason": "duplicate",
+          "url": "https://www.typescriptlang.org/docs/handbook/functions.html"
+        },
+        {
+          "canonical_url": "https://typescriptlang.org/docs/handbook/2/everyday-types.html",
+          "final_url": "https://www.typescriptlang.org/docs/handbook/basic-types.html",
+          "reason": "duplicate",
+          "url": "https://www.typescriptlang.org/docs/handbook/basic-types.html"
+        },
+        {
+          "canonical_url": "https://typescriptlang.org/docs/handbook/2/objects.html",
+          "final_url": "https://www.typescriptlang.org/docs/handbook/interfaces.html",
+          "reason": "duplicate",
+          "url": "https://www.typescriptlang.org/docs/handbook/interfaces.html"
+        },
+        {
+          "canonical_url": "https://typescriptlang.org/docs/handbook/2/generics.html",
+          "final_url": "https://www.typescriptlang.org/docs/handbook/generics.html",
+          "reason": "duplicate",
+          "url": "https://www.typescriptlang.org/docs/handbook/generics.html"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "13d9b54f28417a3578a47c83b0e3f48371ceefe4",
+      "stats": {
+        "docs": 59,
+        "gzip_bytes": 174428,
+        "noheadings_fallback": 0,
+        "sections": 916,
+        "uncompressed_bytes": 1029331
+      },
+      "version": "current"
+    }
+  ]
+}

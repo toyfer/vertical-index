@@ -1,0 +1,1088 @@
+{
+  "built_at": "2027-01-01T13:20:15Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 280,
+      "max_pages": 70,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 3,
+      "seeds": [
+        "https://www.postgresql.org/docs/current"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "postgresql.org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "postgresql.org",
+        "id": "unknown",
+        "url": "https://www.postgresql.org/docs/current"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "postgresql.org"
+      ],
+      "include_path_prefixes": [
+        "/docs/",
+        "/docs/current/"
+      ],
+      "path_prefixes": [
+        "/docs/",
+        "/docs/current/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "a85944427b6f3f1f793405d9092db082",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 2,
+  "snippet_max_chars": 240,
+  "source_id": "postgresql-org",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2027-01-01T13:20:15Z",
+  "versions": [
+    {
+      "built_at": "2027-01-01T13:20:15Z",
+      "counts": {
+        "failed": 0,
+        "fetched": 70,
+        "not_modified": 0,
+        "skipped": 3987
+      },
+      "crawl": {
+        "discovery": {
+          "discovered_in_scope": 840,
+          "discovered_out_of_scope": 1160,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {
+            "http_404": 1
+          },
+          "llms_fetches": 3,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 0,
+          "llms_links": 0,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 3,
+          "profile_excluded": 0,
+          "profile_id": "a85944427b6f3f1f793405d9092db082",
+          "seeds": 1,
+          "sitemap_duplicates": 0,
+          "sitemap_entries": 29735,
+          "sitemap_errors": {},
+          "sitemap_fetches": 1,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 840,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 1160,
+          "sitemap_truncated": true,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2027-01-01T13:20:17Z",
+        "fetched_to": "2027-01-01T13:21:27Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "a85944427b6f3f1f793405d9092db082",
+        "requests": 75
+      },
+      "diff": {
+        "added": 412,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0
+      },
+      "failed": [],
+      "failed_items": [],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 67534,
+          "path": "sources/postgresql-org/versions/current/docs.jsonl.gz",
+          "records": 412,
+          "sha256": "7010d0c26104912232c3655f293af831d2f3593af53d857b7a0ad6937e3f073e"
+        }
+      ],
+      "index_schema": 2,
+      "profile_id": "a85944427b6f3f1f793405d9092db082",
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
+      "skipped": [
+        {
+          "count": 22,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 1231,
+          "reason": "disallowed_path"
+        },
+        {
+          "count": 2734,
+          "reason": "max_pages_exceeded"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/UCB-MS-zfong.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://arxiv.org/pdf/1901.01973"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://search.library.berkeley.edu/permalink/01UCS_BER/iqob43/alma991082339239706532"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/1990/1466.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://arxiv.org/pdf/1208.4179"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M87-13.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://citeseer.ist.psu.edu/viewdoc/summary?doi=10.1.1.40.5740"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M85-95.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M87-06.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M89-82.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M89-17.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M90-34.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/ERL-M90-36.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://dsf.berkeley.edu/papers/S2K-91-05.pdf"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Bloom_filter"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.sai.msu.su/~megera/oddmuse/index.cgi/Gin"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.sai.msu.su/~megera/postgres/gist"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.chiark.greenend.org.uk/~sgtatham/bugs.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://lists.postgresql.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5803"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/casestudies/mohawk"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/casestudies/shannonmedical"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/casestudies/vanten"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/contact"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/donate"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/donate_pg_org"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/cern-pgday-2027-2604"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/fosdem-pgday-2027-2613"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/fossasia-pgday-2027-returns-to-thailand-on-march-9-cfp-open-2611"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/how-2027-postgresql-ivorysql-ecosystem-conference-2620"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/nordic-pgday-2027-2619"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/pg-data-2027-2603"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/pgconf-india-2027-2602"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/pgconfdev-2027-the-postgresql-developer-conference-2614"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/pgday-boston-2612"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/pgday-paris-2027-2618"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/posette-an-event-for-postgres-2027-2615"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/postgresql-conference-germany-2027-2616"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/postgresqlscale24x-2599"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/event/prague-postgresql-developer-day-2027-2621"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/governance"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/governance/contributors"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/governance/sysadmin"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/licence"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/2026-10-07-postgresql-jdbc-42714-security-update-for-multiple-cves-3399"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/agensgraph-218-released-graph-database-on-postgresql-18-with-expanded-iso-gql-support-3437"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/ajqvue-version-35-released-2866"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/ajqvue-version-36-released-3293"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/all-44-talks-from-posette-an-event-for-postgres-2026-are-available-on-youtube-3336"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announce-ivorysql-40-released-enhanced-oracle-compatibility-with-postgresql-170-foundation-2987"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announce-pig-the-postgres-extension-wizard-2988"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announce-synchdb-10-released-postgresql-extension-for-real-time-database-synchronization-2986"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcement-new-products-release-dbconvert-dbconvert-for-dbf-and-postgresql-2740"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-cloudberry-database-enters-the-apache-incubator-2976"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-e-maj-430-2719"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-e-maj-440-2846"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-e-maj-450-2930"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-e-maj-460-3042"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-e-maj-470-3126"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-e-maj-500-3353"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-ivorysql-32-new-oracle-xml-function-compatibility-and-upgrade-to-postgresql-162-2839"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-ivorysql-34-postgresql-164-support-with-oracle-compatibility-2941"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-pg_oidc_validator-3160"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-pgedge-coldfront-10-keep-postgres-data-writable-and-searchable-in-open-iceberg-format-3477"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-pglift-2737"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-pldotnet-version-099-beta-2838"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-postgres-contriborg-contributions-to-postgresql-2897"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-sqlpage-build-dynamic-web-applications-in-sql-2672"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-e-maj-420-release-2618"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-first-distributed-e-maj-version-3452"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-latest-dotconnect-for-postgresql-release-now-supporting-postgresql-17-net-9-and-ef-core-9-3002"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-release-of-agensgraph-v2150-3058"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-release-of-agensgraph-v2160-3149"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-release-of-pg_cirrus-hassle-free-postgresql-cluster-setup-2669"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-release-of-pg_cirrus-v20-automating-production-grade-postgres-ha-clusters-3122"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-release-of-v10-of-pg_cirrus-hassle-free-postgresql-cluster-set-up-2724"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/announcing-the-release-of-v10-rc1-of-pg_cirrus-hassle-free-postgresql-cluster-setup-2699"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/apache-arrow-flight-sql-adapter-for-postgresql-010-2716"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/apache-cloudberry-210-released-postgresql-based-mpp-database-for-analytics-ai-workloads-3274"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/apache-cloudberry-220-released-postgresql-based-mpp-database-moves-to-the-postgresql-1410-kernel-3440"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/apache-cloudberry-incubating-200-released-mpp-database-for-analytics-ai-3127"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/aptpostgresqlorg-changelogs-build-logs-and-ubuntu-releases-resolute-and-plucky-3238"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/arcodash-02-open-source-sql-dashboards-with-scheduled-data-checks-with-postgresql-support-3453"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/artie-transfer-release-sub-minute-data-transfer-from-postgres-to-snowflake-2581"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-210-released-3357"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-211-released-3374"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-212-released-3430"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-220-released-3045"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-230-released-3104"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-240-released-3145"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-250-released-3176"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-260-released-3250"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-270-released-3269"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-290-released-3343"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/autobase-version-210-released-2982"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/backupdrill-open-source-supabase-postgres-backups-with-automated-restore-drills-3413"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-3100-released-2798"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-3141-released-3096"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-315-released-3116"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-317-released-3223"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-3180-released-3303"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-3190-and-3191-released-3345"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/barman-370-released-2680"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/benetl-a-free-etl-tool-for-postgresql-out-in-version-58-2779"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/billing-watchdog-243-released-for-postgresql-billing-migration-and-row-level-security-auditing-3486"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/brume-fk-safe-pseudonymization-for-postgresql-test-and-debug-copies-3434"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-new-members-for-the-community-code-of-conduct-committee-2711"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-new-members-postgresql-community-code-of-conduct-committee-3174"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-papers-for-postgresql-conference-europe-2024-is-now-open-2872"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-papers-pgconf-india-2024-2736"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-papers-pgconf-india-2025-2925"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-proposals-fossasia-pgday-bangkok-march-10-2026-3178"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-proposals-is-open-for-posette-an-event-for-postgres-2024-2806"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-proposals-is-open-for-posette-an-event-for-postgres-2025-2954"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-proposals-open-for-posette-an-event-for-postgres-2026-3188"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-proposals-prague-postgresql-developer-day-2026-january-27-28-2026-3154"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-sponsors-for-pgconfeu-2024-is-now-open-2864"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/call-for-technical-members-3233"
+        },
+        {
+          "reason": "disallowed_path",
+          "url": "https://www.postgresql.org/about/news/calls-for-presentations-for-pgconfeu-2026-are-open-3304"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-binary.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-bit.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-boolean.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-json.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-money.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-net-types.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-numeric.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-oid.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype-pg-lsn.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datatype.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datetime-posix-timezone-specs.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/datetime-units-history.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/dblink.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ddl-constraints.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ddl-foreign-data.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ddl-priv.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ddl-rowsecurity.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ddl-schemas.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/dml-insert.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/dml-returning.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/dml-update.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/dml.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/docguide-authoring.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-deallocate-descriptor.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-declare-statement.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-declare.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-describe.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-disconnect.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-execute-immediate.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-get-descriptor.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-open.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-prepare.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-set-autocommit.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-set-connection.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-set-descriptor.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-type.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-var.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-sql-whenever.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/ecpg-variables.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/encryption-options.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/errcodes-appendix.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/error-message-reporting.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/error-style-guide.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-log-registration.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-trigger-database-login-example.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-trigger-definition.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-trigger-example.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-trigger-interface.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-trigger-table-rewrite-example.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/event-triggers.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/executor.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/fdw-planning.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/fdw-row-locking.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/features-sql-standard.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/features.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/file-fdw.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-admin.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-aggregate.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-array.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-binarystring.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-bitstring.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-comparison.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-comparisons.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-conditional.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-datetime.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-enum.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-event-triggers.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-formatting.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/functions-geometry.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/gin.svg"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/gist.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/hash-index.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/high-availability.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/history.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/index-api.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/index-locking.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/index-scanning.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/index.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/indexam.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/indexes-index-only-scans.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/indexes-intro.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/indexes-opclass.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/indexes-ordering.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/indextypes.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/information-schema.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-administrable-role-authorizations.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-applicable-roles.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-collations.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-column-column-usage.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-column-options.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-columns.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-constraint-column-usage.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-foreign-server-options.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-foreign-servers.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-foreign-table-options.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-foreign-tables.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-referential-constraints.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-role-column-grants.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-role-routine-grants.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.postgresql.org/docs/19/infoschema-routine-table-usage.html"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "13d9b54f28417a3578a47c83b0e3f48371ceefe4",
+      "stats": {
+        "docs": 70,
+        "gzip_bytes": 67534,
+        "noheadings_fallback": 0,
+        "sections": 412,
+        "uncompressed_bytes": 439253
+      },
+      "version": "current"
+    }
+  ]
+}

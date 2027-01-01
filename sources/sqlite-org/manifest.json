@@ -1,0 +1,998 @@
+{
+  "built_at": "2027-01-01T13:20:15Z",
+  "distribution": {
+    "base_url": "https://toyfer.github.io/vertical-index/",
+    "mirrors": [
+      "https://toyfer.github.io/vertical-index/",
+      "https://raw.githubusercontent.com/toyfer/vertical-index/main/"
+    ]
+  },
+  "profile": {
+    "budget": {
+      "delay_seconds": 1.0,
+      "max_attempts": 280,
+      "max_pages": 70,
+      "max_redirects": 5,
+      "max_response_bytes": 2000000,
+      "requests_per_second": 1.0,
+      "timeout_seconds": 18
+    },
+    "discovery": {
+      "follow_links": true,
+      "llms_max_bytes": 500000,
+      "llms_max_links": 500,
+      "llms_txt": "links",
+      "llms_txt_urls": [],
+      "max_depth": 3,
+      "seeds": [
+        "https://www.sqlite.org/docs.html"
+      ],
+      "sitemap": "auto",
+      "sitemap_max_bytes": 5000000,
+      "sitemap_max_children": 10,
+      "sitemap_max_urls": 2000,
+      "sitemap_urls": []
+    },
+    "extraction": {
+      "content_selectors": [],
+      "exclude_class_tokens": [],
+      "exclude_roles": [],
+      "exclude_selectors": [],
+      "snippet_max_chars": 240,
+      "snippet_strategy_order": [
+        "meta_description",
+        "first_paragraph",
+        "lead"
+      ],
+      "table_mode": "text"
+    },
+    "metadata": {
+      "attribution": "sqlite.org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "sqlite.org",
+        "id": "unknown",
+        "url": "https://www.sqlite.org/docs.html"
+      },
+      "version": "current"
+    },
+    "scope": {
+      "exclude_path_patterns": [],
+      "hosts": [
+        "sqlite.org"
+      ],
+      "include_path_prefixes": [
+        "/",
+        "/docs.html/"
+      ],
+      "path_prefixes": [
+        "/",
+        "/docs.html/"
+      ],
+      "strip_www": true,
+      "trailing_slash": "strip"
+    }
+  },
+  "profile_id": "9252a0d83d361d75ceffea9cfc720adb",
+  "removals_applied": 0,
+  "robots_policy": "RFC9309",
+  "schema_version": 2,
+  "snippet_max_chars": 240,
+  "source_id": "sqlite-org",
+  "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)",
+  "updated_at": "2027-01-01T13:20:15Z",
+  "versions": [
+    {
+      "built_at": "2027-01-01T13:20:15Z",
+      "counts": {
+        "failed": 0,
+        "fetched": 70,
+        "not_modified": 0,
+        "skipped": 983
+      },
+      "crawl": {
+        "discovery": {
+          "discovered_in_scope": 0,
+          "discovered_out_of_scope": 0,
+          "links_not_followed": 0,
+          "llms_duplicates": 0,
+          "llms_errors": {
+            "http_404": 1
+          },
+          "llms_fetches": 1,
+          "llms_full_skipped": 0,
+          "llms_hosts_skipped": 0,
+          "llms_in_scope": 0,
+          "llms_links": 0,
+          "llms_out_of_scope": 0,
+          "llms_truncated": false,
+          "llms_txt_mode": "links",
+          "max_depth": 3,
+          "profile_excluded": 0,
+          "profile_id": "9252a0d83d361d75ceffea9cfc720adb",
+          "seeds": 1,
+          "sitemap_duplicates": 0,
+          "sitemap_entries": 0,
+          "sitemap_errors": {
+            "http_404": 1
+          },
+          "sitemap_fetches": 1,
+          "sitemap_hosts_skipped": 0,
+          "sitemap_in_scope": 0,
+          "sitemap_mode": "auto",
+          "sitemap_out_of_scope": 0,
+          "sitemap_truncated": false,
+          "sitemap_urls_considered": 1
+        },
+        "fetched_from": "2027-01-01T13:20:17Z",
+        "fetched_to": "2027-01-01T13:21:28Z",
+        "limit_pages": null,
+        "partial": false,
+        "profile_id": "9252a0d83d361d75ceffea9cfc720adb",
+        "requests": 75
+      },
+      "diff": {
+        "added": 912,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0
+      },
+      "failed": [],
+      "failed_items": [],
+      "failed_items_truncated": false,
+      "files": [
+        {
+          "bytes": 181005,
+          "path": "sources/sqlite-org/versions/current/docs.jsonl.gz",
+          "records": 912,
+          "sha256": "976507bf033f38129af808d73658e7d8208f6f39b07f016fccea2585cc04a697"
+        }
+      ],
+      "index_schema": 2,
+      "profile_id": "9252a0d83d361d75ceffea9cfc720adb",
+      "retention": {
+        "chrome_dropped_records": 0,
+        "meta_transferred_records": 0,
+        "partial": false,
+        "pending_gone_pages": 0,
+        "pii_redacted_records": 0,
+        "removed_gone_pages": 0,
+        "removed_gone_sections": 0,
+        "removed_policy_pages": 0,
+        "removed_policy_sections": 0,
+        "retained_not_attempted_pages": 0,
+        "retained_not_attempted_sections": 0,
+        "retained_not_modified_pages": 0,
+        "retained_not_modified_sections": 0,
+        "retained_pending_gone_pages": 0,
+        "retained_pending_gone_sections": 0,
+        "retained_transient_pages": 0,
+        "retained_transient_sections": 0
+      },
+      "skipped": [
+        {
+          "count": 133,
+          "reason": "allowlist_out"
+        },
+        {
+          "count": 850,
+          "reason": "max_pages_exceeded"
+        }
+      ],
+      "skipped_items": [
+        {
+          "reason": "allowlist_out",
+          "url": "http://system.data.sqlite.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.ietf.org/rfc/rfc4180.txt"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.fossil-scm.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://system.data.sqlite.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Endianness"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.oracle.com/database/index.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://man.he.net/man3/fopen"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/ACID"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.fossil-scm.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.tcl-lang.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www2.sqlite.org/src"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www3.sqlite.org/src"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/sqlite/sqlite"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www2.sqlite.org/docsrc"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www3.sqlite.org/docsrc"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Public_Domain"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.hwaci.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.mail-archive.com/sqlite-users%40mailinglists.sqlite.org"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.hwaci.com/sw/sqlite/see"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.hwaci.com/sw/sqlite/cerod.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://sourcegear.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://sqlite.sourcegear.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Georgia_(U.S._state)"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Charlotte,_North_Carolina"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://news.ycombinator.com/item?id=33975635"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://man.he.net/man3/fread"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://man.he.net/man3/fwrite"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Julian_day"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://icu.unicode.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Robustness_principle"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.tcl-lang.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://llvm.org/docs/LibFuzzer.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Fuzz_testing"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://lcamtuf.coredump.cx/afl"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/google/oss-fuzz"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://github.com/google/fuzzing/blob/master/docs/structure-aware-fuzzing.md"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Linus%27s_law"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.manuelrigger.at/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://gcc.gnu.org/onlinedocs/gcc/Gcov.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Modified_Condition/Decision_Coverage"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Gcov.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Mutation_testing"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://valgrind.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://atulgawande.com/book/the-checklist-manifesto"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://clang-analyzer.llvm.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2006/EECS-2006-1.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pikchr.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://wiki.tcl-lang.org/21708"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.amazon.com/product/dp/1980293074"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.packtpub.com/application-development/learning-sqlite-ios"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://books.google.com/books?id=OEJ1CQAAQBAJ"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.packtpub.com/application-development/android-sqlite-essentials"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.amazon.com/dp/product/B00M3OVSRK"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.amazon.com/gp/product/1430232250"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://oreilly.com/catalog/9780596521196"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.amazon.com/product/dp/1445741075"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.wiley.com/WileyCDA/WileyTitle/productCd-0470744022.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.amazon.com/product/dp/0557076765"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.amazon.co.jp/product/dp/479811944X"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://oreilly.com/catalog/9780596550066"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.amazon.com/product/dp/067232685X"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://wiki.tcl-lang.org/2541"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://wiki.tcl-lang.org/2364"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://wiki.tcl-lang.org/9830"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.tcl-lang.org/doc/tea"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://developer.android.com/reference/android/database/sqlite/SQLiteDatabase.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Information_schema"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.darwinsys.com/file"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/ANSI_escape_code"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/ISO_8601"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Julian_day"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Unix_time"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Proleptic_Gregorian_calendar"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/functions/strftime.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.w3c.org/TR/NOTE-datetime"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Coordinated_Universal_Time"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Unix_time"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Gregorian_calendar"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.postgresql.org/docs/10/static/functions-window.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.postgresql.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.fossil-scm.org/fossil/artifact/e5d6a82d?ln=1594-1605"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.fossil-scm.org/fossil/artifact/e5d6a82d?ln=1618-1628"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.fossil-scm.org/fossil/artifact/e5d6a82d?ln=1641-1650"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259.txt"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://spec.json5.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://json.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://postgresql.org/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tools.ietf.org/html/rfc8259"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tools.ietf.org/html/rfc7396"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Full_text_search"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.google.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://tartarus.org/martin/PorterStemmer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Unicode_character_property"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://www.unicode.org/reports/tr10/tr10-41.html"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "https://en.wikipedia.org/wiki/Okapi_BM25"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.google.com/"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://www.cs.cmu.edu/~enron"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/Okapi_BM25"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://tartarus.org/~martin/PorterStemmer"
+        },
+        {
+          "reason": "allowlist_out",
+          "url": "http://en.wikipedia.org/wiki/R-tree"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/rsync.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/dbhash.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/rbu.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/sqlanalyze.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/sqldiff.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/sqlar"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/fasterthanfs.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/flextypegood.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/appfileformat.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/famous.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/whyc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/whynotgit.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/howtocorrupt.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/security.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/tempfiles.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/inmemorydb.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/atomiccommit.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/malloc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/custombuild.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lockingv3.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/isolation.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/optoverview.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/queryplanner-ng.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/arch.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/opcode.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/vfs.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/fileformat2.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/compile.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/android"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/debugging.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/35to36.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/34to35.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/changes.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/formatchng.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/privatebranch.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/asyncvfs.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/c_interface.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/datatypes.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/vdbe.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/version3.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/capi3.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/speed.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/footprint.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/selfcontained.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/hirely.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/fullsql.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/mostdeployed.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/src"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/releaselog/3_55_0.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/chronology.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/features.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/fiddle"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_mathfunc.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/c3ref/funclist.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/wasm"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/src/timeline"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/src/wiki?name=Bug%20Reports"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/news.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/consortium.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/serverless.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/zeroconf.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/transactional.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/locrsf.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/src/rptview?rn=1"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/crew.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/src/timeline?c=2000-05-29%2014%3A26%3A00"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/hp1.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/amalgamation.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/getthecode.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/docsrc"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/purchase/license"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/forum/forum"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/bugs/forum?status=open"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/zipvfs"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/th3.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/forum/about"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/forum/forummain"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/com/ams.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/purchase/ams"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/com/tech.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/com/contact.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/com/member.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/see/doc/release/www/readme.wiki"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/purchase/see"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/cerod"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/purchase/cerod"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://sqlite.org/purchase/zipvfs"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_altertable.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_analyze.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_attach.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/undoredo.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/aff_short.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/tcljson.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/capi3ref.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/pgszchng2016.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/conflict.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_createindex.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_createtable.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_createtrigger.html"
+        },
+        {
+          "reason": "max_pages_exceeded",
+          "url": "https://www.sqlite.org/lang_createview.html"
+        }
+      ],
+      "skipped_items_truncated": true,
+      "snapshot_commit": "13d9b54f28417a3578a47c83b0e3f48371ceefe4",
+      "stats": {
+        "docs": 70,
+        "gzip_bytes": 181005,
+        "noheadings_fallback": 0,
+        "sections": 912,
+        "uncompressed_bytes": 965340
+      },
+      "version": "current"
+    }
+  ]
+}
