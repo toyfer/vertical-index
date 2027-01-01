@@ -712,8 +712,37 @@ only, published schema still v2):
   exclusion (platform host reachable in a large batch),
   selector skip/retry/cooldown/defer semantics, CLI
   `--batch`/`--max-seconds` with a fake fetcher, and repeated
-  discover determinism with outbound evidence. Quality gates are
-  unchanged: hard signals (robots/noindex/noarchive/nosnippet/
+  discover determinism with outbound evidence.
+- **Live verification (2027-01-01)**: dispatch run
+  `53162647549` (`auto_discovery=true`, `trial_batch=5`, all
+  sources except kubernetes-io — its `_state` cooldown until
+  2027-01-01T19:10:54Z was honoured, not force-unpaused)
+  succeeded end-to-end: discover persisted **464 candidate
+  cards** (450 auto-seeded; 445 queued `candidate` after the
+  cycle), trialed 5 broadly discovered hosts — promoted
+  `developer.chrome.com` (qualify 0.9899, 20/20 pages) and
+  `peps.python.org` (qualify 0.9462, 20/20); quarantined
+  `datatracker.ietf.org` (`captcha_challenge`), `npmjs.com`
+  (`robots_unavailable`, fail-closed), `pkg.go.dev`
+  (`low_extractable_pages`, 2/2 fetched) — and committed
+  `3050414`. The automatic follow-up dispatch `53163279893`
+  exposed the recurring form of S1's golden-test trap (its
+  prepare tests pinned the exact allowlist id set, so any
+  auto-promotion broke the next crawl); fixed in `9f77c9f`
+  (pinned ids keep exact profiles, extra ids must be
+  auto-promoted cards with the generated profile). The manually
+  re-dispatched follow-up `53163398870` then succeeded
+  (`ad20691`): developer-chrome-com 70 docs/1,053 sections and
+  peps-python-org 70 docs/1,166 sections published (catalog:
+  13 sources, 1,585 docs, 19,172 sections; kubernetes-io remains
+  promoted-but-unpublished until its first post-cooldown crawl).
+  Full suite (172 tests), `validate` 0 errors/0 warnings and
+  double-build determinism pass on the merged tree. Note the
+  trial batch was bound by the merge job's own evidence ordering
+  (fresh artifact origins), and at the default batch of 5/week
+  the 445-host queue drains slowly — raising `trial_batch` is
+  the scaling knob, by design.
+- Quality gates are unchanged: hard signals (robots/noindex/noarchive/nosnippet/
   max-snippet:0/TDM/login/paywall/CAPTCHA/401/403/429) and the
   trial quality thresholds (extractable/snippet/heading ratios,
   near-duplicate, mosaic drop, score) quarantine with reason
