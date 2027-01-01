@@ -369,6 +369,15 @@ class _Extractor(HTMLParser):
     def _is_skip_elem(self, tag, ad):
         if tag in SKIP_TAGS:
             return True
+        if tag in ("html", "body"):
+            # The root elements are never chrome containers: themes put
+            # state classes on <html>/<body> (e.g. mdBook's
+            # class="sidebar-visible" on <html>), and treating those as
+            # a skipped sidebar discards the entire page (live S1
+            # finding on doc.rust-lang.org, where extraction fell back
+            # to a bare filename section). Chrome inside the root is
+            # still skipped by its own containers below.
+            return False
         if self._table_mode == "skip" and tag == "table":
             return True
         role = (ad.get("role") or "").strip().lower()

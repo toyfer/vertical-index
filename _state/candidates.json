@@ -17,7 +17,7 @@
         "en"
       ],
       "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "MDN contributors / Mozilla",
         "id": "CC-BY-SA-2.5",
@@ -106,7 +106,7 @@
         "en"
       ],
       "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "Cloudflare, Inc.",
         "id": "Cloudflare-Website-Terms",
@@ -198,7 +198,7 @@
         "ja"
       ],
       "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "デジタル庁 (Digital Agency)",
         "id": "JP-Government-Standard-Terms",
@@ -261,11 +261,22 @@
       "candidate_id": "doc.rust-lang.org",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 0
         },
         "observations": 1
       },
       "discovered_urls": [],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 0,
+          "errors": 1,
+          "example_urls": [],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 1,
+          "in_scope_count": 0
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "programming"
@@ -275,8 +286,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "doc.rust-lang.org",
         "id": "unknown",
@@ -287,13 +298,23 @@
       "path_prefixes": [
         "/book/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 0.9457,
       "seed_observations": [
         {
           "category": "programming",
@@ -304,6 +325,7 @@
         }
       ],
       "signals": {
+        "final_url": "https://doc.rust-lang.org/stable/book",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -314,28 +336,170 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "dae41fec95ee80cb3aac8d7cb82836183d33b1a5f22f5257d845c8544fa8420d",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "doc-rust-lang-org",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:56:03Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T12:56:03Z",
+          "from": "trial",
+          "reason": "low_extractable_pages",
+          "to": "quarantined"
+        },
+        {
+          "at": "2027-01-01T13:01:23Z",
+          "from": "quarantined",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T13:01:23Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T13:01:23Z",
+        "extractable_pages": 5,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 5,
+        "quality": {
+          "extractable_pages": 5,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.0,
+          "mosaic_dropped_sections": 0,
+          "mosaic_overrun_pages": 0,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9457,
+          "sections": 23,
+          "snippet_ratio": 0.7826
+        },
+        "reason_codes": [],
+        "score": 0.9457,
+        "sections": 23,
+        "skipped": {
+          "allowlist_out": 40,
+          "max_depth_exceeded": 1,
+          "noindex": 1
+        },
+        "started_at": "2027-01-01T13:01:23Z"
+      }
     },
     {
       "candidate_id": "docs.docker.com",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "llms_txt": 51,
+          "sitemap": 2000
         },
-        "observations": 1
+        "observations": 2052
       },
-      "discovered_urls": [],
+      "discovered_urls": [
+        "https://docs.docker.com/",
+        "https://docs.docker.com/accounts",
+        "https://docs.docker.com/accounts/company",
+        "https://docs.docker.com/accounts/company/manage",
+        "https://docs.docker.com/accounts/company/new-company",
+        "https://docs.docker.com/accounts/individual",
+        "https://docs.docker.com/accounts/individual/create-account",
+        "https://docs.docker.com/accounts/individual/deactivate-user-account",
+        "https://docs.docker.com/accounts/individual/manage-account",
+        "https://docs.docker.com/accounts/organization",
+        "https://docs.docker.com/accounts/organization/activity-logs",
+        "https://docs.docker.com/accounts/organization/insights",
+        "https://docs.docker.com/accounts/organization/manage",
+        "https://docs.docker.com/accounts/organization/manage/deactivate-account",
+        "https://docs.docker.com/accounts/organization/manage/general-settings",
+        "https://docs.docker.com/accounts/organization/manage/manage-a-team",
+        "https://docs.docker.com/accounts/organization/manage/manage-licenses",
+        "https://docs.docker.com/accounts/organization/manage/manage-products",
+        "https://docs.docker.com/accounts/organization/manage/manage-seats",
+        "https://docs.docker.com/accounts/organization/manage/members"
+      ],
+      "discovery_evidence": {
+        "llms_txt": {
+          "entry_count": 52,
+          "errors": 0,
+          "example_urls": [
+            "https://docs.docker.com/accounts",
+            "https://docs.docker.com/ai-governance",
+            "https://docs.docker.com/ai/docker-agent",
+            "https://docs.docker.com/ai/gordon",
+            "https://docs.docker.com/ai/model-runner",
+            "https://docs.docker.com/ai/skills",
+            "https://docs.docker.com/build",
+            "https://docs.docker.com/build-cloud",
+            "https://docs.docker.com/c",
+            "https://docs.docker.com/c.md",
+            "https://docs.docker.com/compose",
+            "https://docs.docker.com/desktop",
+            "https://docs.docker.com/dhi",
+            "https://docs.docker.com/docker-hub",
+            "https://docs.docker.com/engine",
+            "https://docs.docker.com/engine/install.md`",
+            "https://docs.docker.com/extensions",
+            "https://docs.docker.com/faqs",
+            "https://docs.docker.com/get-docker",
+            "https://docs.docker.com/get-docker.md"
+          ],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 1,
+          "in_scope_count": 51,
+          "llms_full_skipped": 1
+        },
+        "sitemap": {
+          "entry_count": 2630,
+          "errors": 0,
+          "example_urls": [
+            "https://docs.docker.com/",
+            "https://docs.docker.com/accounts",
+            "https://docs.docker.com/accounts/company",
+            "https://docs.docker.com/accounts/company/manage",
+            "https://docs.docker.com/accounts/company/new-company",
+            "https://docs.docker.com/accounts/individual",
+            "https://docs.docker.com/accounts/individual/create-account",
+            "https://docs.docker.com/accounts/individual/deactivate-user-account",
+            "https://docs.docker.com/accounts/individual/manage-account",
+            "https://docs.docker.com/accounts/organization",
+            "https://docs.docker.com/accounts/organization/activity-logs",
+            "https://docs.docker.com/accounts/organization/insights",
+            "https://docs.docker.com/accounts/organization/manage",
+            "https://docs.docker.com/accounts/organization/manage/deactivate-account",
+            "https://docs.docker.com/accounts/organization/manage/general-settings",
+            "https://docs.docker.com/accounts/organization/manage/manage-a-team",
+            "https://docs.docker.com/accounts/organization/manage/manage-licenses",
+            "https://docs.docker.com/accounts/organization/manage/manage-products",
+            "https://docs.docker.com/accounts/organization/manage/manage-seats",
+            "https://docs.docker.com/accounts/organization/manage/members"
+          ],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 1,
+          "in_scope_count": 2000
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "cloud-native"
@@ -345,8 +509,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "docs.docker.com",
         "id": "unknown",
@@ -357,13 +521,25 @@
       "path_prefixes": [
         "/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "llms_txt",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "llms_txt",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 1.0,
       "seed_observations": [
         {
           "category": "cloud-native",
@@ -374,6 +550,8 @@
         }
       ],
       "signals": {
+        "canonical_url": "https://docs.docker.com/",
+        "final_url": "https://docs.docker.com/",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -384,18 +562,60 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "1fc0e2b6d8d2ce9f7228b3dda196971d719b26963cffe34ff97df2b00fc97b69",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "docs-docker-com",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:58:18Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:58:18Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T12:58:18Z",
+        "extractable_pages": 13,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 13,
+        "quality": {
+          "extractable_pages": 13,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.0,
+          "mosaic_dropped_sections": 0,
+          "mosaic_overrun_pages": 0,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 1.0,
+          "sections": 50,
+          "snippet_ratio": 1.0
+        },
+        "reason_codes": [],
+        "score": 1.0,
+        "sections": 50,
+        "skipped": {},
+        "started_at": "2027-01-01T12:58:18Z"
+      }
     },
     {
       "candidate_id": "docs.python.org",
@@ -414,7 +634,7 @@
         "en"
       ],
       "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "Python Software Foundation",
         "id": "PSF-2.0",
@@ -485,11 +705,22 @@
       "candidate_id": "go.dev",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 0
         },
         "observations": 1
       },
       "discovered_urls": [],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 0,
+          "errors": 1,
+          "example_urls": [],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 0,
+          "in_scope_count": 0
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "programming"
@@ -499,8 +730,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "go.dev",
         "id": "unknown",
@@ -512,13 +743,23 @@
         "/doc/",
         "/ref/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 0.9254,
       "seed_observations": [
         {
           "category": "programming",
@@ -529,6 +770,8 @@
         }
       ],
       "signals": {
+        "canonical_url": "https://go.dev/doc",
+        "final_url": "https://go.dev/doc",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -539,28 +782,126 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "go-dev",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:56:03Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:56:03Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T12:56:03Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 0.95,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.4615,
+          "mosaic_dropped_sections": 204,
+          "mosaic_overrun_pages": 8,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9254,
+          "sections": 442,
+          "snippet_ratio": 0.9163
+        },
+        "reason_codes": [],
+        "score": 0.9254,
+        "sections": 442,
+        "skipped": {
+          "allowlist_out": 89,
+          "max_pages_exceeded": 165
+        },
+        "started_at": "2027-01-01T12:56:03Z"
+      }
     },
     {
       "candidate_id": "kubernetes.io",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 4992
         },
-        "observations": 1
+        "observations": 4993
       },
-      "discovered_urls": [],
+      "discovered_urls": [
+        "https://kubernetes.io/",
+        "https://kubernetes.io/blog",
+        "https://kubernetes.io/blog/2015/03/Weekly-Kubernetes-Community-Hangout",
+        "https://kubernetes.io/blog/2015/03/kubernetes-gathering-videos",
+        "https://kubernetes.io/blog/2015/03/participate-in-kubernetes-user",
+        "https://kubernetes.io/blog/2015/03/welcome-to-kubernetes-blog",
+        "https://kubernetes.io/blog/2015/04/Weekly-Kubernetes-Community-Hangout",
+        "https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes",
+        "https://kubernetes.io/blog/2015/04/faster-than-speeding-latte",
+        "https://kubernetes.io/blog/2015/04/introducing-kubernetes-v1beta3",
+        "https://kubernetes.io/blog/2015/04/kubernetes-and-mesosphere-dcos",
+        "https://kubernetes.io/blog/2015/04/kubernetes-release-0150",
+        "https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_11",
+        "https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_17",
+        "https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_29",
+        "https://kubernetes.io/blog/2015/05/Weekly-Kubernetes-Community-Hangout",
+        "https://kubernetes.io/blog/2015/05/appc-support-for-kubernetes-through-rkt",
+        "https://kubernetes.io/blog/2015/05/docker-and-kubernetes-and-appc",
+        "https://kubernetes.io/blog/2015/05/kubernetes-on-openstack",
+        "https://kubernetes.io/blog/2015/05/kubernetes-release-0160"
+      ],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 5009,
+          "errors": 0,
+          "example_urls": [
+            "https://kubernetes.io/",
+            "https://kubernetes.io/blog",
+            "https://kubernetes.io/blog/2015/03/Weekly-Kubernetes-Community-Hangout",
+            "https://kubernetes.io/blog/2015/03/kubernetes-gathering-videos",
+            "https://kubernetes.io/blog/2015/03/participate-in-kubernetes-user",
+            "https://kubernetes.io/blog/2015/03/welcome-to-kubernetes-blog",
+            "https://kubernetes.io/blog/2015/04/Weekly-Kubernetes-Community-Hangout",
+            "https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes",
+            "https://kubernetes.io/blog/2015/04/faster-than-speeding-latte",
+            "https://kubernetes.io/blog/2015/04/introducing-kubernetes-v1beta3",
+            "https://kubernetes.io/blog/2015/04/kubernetes-and-mesosphere-dcos",
+            "https://kubernetes.io/blog/2015/04/kubernetes-release-0150",
+            "https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_11",
+            "https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_17",
+            "https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_29",
+            "https://kubernetes.io/blog/2015/05/Weekly-Kubernetes-Community-Hangout",
+            "https://kubernetes.io/blog/2015/05/appc-support-for-kubernetes-through-rkt",
+            "https://kubernetes.io/blog/2015/05/docker-and-kubernetes-and-appc",
+            "https://kubernetes.io/blog/2015/05/kubernetes-on-openstack",
+            "https://kubernetes.io/blog/2015/05/kubernetes-release-0160"
+          ],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 10,
+          "in_scope_count": 4992
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "cloud-native"
@@ -570,8 +911,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "kubernetes.io",
         "id": "unknown",
@@ -583,13 +924,23 @@
         "/docs/",
         "/docs/home/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 0.9696,
       "seed_observations": [
         {
           "category": "cloud-native",
@@ -600,6 +951,7 @@
         }
       ],
       "signals": {
+        "final_url": "https://kubernetes.io/docs/home",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -607,31 +959,162 @@
           "declared": null,
           "effective_cap": 240
         },
-        "meta_robots": [],
+        "meta_robots": [
+          "index, follow"
+        ],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "a596f8f693e5eee502900b033a46f73d564da30aef78b63c9233f8283fd8a4fa",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "kubernetes-io",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:58:18Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:58:18Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T12:58:18Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.0489,
+          "mosaic_dropped_sections": 11,
+          "mosaic_overrun_pages": 5,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9696,
+          "sections": 225,
+          "snippet_ratio": 0.8978
+        },
+        "reason_codes": [],
+        "score": 0.9696,
+        "sections": 225,
+        "skipped": {
+          "allowlist_out": 91,
+          "max_pages_exceeded": 163
+        },
+        "started_at": "2027-01-01T12:58:18Z"
+      }
     },
     {
       "candidate_id": "nodejs.org",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "llms_txt": 70,
+          "sitemap": 1781
         },
-        "observations": 1
+        "observations": 1852
       },
-      "discovered_urls": [],
+      "discovered_urls": [
+        "https://nodejs.org/docs/latest/api/addons.md",
+        "https://nodejs.org/docs/latest/api/assert.md",
+        "https://nodejs.org/docs/latest/api/async_context.md",
+        "https://nodejs.org/docs/latest/api/async_hooks.md",
+        "https://nodejs.org/docs/latest/api/bench.md",
+        "https://nodejs.org/docs/latest/api/buffer.md",
+        "https://nodejs.org/docs/latest/api/child_process.md",
+        "https://nodejs.org/docs/latest/api/cli.md",
+        "https://nodejs.org/docs/latest/api/cluster.md",
+        "https://nodejs.org/docs/latest/api/console.md",
+        "https://nodejs.org/docs/latest/api/crypto.md",
+        "https://nodejs.org/docs/latest/api/debugger.md",
+        "https://nodejs.org/docs/latest/api/deprecations.md",
+        "https://nodejs.org/docs/latest/api/dgram.md",
+        "https://nodejs.org/docs/latest/api/diagnostics_channel.md",
+        "https://nodejs.org/docs/latest/api/dns.md",
+        "https://nodejs.org/docs/latest/api/documentation.md",
+        "https://nodejs.org/docs/latest/api/domain.md",
+        "https://nodejs.org/docs/latest/api/dtls.md",
+        "https://nodejs.org/docs/latest/api/embedding.md"
+      ],
+      "discovery_evidence": {
+        "llms_txt": {
+          "entry_count": 70,
+          "errors": 0,
+          "example_urls": [
+            "https://nodejs.org/docs/latest/api/addons.md",
+            "https://nodejs.org/docs/latest/api/assert.md",
+            "https://nodejs.org/docs/latest/api/async_context.md",
+            "https://nodejs.org/docs/latest/api/async_hooks.md",
+            "https://nodejs.org/docs/latest/api/bench.md",
+            "https://nodejs.org/docs/latest/api/buffer.md",
+            "https://nodejs.org/docs/latest/api/child_process.md",
+            "https://nodejs.org/docs/latest/api/cli.md",
+            "https://nodejs.org/docs/latest/api/cluster.md",
+            "https://nodejs.org/docs/latest/api/console.md",
+            "https://nodejs.org/docs/latest/api/crypto.md",
+            "https://nodejs.org/docs/latest/api/debugger.md",
+            "https://nodejs.org/docs/latest/api/deprecations.md",
+            "https://nodejs.org/docs/latest/api/dgram.md",
+            "https://nodejs.org/docs/latest/api/diagnostics_channel.md",
+            "https://nodejs.org/docs/latest/api/dns.md",
+            "https://nodejs.org/docs/latest/api/documentation.md",
+            "https://nodejs.org/docs/latest/api/domain.md",
+            "https://nodejs.org/docs/latest/api/dtls.md",
+            "https://nodejs.org/docs/latest/api/embedding.md"
+          ],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 1,
+          "in_scope_count": 70,
+          "llms_full_skipped": 0
+        },
+        "sitemap": {
+          "entry_count": 1789,
+          "errors": 0,
+          "example_urls": [
+            "https://nodejs.org/en/about",
+            "https://nodejs.org/en/about/branding",
+            "https://nodejs.org/en/about/eol",
+            "https://nodejs.org/en/about/get-involved",
+            "https://nodejs.org/en/about/get-involved/collab-summit",
+            "https://nodejs.org/en/about/get-involved/events",
+            "https://nodejs.org/en/about/governance",
+            "https://nodejs.org/en/about/partners",
+            "https://nodejs.org/en/about/previous-releases",
+            "https://nodejs.org/en/about/security-reporting",
+            "https://nodejs.org/en/blog",
+            "https://nodejs.org/en/blog/all",
+            "https://nodejs.org/en/blog/all/page/1",
+            "https://nodejs.org/en/blog/all/page/10",
+            "https://nodejs.org/en/blog/all/page/100",
+            "https://nodejs.org/en/blog/all/page/101",
+            "https://nodejs.org/en/blog/all/page/102",
+            "https://nodejs.org/en/blog/all/page/103",
+            "https://nodejs.org/en/blog/all/page/104",
+            "https://nodejs.org/en/blog/all/page/105"
+          ],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 2,
+          "in_scope_count": 1781
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "programming"
@@ -641,8 +1124,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "nodejs.org",
         "id": "unknown",
@@ -655,11 +1138,19 @@
       ],
       "promotion": null,
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "llms_txt",
+        "sitemap"
       ],
-      "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "quarantine": {
+        "reason": "mosaic_overrun",
+        "since": "2027-01-01T12:52:13Z",
+        "until": "2027-01-31T12:52:13Z"
+      },
+      "reason_codes": [
+        "mosaic_overrun"
+      ],
+      "score": 0.9143,
       "seed_observations": [
         {
           "category": "programming",
@@ -670,6 +1161,8 @@
         }
       ],
       "signals": {
+        "canonical_url": "https://nodejs.org/api/index.html",
+        "final_url": "https://nodejs.org/api",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -680,28 +1173,128 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "cbcd5e7d85caf581c61f7c0ffb148868b73ffa32e8426b37e08a21d145ce8f32",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
       "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "status": "quarantined",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:52:13Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T12:52:13Z",
+          "from": "trial",
+          "reason": "mosaic_overrun",
+          "to": "quarantined"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:52:13Z",
+        "decision": "quarantine",
+        "expires_at": "2027-01-15T12:52:13Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.7917,
+          "mosaic_dropped_sections": 1182,
+          "mosaic_overrun_pages": 14,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9143,
+          "sections": 1493,
+          "snippet_ratio": 0.9739
+        },
+        "reason_codes": [
+          "mosaic_overrun"
+        ],
+        "score": 0.9143,
+        "sections": 1493,
+        "skipped": {
+          "allowlist_out": 222,
+          "max_pages_exceeded": 55
+        },
+        "started_at": "2027-01-01T12:52:13Z"
+      }
     },
     {
       "candidate_id": "postgresql.org",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 2000
         },
-        "observations": 1
+        "observations": 2001
       },
-      "discovered_urls": [],
+      "discovered_urls": [
+        "https://www.postgresql.org/",
+        "https://www.postgresql.org/about/casestudies/mohawk",
+        "https://www.postgresql.org/about/casestudies/shannonmedical",
+        "https://www.postgresql.org/about/casestudies/vanten",
+        "https://www.postgresql.org/about/contact",
+        "https://www.postgresql.org/about/donate",
+        "https://www.postgresql.org/about/donate_pg_org",
+        "https://www.postgresql.org/about/event/cern-pgday-2027-2604",
+        "https://www.postgresql.org/about/event/fosdem-pgday-2027-2613",
+        "https://www.postgresql.org/about/event/fossasia-pgday-2027-returns-to-thailand-on-march-9-cfp-open-2611",
+        "https://www.postgresql.org/about/event/how-2027-postgresql-ivorysql-ecosystem-conference-2620",
+        "https://www.postgresql.org/about/event/nordic-pgday-2027-2619",
+        "https://www.postgresql.org/about/event/pg-data-2027-2603",
+        "https://www.postgresql.org/about/event/pgconf-india-2027-2602",
+        "https://www.postgresql.org/about/event/pgconfdev-2027-the-postgresql-developer-conference-2614",
+        "https://www.postgresql.org/about/event/pgday-boston-2612",
+        "https://www.postgresql.org/about/event/pgday-paris-2027-2618",
+        "https://www.postgresql.org/about/event/posette-an-event-for-postgres-2027-2615",
+        "https://www.postgresql.org/about/event/postgresql-conference-germany-2027-2616",
+        "https://www.postgresql.org/about/event/postgresqlscale24x-2599"
+      ],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 29735,
+          "errors": 0,
+          "example_urls": [
+            "https://www.postgresql.org/",
+            "https://www.postgresql.org/about/casestudies/mohawk",
+            "https://www.postgresql.org/about/casestudies/shannonmedical",
+            "https://www.postgresql.org/about/casestudies/vanten",
+            "https://www.postgresql.org/about/contact",
+            "https://www.postgresql.org/about/donate",
+            "https://www.postgresql.org/about/donate_pg_org",
+            "https://www.postgresql.org/about/event/cern-pgday-2027-2604",
+            "https://www.postgresql.org/about/event/fosdem-pgday-2027-2613",
+            "https://www.postgresql.org/about/event/fossasia-pgday-2027-returns-to-thailand-on-march-9-cfp-open-2611",
+            "https://www.postgresql.org/about/event/how-2027-postgresql-ivorysql-ecosystem-conference-2620",
+            "https://www.postgresql.org/about/event/nordic-pgday-2027-2619",
+            "https://www.postgresql.org/about/event/pg-data-2027-2603",
+            "https://www.postgresql.org/about/event/pgconf-india-2027-2602",
+            "https://www.postgresql.org/about/event/pgconfdev-2027-the-postgresql-developer-conference-2614",
+            "https://www.postgresql.org/about/event/pgday-boston-2612",
+            "https://www.postgresql.org/about/event/pgday-paris-2027-2618",
+            "https://www.postgresql.org/about/event/posette-an-event-for-postgres-2027-2615",
+            "https://www.postgresql.org/about/event/postgresql-conference-germany-2027-2616",
+            "https://www.postgresql.org/about/event/postgresqlscale24x-2599"
+          ],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 1,
+          "in_scope_count": 2000
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "data"
@@ -711,8 +1304,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "postgresql.org",
         "id": "unknown",
@@ -724,13 +1317,23 @@
         "/docs/",
         "/docs/current/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 0.9959,
       "seed_observations": [
         {
           "category": "data",
@@ -741,6 +1344,8 @@
         }
       ],
       "signals": {
+        "canonical_url": "https://www.postgresql.org/docs/current/index.html",
+        "final_url": "https://www.postgresql.org/docs/current",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -751,18 +1356,65 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "44d41cd563a231327036a3b84ea0c78a05c66807b5f62c43158213448d28e308",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "postgresql-org",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:56:03Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:56:03Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T12:56:03Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.0116,
+          "mosaic_dropped_sections": 1,
+          "mosaic_overrun_pages": 1,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9959,
+          "sections": 86,
+          "snippet_ratio": 0.9884
+        },
+        "reason_codes": [],
+        "score": 0.9959,
+        "sections": 86,
+        "skipped": {
+          "allowlist_out": 15,
+          "duplicate": 26,
+          "max_pages_exceeded": 773,
+          "robots_disallowed": 1
+        },
+        "started_at": "2027-01-01T12:56:03Z"
+      }
     },
     {
       "candidate_id": "rfc-editor.org",
@@ -781,7 +1433,7 @@
         "en"
       ],
       "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "IETF Trust / RFC Editor",
         "id": "IETF-Trust-Legal-Provisions",
@@ -910,11 +1562,22 @@
       "candidate_id": "sqlite.org",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 0
         },
         "observations": 1
       },
       "discovered_urls": [],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 0,
+          "errors": 1,
+          "example_urls": [],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 0,
+          "in_scope_count": 0
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "data"
@@ -924,8 +1587,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "sqlite.org",
         "id": "unknown",
@@ -937,13 +1600,23 @@
         "/",
         "/docs.html/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 0.9584,
       "seed_observations": [
         {
           "category": "data",
@@ -954,6 +1627,7 @@
         }
       ],
       "signals": {
+        "final_url": "https://www.sqlite.org/docs.html",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -964,28 +1638,84 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "d27eaea4fea46b12221de632623b6f96697e264a7816d9db02c98d4830fd51ac",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "sqlite-org",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:56:03Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:56:03Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T12:56:03Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 0.9,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.2308,
+          "mosaic_dropped_sections": 33,
+          "mosaic_overrun_pages": 2,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9584,
+          "sections": 143,
+          "snippet_ratio": 0.986
+        },
+        "reason_codes": [],
+        "score": 0.9584,
+        "sections": 143,
+        "skipped": {
+          "allowlist_out": 64,
+          "max_pages_exceeded": 856
+        },
+        "started_at": "2027-01-01T12:56:03Z"
+      }
     },
     {
       "candidate_id": "typescriptlang.org",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 0
         },
         "observations": 1
       },
       "discovered_urls": [],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 0,
+          "errors": 1,
+          "example_urls": [],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 0,
+          "in_scope_count": 0
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "programming"
@@ -995,8 +1725,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "typescriptlang.org",
         "id": "unknown",
@@ -1007,13 +1737,23 @@
       "path_prefixes": [
         "/docs/"
       ],
-      "promotion": null,
+      "promotion": {
+        "auto": true,
+        "promoted_at": "2027-01-01T13:03:18Z",
+        "provenance": [
+          "frontier_list",
+          "sitemap"
+        ]
+      },
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
       "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "reason_codes": [
+        "promoted"
+      ],
+      "score": 0.9751,
       "seed_observations": [
         {
           "category": "programming",
@@ -1024,6 +1764,7 @@
         }
       ],
       "signals": {
+        "final_url": "https://www.typescriptlang.org/docs",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -1034,28 +1775,84 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 404,
+          "sha256": "b620507312c5e97566a3c6cfaf99144fefc18a0da7d941401dfa0f5f58fb0368",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
-      "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "source_id": "typescriptlang-org",
+      "status": "active",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:58:18Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T13:03:18Z",
+          "from": "trial",
+          "reason": "auto_promoted",
+          "to": "active"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:58:18Z",
+        "decision": "qualify",
+        "expires_at": "2027-01-15T12:58:18Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.1452,
+          "mosaic_dropped_sections": 35,
+          "mosaic_overrun_pages": 4,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.9751,
+          "sections": 241,
+          "snippet_ratio": 0.9585
+        },
+        "reason_codes": [],
+        "score": 0.9751,
+        "sections": 241,
+        "skipped": {
+          "allowlist_out": 37,
+          "max_pages_exceeded": 65
+        },
+        "started_at": "2027-01-01T12:58:18Z"
+      }
     },
     {
       "candidate_id": "w3.org",
       "counts": {
         "by_kind": {
-          "frontier_list": 1
+          "frontier_list": 1,
+          "sitemap": 0
         },
         "observations": 1
       },
       "discovered_urls": [],
+      "discovery_evidence": {
+        "sitemap": {
+          "entry_count": 0,
+          "errors": 1,
+          "example_urls": [],
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "fetches": 0,
+          "in_scope_count": 0
+        }
+      },
       "first_seen_at": "2027-01-01T09:39:59Z",
       "frontiers": [
         "web-standards"
@@ -1065,8 +1862,8 @@
       "languages": [
         "en"
       ],
-      "last_checked_at": null,
-      "last_seen_at": "2027-01-01T09:39:59Z",
+      "last_checked_at": "2027-01-01T13:02:08Z",
+      "last_seen_at": "2027-01-01T13:02:08Z",
       "license": {
         "attribution": "w3.org",
         "id": "unknown",
@@ -1079,11 +1876,18 @@
       ],
       "promotion": null,
       "provenance": [
-        "frontier_list"
+        "frontier_list",
+        "sitemap"
       ],
-      "quarantine": null,
-      "reason_codes": [],
-      "score": 0.4,
+      "quarantine": {
+        "reason": "mosaic_overrun",
+        "since": "2027-01-01T12:58:18Z",
+        "until": "2027-01-31T12:58:18Z"
+      },
+      "reason_codes": [
+        "mosaic_overrun"
+      ],
+      "score": 0.874,
       "seed_observations": [
         {
           "category": "web-standards",
@@ -1094,6 +1898,7 @@
         }
       ],
       "signals": {
+        "final_url": "https://www.w3.org/TR",
         "hard_blocks": [],
         "license_links": [],
         "login_wall_detected": false,
@@ -1104,20 +1909,68 @@
         "meta_robots": [],
         "paywall_detected": false,
         "robots": {
-          "fetched_at": null,
-          "http_status": null,
-          "sha256": null,
-          "verdict": "unknown"
+          "fetched_at": "2027-01-01T13:02:08Z",
+          "http_status": 200,
+          "sha256": "444079f3a1dade59d593ff5968013596b910f004fcfb0d33eef897f322f914ab",
+          "verdict": "allowed"
         },
         "tdm_signals": [],
         "x_robots_tag": []
       },
       "source_id": null,
-      "status": "candidate",
-      "transitions": [],
-      "trial": null
+      "status": "quarantined",
+      "transitions": [
+        {
+          "at": "2027-01-01T12:58:18Z",
+          "from": "candidate",
+          "reason": "trial_started",
+          "to": "trial"
+        },
+        {
+          "at": "2027-01-01T12:58:18Z",
+          "from": "trial",
+          "reason": "mosaic_overrun",
+          "to": "quarantined"
+        }
+      ],
+      "trial": {
+        "decided_at": "2027-01-01T12:58:18Z",
+        "decision": "quarantine",
+        "expires_at": "2027-01-15T12:58:18Z",
+        "extractable_pages": 20,
+        "failed": {},
+        "pages_cap": 20,
+        "pages_fetched": 20,
+        "quality": {
+          "extractable_pages": 20,
+          "extractable_ratio": 1.0,
+          "heading_ratio": 1.0,
+          "languages": [
+            "en"
+          ],
+          "mosaic_drop_ratio": 0.9032,
+          "mosaic_dropped_sections": 1996,
+          "mosaic_overrun_pages": 9,
+          "near_duplicate_pages": 0,
+          "near_duplicate_ratio": 0.0,
+          "score": 0.874,
+          "sections": 2210,
+          "snippet_ratio": 0.8575
+        },
+        "reason_codes": [
+          "mosaic_overrun"
+        ],
+        "score": 0.874,
+        "sections": 2210,
+        "skipped": {
+          "allowlist_out": 482,
+          "max_pages_exceeded": 2904,
+          "too_large": 1
+        },
+        "started_at": "2027-01-01T12:58:18Z"
+      }
     }
   ],
   "schema_version": 1,
-  "updated_at": "2027-01-01T09:39:59Z"
+  "updated_at": "2027-01-01T13:03:18Z"
 }

@@ -1,0 +1,44 @@
+{
+  "hosts": [
+    "postgresql.org"
+  ],
+  "id": "postgresql-org",
+  "languages": [
+    "en"
+  ],
+  "license": {
+    "attribution": "postgresql.org",
+    "id": "unknown",
+    "url": "https://www.postgresql.org/docs/current"
+  },
+  "max_pages": 70,
+  "max_response_bytes": 2000000,
+  "name": "PostgreSQL Documentation",
+  "path_prefixes": [
+    "/docs/",
+    "/docs/current/"
+  ],
+  "profile": {
+    "budget": {
+      "max_pages": 70
+    },
+    "discovery": {
+      "llms_txt": "links",
+      "max_depth": 3,
+      "sitemap": "auto"
+    }
+  },
+  "rate_limit": {
+    "delay_seconds": 1.0,
+    "max_redirects": 5,
+    "requests_per_second": 1,
+    "timeout_seconds": 18
+  },
+  "seeds": [
+    "https://www.postgresql.org/docs/current"
+  ],
+  "status": "active",
+  "strip_www": true,
+  "trailing_slash": "strip",
+  "version": "current"
+}

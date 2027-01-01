@@ -1571,6 +1571,15 @@ class TestP1Profiles(unittest.TestCase):
             "cloudflare": (60, "links", 2),
             "digital-agency": (60, "off", 3),
             "rfc": (50, "off", 2),
+            # S1 auto-promoted 2027-01-01 (generated v2 entries:
+            # max_pages 70, llms links, depth 3, sitemap auto).
+            "doc-rust-lang-org": (70, "links", 3),
+            "docs-docker-com": (70, "links", 3),
+            "go-dev": (70, "links", 3),
+            "kubernetes-io": (70, "links", 3),
+            "postgresql-org": (70, "links", 3),
+            "sqlite-org": (70, "links", 3),
+            "typescriptlang-org": (70, "links", 3),
         }
         self.assertEqual({c["id"] for c in allow["sources"]}, set(expected))
         for cfg in allow["sources"]:
@@ -1585,7 +1594,18 @@ class TestP1Profiles(unittest.TestCase):
                 self.assertEqual(eff["discovery"]["max_depth"], max_depth)
                 self.assertEqual(eff["extraction"]["snippet_max_chars"], 240)
                 self.assertEqual(eff["metadata"]["license"], cfg["license"])
-                man = crawler.read_json(repo / "sources" / cfg["id"] / "manifest.json")
+                man_path = repo / "sources" / cfg["id"] / "manifest.json"
+                if not man_path.exists():
+                    # Auto-promoted but not yet first-crawled: the
+                    # source publishes data only after its first
+                    # crawl (build_catalog skips manifest-less
+                    # sources), so there are no records to pin yet.
+                    # The full checks below re-engage automatically
+                    # once the manifest lands.
+                    self.assertEqual(
+                        crawler.load_existing_records(repo, cfg["id"]), [])
+                    continue
+                man = crawler.read_json(man_path)
                 self.assertEqual(man["profile_id"], pid)
                 self.assertEqual(man["profile"], eff)
                 recs = crawler.load_existing_records(repo, cfg["id"])
@@ -2349,6 +2369,28 @@ class TestP1ExtractionProfiles(unittest.TestCase):
         self.assertEqual([s.heading for s in doc["sections"]],
                          ["HTTP Head", "Guides"])
         self.assertNotIn("Footer Junk", doc["whole_text"])
+
+    def test_root_state_class_not_mistaken_for_sidebar(self):
+        # Regression (live S1 trial on doc.rust-lang.org): mdBook puts
+        # class="sidebar-visible" on <html>. The chrome-skip prefix
+        # rule must never treat the root elements as a sidebar
+        # container, or the whole page is discarded (extraction fell
+        # back to a bare filename section with no links).
+        html = ("<html lang='en' class='light sidebar-visible'><head>"
+                "<title>Installation</title></head>"
+                "<body class='sidebar-layout'>"
+                "<div class='sidebar'><h2>Table of contents</h2>"
+                "<p>toc junk text</p></div>"
+                "<main><h1>Installation</h1>"
+                "<p>install rust here ok fine text</p>"
+                "<p><a href='ch02.html'>next chapter</a></p>"
+                "</main></body></html>")
+        doc = extract(html, "https://doc.example/book/ch01.html")
+        self.assertEqual(doc["title"], "Installation")
+        self.assertEqual([s.heading for s in doc["sections"]],
+                         ["Installation"])
+        self.assertNotIn("toc junk", doc["whole_text"])
+        self.assertIn("ch02.html", doc["links"])
 
     def test_exclude_selectors_and_roles(self):
         html = ("<html><head><title>T</title></head><body>"

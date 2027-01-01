@@ -379,10 +379,20 @@ def _refresh_card_derived(card):
     for kind, rec in (card.get("discovery_evidence") or {}).items():
         urls.update(rec.get("example_urls") or [])
     card["discovered_urls"] = sorted(urls)[:EXAMPLE_URL_LIMIT]
-    prefixes = set(card.get("_config_prefixes") or [])
+    # Prefixes: curated config/manual prefixes, preserved across
+    # repeated refreshes. _config_prefixes is transient (popped
+    # below), so a second refresh in the same discover run (after
+    # signal probing) must fall back to the already-computed
+    # path_prefixes instead of dropping config-only prefixes such
+    # as go.dev's /ref/ or sqlite.org's / (live S1 finding).
+    # Inference uses curated seed URLs only -- never discovered /
+    # sitemap example URLs, whose alphabetically-first examples
+    # (/ , /about/..., /blog/...) widened promoted scope to the
+    # whole host in the first live cycle.
+    prefixes = set(card.get("_config_prefixes")
+                   or card.get("path_prefixes") or [])
     prefixes.update(infer_path_prefixes(
-        [s.get("url") for s in card.get("seed_observations", [])]
-        + card["discovered_urls"]))
+        [s.get("url") for s in card.get("seed_observations", [])]))
     card["path_prefixes"] = sorted(prefixes)
     card.pop("_config_prefixes", None)
 
@@ -961,12 +971,16 @@ def simhash64(text):
         return 0
     grams = [t[i:i + 5] for i in range(len(t) - 4)] if len(t) >= 5 else [t]
     weights = collections.Counter(grams)
+    # Hash each distinct shingle once (live S1 finding: hashing inside
+    # the 64-bit loop cost ~73 s CPU just to fingerprint the current
+    # 931-page index). Semantics are unchanged: same hashes, same sums.
+    hashed = [(int.from_bytes(
+        hashlib.sha256(gram.encode("utf-8")).digest()[:8], "big"), w)
+        for gram, w in weights.items()]
     fingerprint = 0
     for bit in range(64):
         s = 0
-        for gram, w in weights.items():
-            h = int.from_bytes(
-                hashlib.sha256(gram.encode("utf-8")).digest()[:8], "big")
+        for h, w in hashed:
             s += w if (h >> bit) & 1 else -w
         if s > 0:
             fingerprint |= (1 << bit)

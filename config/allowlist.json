@@ -284,6 +284,311 @@
       "strip_www": true,
       "trailing_slash": "strip",
       "version": "current"
+    },
+    {
+      "hosts": [
+        "doc.rust-lang.org"
+      ],
+      "id": "doc-rust-lang-org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "doc.rust-lang.org",
+        "id": "unknown",
+        "url": "https://doc.rust-lang.org/book"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "The Rust Programming Language (Book)",
+      "path_prefixes": [
+        "/book/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://doc.rust-lang.org/book"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "docs.docker.com"
+      ],
+      "id": "docs-docker-com",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "docs.docker.com",
+        "id": "unknown",
+        "url": "https://docs.docker.com/"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "Docker Documentation",
+      "path_prefixes": [
+        "/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://docs.docker.com/"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "go.dev"
+      ],
+      "id": "go-dev",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "go.dev",
+        "id": "unknown",
+        "url": "https://go.dev/doc"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "Go Documentation",
+      "path_prefixes": [
+        "/doc/",
+        "/ref/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://go.dev/doc"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "kubernetes.io"
+      ],
+      "id": "kubernetes-io",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "kubernetes.io",
+        "id": "unknown",
+        "url": "https://kubernetes.io/docs/home"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "Kubernetes Documentation",
+      "path_prefixes": [
+        "/docs/",
+        "/docs/home/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://kubernetes.io/docs/home"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "postgresql.org"
+      ],
+      "id": "postgresql-org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "postgresql.org",
+        "id": "unknown",
+        "url": "https://www.postgresql.org/docs/current"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "PostgreSQL Documentation",
+      "path_prefixes": [
+        "/docs/",
+        "/docs/current/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://www.postgresql.org/docs/current"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "sqlite.org"
+      ],
+      "id": "sqlite-org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "sqlite.org",
+        "id": "unknown",
+        "url": "https://www.sqlite.org/docs.html"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "SQLite Documentation",
+      "path_prefixes": [
+        "/",
+        "/docs.html/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://www.sqlite.org/docs.html"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
+    },
+    {
+      "hosts": [
+        "typescriptlang.org"
+      ],
+      "id": "typescriptlang-org",
+      "languages": [
+        "en"
+      ],
+      "license": {
+        "attribution": "typescriptlang.org",
+        "id": "unknown",
+        "url": "https://www.typescriptlang.org/docs"
+      },
+      "max_pages": 70,
+      "max_response_bytes": 2000000,
+      "name": "TypeScript Documentation",
+      "path_prefixes": [
+        "/docs/"
+      ],
+      "profile": {
+        "budget": {
+          "max_pages": 70
+        },
+        "discovery": {
+          "llms_txt": "links",
+          "max_depth": 3,
+          "sitemap": "auto"
+        }
+      },
+      "rate_limit": {
+        "delay_seconds": 1.0,
+        "max_redirects": 5,
+        "requests_per_second": 1,
+        "timeout_seconds": 18
+      },
+      "seeds": [
+        "https://www.typescriptlang.org/docs"
+      ],
+      "status": "active",
+      "strip_www": true,
+      "trailing_slash": "strip",
+      "version": "current"
     }
   ],
   "ua": "vertical-index-crawler/0.1 (+https://github.com/toyfer/vertical-index; contact: https://github.com/toyfer/vertical-index/issues)"

@@ -1,0 +1,43 @@
+{
+  "hosts": [
+    "docs.docker.com"
+  ],
+  "id": "docs-docker-com",
+  "languages": [
+    "en"
+  ],
+  "license": {
+    "attribution": "docs.docker.com",
+    "id": "unknown",
+    "url": "https://docs.docker.com/"
+  },
+  "max_pages": 70,
+  "max_response_bytes": 2000000,
+  "name": "Docker Documentation",
+  "path_prefixes": [
+    "/"
+  ],
+  "profile": {
+    "budget": {
+      "max_pages": 70
+    },
+    "discovery": {
+      "llms_txt": "links",
+      "max_depth": 3,
+      "sitemap": "auto"
+    }
+  },
+  "rate_limit": {
+    "delay_seconds": 1.0,
+    "max_redirects": 5,
+    "requests_per_second": 1,
+    "timeout_seconds": 18
+  },
+  "seeds": [
+    "https://docs.docker.com/"
+  ],
+  "status": "active",
+  "strip_www": true,
+  "trailing_slash": "strip",
+  "version": "current"
+}

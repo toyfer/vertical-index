@@ -210,6 +210,26 @@ class TestDiscover(ProspectCase):
         self.assertEqual(ext["inlinks"][0]["source_id"], "example")
         self.card(state, "second.example")
 
+    def test_config_prefixes_survive_repeated_refresh(self):
+        # Regression (live S1 cycle): _config_prefixes is popped on
+        # the first refresh, so the post-probe second refresh dropped
+        # config-only prefixes (e.g. /ref/, sqlite's /), and inference
+        # from discovered/sitemap examples added junk (/ , /about/).
+        self.write_frontiers([{"name": "Good Docs",
+                               "url": "https://good.example/docs/",
+                               "path_prefixes": ["/docs/", "/ref/"]}])
+        state, _ = prospect.discover(self.root, NOW, settings=self.settings)
+        card = self.card(state, "good.example")
+        prospect.observe(state, "good.example", NOW, "outbound_link",
+                         origin_url="https://docs.example/3/",
+                         target_url="https://good.example/")
+        prospect.observe(state, "good.example", NOW, "outbound_link",
+                         origin_url="https://docs.example/3/",
+                         target_url="https://good.example/about/team")
+        prospect._refresh_card_derived(card)
+        prospect._refresh_card_derived(card)
+        self.assertEqual(card["path_prefixes"], ["/docs/", "/ref/"])
+
     def test_query_miss_urls_only_never_query_text(self):
         qfile = self.root / "misses.json"
         qfile.write_text(json.dumps({"misses": [{
@@ -243,6 +263,19 @@ class TestDiscover(ProspectCase):
 
 
 class TestTrial(ProspectCase):
+    def test_simhash64_golden_values(self):
+        # Pin fingerprints: the hash-once optimization must not drift.
+        self.assertEqual(prospect.simhash64(""), 0)
+        self.assertEqual(prospect.simhash64("hello world"),
+                         7085892545008954219)
+        self.assertEqual(
+            prospect.simhash64(
+                "Node.js API fs.readFile reads a file asynchronously"),
+            9351768647585933010)
+        self.assertEqual(
+            prospect.simhash64("日本語のドキュメント見出しテキストです"),
+            11219538456450281760)
+
     def trial_good(self, pages=None, robots=None, host="good.example"):
         state, _ = self.discover_good()
         fetcher = FakeFetcher(pages if pages is not None else good_site(host),

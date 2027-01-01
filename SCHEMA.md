@@ -856,8 +856,13 @@ host`, www-insensitive; list sorted by `candidate_id`, JSON keys
 sorted, 2-space — deterministic for a fixed `--now` and inputs):
 
 - `host`, `name`, `languages[]`, `path_prefixes[]` (config/manual
-  prefixes unioned with prefixes inferred from seed/discovered
-  example URLs: first two path segments).
+  prefixes unioned with prefixes inferred from curated seed URLs
+  only: first two path segments; preserved across repeated
+  refreshes). Discovered/sitemap example URLs are **not** used for
+  inference: in the first live cycle (2027-01-01) their
+  alphabetically-first examples (`/`, `/about/...`, `/blog/...`)
+  widened promoted scope to the whole host, and a transient-prefix
+  bug dropped config-only prefixes (`/ref/`, sqlite's `/`).
 - `status`: `candidate` | `trial` | `active` | `quarantined` |
   `rejected` | `demoted`. `rejected` is the permanent removals
   guard; `demoted` applies only to auto-promoted sources.
